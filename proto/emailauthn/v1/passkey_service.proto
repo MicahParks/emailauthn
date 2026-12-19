@@ -1,0 +1,77 @@
+edition = "2024";
+
+package emailauthn.v1;
+
+import "emailauthn/v1/passkey.proto";
+import "google/protobuf/field_mask.proto";
+
+// Registers and manages passkeys outside a sign-in. Secret key, or a user's access token for its own.
+service PasskeyService {
+  // Creation options for `navigator.credentials.create()`. Registering needs a recent sign-in. AIP-136.
+  rpc BeginPasskeyRegistration(BeginPasskeyRegistrationRequest) returns (BeginPasskeyRegistrationResponse);
+  // AIP-136.
+  rpc FinishPasskeyRegistration(FinishPasskeyRegistrationRequest) returns (FinishPasskeyRegistrationResponse);
+  // AIP-132.
+  rpc ListPasskeys(ListPasskeysRequest) returns (ListPasskeysResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  // AIP-134.
+  rpc UpdatePasskey(UpdatePasskeyRequest) returns (UpdatePasskeyResponse);
+  // Needs a recent sign-in (assurance 2). AIP-135.
+  rpc DeletePasskey(DeletePasskeyRequest) returns (DeletePasskeyResponse);
+}
+
+message BeginPasskeyRegistrationRequest {
+  // `projects/{project}/users/{user}`. Required.
+  string parent = 1;
+}
+
+message BeginPasskeyRegistrationResponse {
+  // `projects/{project}/users/{user}/passkeyRegistrations/{passkey_registration}`, five minutes.
+  string registration = 1;
+  // `PublicKeyCredentialCreationOptionsJSON`.
+  string creation_options = 2;
+}
+
+message FinishPasskeyRegistrationRequest {
+  // Required.
+  string registration = 1;
+  // `PublicKeyCredential.toJSON()`. Required.
+  string credential = 2;
+  string display_name = 3;
+}
+
+message FinishPasskeyRegistrationResponse {
+  Passkey passkey = 1;
+  // Set when this passkey is the user's first second factor. Shown once.
+  repeated string recovery_codes = 2;
+}
+
+message ListPasskeysRequest {
+  // `projects/{project}/users/{user}`. Required.
+  string parent = 1;
+}
+
+message ListPasskeysResponse {
+  repeated Passkey passkeys = 1;
+}
+
+message UpdatePasskeyRequest {
+  // Required.
+  Passkey passkey = 1;
+  // Paths: `display_name`. Required.
+  google.protobuf.FieldMask update_mask = 2;
+}
+
+message UpdatePasskeyResponse {
+  Passkey passkey = 1;
+}
+
+message DeletePasskeyRequest {
+  // `projects/{project}/users/{user}/passkeys/{passkey}`. Required.
+  string name = 1;
+  // Remove it even when it is the user's last way in. Secret key only.
+  bool force = 2;
+}
+
+message DeletePasskeyResponse {}

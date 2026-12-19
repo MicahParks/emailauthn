@@ -1,0 +1,97 @@
+Run EmailAuthn and PostgreSQL 18 on one host with Docker Compose, behind a reverse proxy that terminates TLS. This is the shortest way to an instance you keep. To try EmailAuthn on your own machine first, see the [Self-hosting quickstart](/docs/self-hosting/quickstart).
+
+## Files
+
+You need a host with Docker and the Compose plugin, and a domain name for the instance, such as `auth.example.com`. In an empty directory, save the Compose file and the example settings as `.env`:
+
+```bash
+mkdir emailauthn && cd emailauthn
+curl -fsSLO https://emailauthn.com/selfhost/compose.yaml
+curl -fsSL https://emailauthn.com/selfhost/env.example -o .env
+chmod 600 .env
+```
+
+<Snippet name="selfhost" />
+
+[Setup](/docs/self-hosting/quickstart#build-your-files-with-setup) builds the same two files for you on its manual path with Docker Compose: `.env` complete, with the encryption key and `POSTGRES_PASSWORD` generated, and a `compose.yaml` that adds Caddy when you choose it to terminate TLS, or drops PostgreSQL when you name your own database.
+
+The server's port is published on `127.0.0.1:8080` only, for a reverse proxy on the same host. Its root filesystem is read-only and it runs without Linux capabilities.
+
+If you tried EmailAuthn in local mode with the same Compose file first, run `docker compose down -v` in that directory before you go on. Local mode's database was created with the password `emailauthn` and keeps it, whatever `.env` says later, and an instance that sends email refuses what local mode's [built-in key](/docs/self-hosting/encryption-keys#local-modes-key) encrypted.
+
+## Database
+
+The Compose file runs PostgreSQL 18 beside the server, with its data in the `postgres` volume, and builds `EMAILAUTHN_DATABASE_URL` from `POSTGRES_PASSWORD`. PostgreSQL publishes no port, so only the server's container reaches it.
+
+To use a PostgreSQL you run elsewhere, delete the `postgres` service, its `depends_on`, the `postgres` volume, and the `EMAILAUTHN_DATABASE_URL` line under `environment`, which would win over `.env`, then set `EMAILAUTHN_DATABASE_URL` in `.env`.
+
+## Secrets
+
+Fill in `.env` before the first start. Every value marked required must be set. The server exits and names what is missing, and Compose itself refuses an empty `POSTGRES_PASSWORD`. Leave `EMAILAUTHN_MODE` empty: the Compose file runs [local mode](/docs/self-hosting/quickstart#local-mode) only when `.env` does not set it.
+
+```bash
+openssl rand -base64 32   # EMAILAUTHN_ENCRYPTION_KEYS
+openssl rand -hex 24      # POSTGRES_PASSWORD
+```
+
+| Variable | Set it to |
+| --- | --- |
+| `EMAILAUTHN_PUBLIC_URL` | The URL people will use, such as `https://auth.example.com`. |
+| `EMAILAUTHN_ADMINS` | Your email address, and any other instance admin's, comma-separated. |
+| `EMAILAUTHN_ENCRYPTION_KEYS` | The key from `openssl rand -base64 32`. |
+| `POSTGRES_PASSWORD` | The password from `openssl rand -hex 24`. PostgreSQL keeps the password it was created with. |
+| `EMAILAUTHN_LICENSE_FREE` | `community`, or `free-trial` with `EMAILAUTHN_LICENSE_TRIAL_START`; or set `EMAILAUTHN_LICENSE_KEY` instead. |
+| `EMAILAUTHN_SYSTEM_EMAIL_*` | Your SMTP server, or another provider: [Configuration](/docs/self-hosting/configuration) lists each one's variables. |
+
+<Warning>
+  Keep a copy of the encryption key somewhere other than this host. It
+  encrypts the secrets in the database, and a backup of the database is
+  useless without it.
+</Warning>
+
+`.env` holds every secret in one file readable only by you. To keep a secret out of `docker inspect` as well, mount it with Compose `secrets` and set its `_FILE` variable to `/run/secrets/<name>` instead.
+
+Every other setting goes in `.env` too, and the Compose file passes it to the server. For example, `EMAILAUTHN_SECURITY_EVENTS_WEBHOOK_URL` and `EMAILAUTHN_SECURITY_EVENTS_WEBHOOK_SECRET` send security events to a SIEM, `EMAILAUTHN_SECURITY_EVENTS_STDOUT=true` writes them to the output `docker compose logs` reads, and `EMAILAUTHN_BOOTSTRAP_TOKEN_SHA256` lets a script provision the instance before anyone signs in. [Deploy](/docs/deploy#what-a-deployment-may-add) lists them.
+
+## Deploy
+
+```bash
+docker compose up -d
+docker compose ps
+```
+
+The server creates its schema in the empty database at its first start. `docker compose ps` shows it `healthy` once it can reach PostgreSQL.
+
+## Check it
+
+```bash
+curl http://127.0.0.1:8080/api/readyz
+docker compose run --rm emailauthn check
+```
+
+The first answers `ready`. The second loads the configuration from `.env` as a start would, and reports every problem it finds: a missing or malformed variable, a database it cannot reach, a key that cannot open what it sealed, a license that does not verify.
+
+Then open the public URL and sign in with an address from `EMAILAUTHN_ADMINS`; [First sign-in](/docs/self-hosting/first-sign-in) covers what comes next.
+
+## TLS and client IP
+
+Point a reverse proxy on the same host at `127.0.0.1:8080`. [Reverse proxy](/docs/self-hosting/reverse-proxy) has a Caddyfile and an nginx configuration. With Traefik, add the overlay below, set `PUBLIC_HOST` (the public URL's host) and `ACME_EMAIL` (for Let's Encrypt) in `.env`, and start both files: Traefik takes ports 80 and 443 and the server's port is no longer published.
+
+<Snippet name="deploy-traefik" />
+
+```bash
+curl -fsSLO https://emailauthn.com/selfhost/proxy/compose.traefik.yaml
+docker compose -f compose.yaml -f compose.traefik.yaml up -d
+```
+
+Caddy, nginx as configured there, and Traefik each write the client's address into `X-Forwarded-For`, which `.env` already names in `EMAILAUTHN_CLIENT_IP_HEADER`.
+
+## Upgrades
+
+```bash
+docker compose exec -T postgres pg_dump -U emailauthn -Fc emailauthn > emailauthn-$(date +%F).dump
+docker compose pull
+docker compose up -d
+```
+
+Back up first: a newer server migrates the schema at start, and an older one refuses a database a newer one has migrated. Pin the image tag in `compose.yaml` instead of `latest` to upgrade when you choose. [Upgrades and backups](/docs/self-hosting/upgrades-and-backups) covers restoring.

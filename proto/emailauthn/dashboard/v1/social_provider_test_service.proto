@@ -1,0 +1,35 @@
+edition = "2024";
+
+package emailauthn.dashboard.v1;
+
+import "emailauthn/dashboard/v1/social_provider_test.proto";
+
+// Runs a social provider's sign-in from the admin's browser before the button goes live.
+service SocialProviderTestService {
+  // Returns where to send the browser. AIP-136.
+  rpc StartSocialProviderTest(StartSocialProviderTestRequest) returns (StartSocialProviderTestResponse);
+  // AIP-131.
+  rpc GetSocialProviderTestResult(GetSocialProviderTestResultRequest) returns (GetSocialProviderTestResultResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+}
+
+message StartSocialProviderTestRequest {
+  // `projects/{project}/socialProviders/{social_provider}`. Required.
+  string name = 1;
+}
+
+message StartSocialProviderTestResponse {
+  // `projects/{project}/socialProviders/{social_provider}/tests/{test}`.
+  string test = 1;
+  string authorization_uri = 2;
+}
+
+message GetSocialProviderTestResultRequest {
+  // `projects/{project}/socialProviders/{social_provider}/tests/{test}`. Required.
+  string name = 1;
+}
+
+message GetSocialProviderTestResultResponse {
+  SocialProviderTest test = 1;
+}

@@ -1,0 +1,5 @@
+{
+  "title": "Rename a passkey",
+  "rpc": "PasskeyService.UpdatePasskey",
+  "key": "secret"
+}

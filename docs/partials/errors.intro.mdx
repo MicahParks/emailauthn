@@ -1,0 +1,62 @@
+An error is a Connect error: an HTTP status, a `code`, a human-readable `message`, and a `google.rpc.ErrorInfo` detail whose `reason` is one of the values below and whose `domain` is `emailauthn.com`. Branch on the reason, never on the message; messages are written for a developer's eyes and may change.
+
+One list of reasons serves three surfaces. The product API and the SDKs return them in Connect errors. The [management API](/docs/manage/management-api) returns the same shape; a reason marked "management API" below comes only from it. The [OpenID Connect](/docs/integrate/openid-connect) endpoints answer in OAuth's own shape instead, and name the reason in an extra `error_reason` field beside `error` and `error_description`; a reason marked "OAuth" lists the OAuth `error` it comes with, and "error page" means the browser is shown a page instead of being sent back to the client.
+
+## Error shape
+
+A unary Connect call that fails answers with JSON. The `debug` object is the detail decoded for you; `value` is the same detail as base64 Protobuf.
+
+```json title="HTTP 400"
+{
+  "code": "invalid_argument",
+  "message": "that code is not right; 4 attempts left",
+  "details": [
+    {
+      "type": "google.rpc.ErrorInfo",
+      "value": "Cg5DT0RFX0lOQ09SUkVDVBIOZW1haWxhdXRobi5jb20aMgoKcmVxdWVzdF9pZBIkMDFhMWJlMDQtOWMyZS03ZDMxLThmNGEtMmI2YzdkOGU5ZjAx",
+      "debug": {
+        "reason": "CODE_INCORRECT",
+        "domain": "emailauthn.com",
+        "metadata": {
+          "request_id": "01a1be04-9c2e-7d31-8f4a-2b6c7d8e9f01"
+        }
+      }
+    }
+  ]
+}
+```
+
+The reason is the `ErrorReason` value's name without its `ERROR_REASON_` prefix. Every error EmailAuthn raises on purpose carries one. A body over 1 MiB is `invalid_argument` with `INVALID_ARGUMENT`. An error raised by the protocol layer (a body that is not valid JSON) and an `internal` error carry none; treat a missing reason as `ERROR_REASON_UNSPECIFIED`.
+
+Every response, success or error, carries an `X-Request-Id` header, and an error's `ErrorInfo` repeats it in `metadata.request_id`; an `internal` error's message names it. The same ID is the `requestId` of every [security event](/docs/security/security-log) the request wrote and is on every line the server logged for it, so log it beside your own error to find the request later.
+
+## Handling errors
+
+Every SDK has a helper that reads the reason from an error and returns it as an `ErrorReason`: `reasonOf`, spelled the way each language spells names.
+
+<Snippet name="handle-error" />
+
+Retry `unavailable` with backoff. A `resource_exhausted` error with the reason `RATE_LIMITED` carries a second detail, `google.rpc.RetryInfo`, whose `retryDelay` is how long to wait: until the top of the hour for an [email rate limit](/docs/security/abuse-protection) or an IP address's hourly limit of failed codes and passwords, or the rest of a flow's 30-second wait between emails. `LIMIT_REACHED` is `resource_exhausted` too, with no wait: it is a count, not a rate. Every SDK waits and retries, at most twice, when `retryDelay` is 2 seconds or less, and otherwise returns the error at once; each SDK's client takes options to change both numbers or turn retries off. Do not retry the others unchanged: they will fail the same way.
+
+```json title="HTTP 429"
+{
+  "code": "resource_exhausted",
+  "message": "too many challenges for this address this hour; the limit is 5",
+  "details": [
+    {
+      "type": "google.rpc.ErrorInfo",
+      "value": "CgxSQVRFX0xJTUlURUQSDmVtYWlsYXV0aG4uY29tGjIKCnJlcXVlc3RfaWQSJDAxYTFiZTA0LTljMmUtN2QzMS04ZjRhLTJiNmM3ZDhlOWYwMQ",
+      "debug": {
+        "reason": "RATE_LIMITED",
+        "domain": "emailauthn.com",
+        "metadata": { "request_id": "01a1be04-9c2e-7d31-8f4a-2b6c7d8e9f01" }
+      }
+    },
+    {
+      "type": "google.rpc.RetryInfo",
+      "value": "CgMIqg4",
+      "debug": { "retryDelay": "1834s" }
+    }
+  ]
+}
+```

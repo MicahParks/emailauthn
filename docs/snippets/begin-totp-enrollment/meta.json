@@ -1,0 +1,5 @@
+{
+  "title": "Begin an authenticator enrollment",
+  "rpc": "TotpService.BeginTotpEnrollment",
+  "key": "secret"
+}

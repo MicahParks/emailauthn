@@ -1,0 +1,213 @@
+With email sign-in, EmailAuthn emails the user a one-time code, a magic link, or both, and proving control of the mailbox signs them in. It is on in every new project, needs nothing from the user but an address, and is the method we recommend you keep: every other method can fall back to it, and a forgotten password or a lost passkey never locks a user out.
+
+Each email belongs to a [flow](/docs/concepts/flows). You start the flow with the user's address, EmailAuthn sends the email, and the user's code or link completes the flow with the user, a session, and its tokens.
+
+## Presets
+
+A preset decides what an email carries.
+
+| Preset | The email holds | The user |
+| --- | --- | --- |
+| `EMAIL_PRESET_CODE_AND_LINK` | A code first, with a link beneath it. | Types the code, or opens the link. Using either spends both. |
+| `EMAIL_PRESET_CODE_ONLY` | A code. | Reads it on any device and types it where they started. |
+| `EMAIL_PRESET_LINK_ONLY` | A link. | Opens it. |
+
+<Screenshot name="email" alt="A sign-in email to ada@example.com in the project's Email log: its code, its link to https://app.example.com/auth/callback with a token, and the rendered email with the code above a sign-in button." />
+
+The project's default preset is `emailPreset` in the [sign-in policy](/docs/sign-in/policy), on the **Sign-in methods** page: code and link unless you change it. A caller may choose another for one email with `sendEmail.preset`; `EMAIL_PRESET_UNSPECIFIED` means the project's default.
+
+A code works wherever the user reads their mail. A link is one tap, but it signs in the browser that started the flow, so a user who reads mail on their phone and signs in on a laptop is asked to [approve](#opened-in-another-browser) instead. The default carries both, so either works.
+
+A link needs a [redirect URI](#register-a-redirect-uri). Until the project has one, a code-and-link email goes out with the code only, and a link-only email fails with `REDIRECT_URI_NOT_ALLOWED`.
+
+The flow's `factors` lists `AUTH_FACTOR_EMAIL_CODE`, `AUTH_FACTOR_EMAIL_LINK`, or both, from the preset of the email it sent, or of the project's default before it sends one.
+
+## Send the email
+
+`CreateFlow` with an `email` sends the email at once when email is the only method the project offers:
+
+<Snippet name="create-flow" />
+
+The response's `flow.emailChallenge` describes the email: its `preset`, the `codeLength`, when it expires, the wrong codes it still allows, and the earliest moment a resend is accepted.
+
+When the project also offers passwords, passkeys, or social sign-in, the flow waits at `FLOW_STEP_FIRST_FACTOR` for the user to choose. Send the email then with a `sendEmail` input:
+
+```json title="AdvanceFlow request"
+{
+  "name": "projects/01a1be04-5890-7fe1-9d57-c81c4dada859/flows/01a1be04-80c9-7dec-8bb4-f525f36710f9",
+  "flowToken": "ea_ft_AaG-BIDJfey7tPUl82cQ-WQ3sTx0...",
+  "input": {
+    "sendEmail": {
+      "preset": "EMAIL_PRESET_CODE_ONLY"
+    }
+  }
+}
+```
+
+To send it at once whatever else the project offers, put the same options in `CreateFlow`'s `sendEmail`.
+
+| `sendEmail` field | Effect |
+| --- | --- |
+| `preset` | The preset for this email. Defaults to the project's. |
+| `delivery` | `EMAIL_DELIVERY_EMAIL`, the default, or `EMAIL_DELIVERY_RETURNED` to [deliver it yourself](#deliver-the-credentials-yourself). |
+| `redirectUri` | Where the link points: a registered redirect URI. Defaults to the project's first. |
+| `locale` | The email's language, as a BCP 47 tag. Defaults to the flow's `locale`, which defaults to `en`. |
+
+The [abuse rules](/docs/security/abuse-protection) run before every email: email domain rules, CAPTCHA for every caller but a secret key, and hourly limits per address and per IP address. A refusal is the same whether or not the address has a user.
+
+## Submit the code
+
+Send what the user typed as `emailCode`:
+
+<Snippet name="advance-flow" />
+
+When nothing else is asked of the user, the response has the flow at `FLOW_STEP_DONE` and, in `result`, the user, a session, and its tokens. A sign-in that proves an address also marks it verified.
+
+## Magic links
+
+### Register a redirect URI
+
+A link may only point at a URI you have registered on the project. Add them under **Redirect URIs** on the project's **API keys** page, or in the project's `redirectUris` through the management API.
+
+- The URI is matched exactly, character for character.
+- It must be `https`. `http` is accepted for `localhost`, `127.0.0.1`, `[::1]`, and `*.localhost`.
+- It may carry a path and a query string. It may not carry a fragment or credentials.
+- A project holds up to 50. The first is the default.
+
+<Screenshot name="redirect-uris" alt="The Redirect URIs section of the API keys page listing https://app.example.com/auth/callback, marked default, and http://localhost:3000/auth/callback, above the field to add another." />
+
+Each project has its own list. Register `http://localhost:3000/auth/callback` on the project you develop in, and your production URL on the project production uses. The same list holds the return URIs of [social sign-in](/docs/sign-in/social).
+
+### What a link looks like
+
+The link is your redirect URI with a `token` query parameter:
+
+```text
+https://app.example.com/auth/callback?token=ea_lt_KCiyHX-vi0jbIy2O9-xFJqojCugZl7IcQlcJFwkRxd4
+```
+
+It goes straight to your page; EmailAuthn does not sit in between. Query parameters already on the redirect URI are kept. A `redirectUri` that is not registered fails with `REDIRECT_URI_NOT_ALLOWED`.
+
+### Exchange the token
+
+The page at the redirect URI reads `token` and sends it as `linkToken`, with the flow this browser started: its `flowToken`, or, from a backend with the secret key, the flow's name as `flow`.
+
+<Snippet name="verify-email-link" />
+
+The response is the same as for a code: the flow, and, when nothing else is asked of the user, the result with the user, a session, and its tokens.
+
+You can make the exchange in two places:
+
+- **On your backend**, with a secret key. Your callback page posts the token to your server, which looks up the flow it started for this browser, calls `VerifyEmailLink` with the flow's name in `flow`, and sets its own cookie. A secret key's `flowToken` is ignored here. Forward the user's IP address and user agent, as [below](#forward-the-end-user). A secret-key call that names no flow is treated as another browser.
+- **In the page or the app**, with a publishable key and the `flowToken` it kept. See [Browser and mobile apps](/docs/integrate/browser-and-mobile).
+
+The [sign-in component](/docs/integrate/components) does this for you: placed on the page a link opens, it reads `token` from the address bar.
+
+### Opened in another browser
+
+A link opened where its flow did not start, such as on a phone after asking on a laptop, completes nothing on its own. `VerifyEmailLink` without that browser's flow spends nothing and returns `approval`: who is asking, from where, and when.
+
+```json title="Response"
+{
+  "approval": {
+    "intent": "FLOW_INTENT_SIGN_IN",
+    "ipAddress": "203.0.113.7",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)",
+    "createTime": "2026-12-12T15:04:05Z",
+    "approvable": true
+  },
+  "decided": false
+}
+```
+
+The [sign-in component](/docs/integrate/components) shows it as a question:
+
+<Screenshot name="approval" alt="The sign-in component asking Approve this sign-in?, with the device that asked, Chrome on macOS, its IP address 203.0.113.7, and the time 3:04 PM, above Deny and Approve buttons." />
+
+Show the person what is asking and let them decide. Call `VerifyEmailLink` again with the same `linkToken` and a `decision`:
+
+```json title="VerifyEmailLink request"
+{
+  "linkToken": "ea_lt_KCiyHX-vi0jbIy2O9-xFJqojCugZl7IcQlcJFwkRxd4",
+  "decision": "LINK_DECISION_APPROVE"
+}
+```
+
+The response then has `decided` set. `LINK_DECISION_DENY` cancels the other browser's flow. `LINK_DECISION_APPROVE` proves its email factor, and the browser that started the flow carries on: poll `GetFlow` there until the step moves past `FLOW_STEP_FIRST_FACTOR`. The flow then carries `approvedElsewhere`: whoever opened the link chose the account, so ask the person here, "Continue as ada@example.com?" with the flow's `email`, before anything else. When they agree, go on with the step the flow shows, such as a second factor or a new password. Once it is `FLOW_STATE_COMPLETED`, send `AdvanceFlow` with `collect` in place of `input` to take the result.
+
+```json title="AdvanceFlow request"
+{
+  "name": "projects/01a1be04-5890-7fe1-9d57-c81c4dada859/flows/01a1be04-80c9-7dec-8bb4-f525f36710f9",
+  "flowToken": "ea_ft_AaG-BIDJfey7tPUl82cQ-WQ3sTx0...",
+  "collect": { "confirmed": true }
+}
+```
+
+`confirmed` says the person agreed. Without it, `collect` fails with `CONFIRMATION_REQUIRED`, whichever key or token sends it, and no other response of a flow approved elsewhere carries the result. The question stops a stranger who starts a sign-in to their own account in someone's browser, then approves the link from their own mailbox. The [drop-in components](/docs/integrate/components) ask it for you.
+
+The result comes back once; a second `collect` fails with `FLOW_COMPLETED`. `GetFlow` never returns tokens.
+
+`approval.approvable` is false for `FLOW_INTENT_REAUTHENTICATE`, `FLOW_INTENT_VERIFY_EMAIL`, and `FLOW_INTENT_CHANGE_EMAIL`, which complete only where they started: tell the person to open the link there or type the code. Approving one fails with `LINK_TOKEN_INVALID`.
+
+## Resends, attempts, and expiry
+
+| | Default | Range | Where it is set |
+| --- | --- | --- | --- |
+| Code length | 6 digits | 6 to 10 | The project's **Settings** page. |
+| Wrong codes per email | 5 | 3 to 10 | The project's **Settings** page. |
+| Email lifetime | 10 minutes | 1 to 60 minutes | The project's **Settings** page. |
+| Wait between emails | 30 seconds | Fixed | |
+| Failed submissions per flow | 10 | Fixed | |
+| Flow lifetime | 30 minutes | Fixed | |
+
+- **Resends.** Send `sendEmail` again to resend. A resend within 30 seconds of the last email fails with `RATE_LIMITED`, with a `RetryInfo` detail that gives the wait; `emailChallenge.resendTime` says when it is accepted. A resend replaces the earlier email: its link then fails with `CHALLENGE_EXPIRED`, and its code counts as a wrong code. A preset chosen for one email applies to that email only.
+- **Wrong codes.** A wrong code fails with `CODE_INCORRECT` and spends one of the email's attempts and one of the flow's. `emailChallenge.remainingAttempts` counts the email's, `remainingAttempts` the flow's. The email's last wrong code fails with `CHALLENGE_FAILED`: send a new one. The flow's tenth failed submission, of any method, fails the flow with `FLOW_FAILED`: start a new flow.
+- **Expiry.** An email expires at the end of its lifetime or of its flow's 30 minutes, whichever comes first, and then fails with `CHALLENGE_EXPIRED`. An expired flow fails with `FLOW_EXPIRED`.
+- **One use.** A code or link works once. Sent again, it fails with `FLOW_COMPLETED` once the flow is done. While the flow still waits for a later step, a link fails with `CHALLENGE_ALREADY_VERIFIED` and a code with `FLOW_STEP_INVALID`. An unknown or mistyped link token fails with `LINK_TOKEN_INVALID`.
+
+## Which email each intent sends
+
+Each email has a purpose, which picks its wording. You can change each purpose's copy and translations; see [Email design](/docs/manage/email-design).
+
+| Purpose | Sent by | Shape |
+| --- | --- | --- |
+| `sign_in` | `FLOW_INTENT_SIGN_IN` for an address a user holds. | The preset. |
+| `sign_up` | `FLOW_INTENT_SIGN_IN` for an address no user holds. | The preset. |
+| `reauthenticate` | `FLOW_INTENT_REAUTHENTICATE`, to the user's primary address. | The preset. |
+| `verify_email` | `FLOW_INTENT_VERIFY_EMAIL` and `FLOW_INTENT_CHANGE_EMAIL`, to the new address. | The preset. |
+| `reset_password` | `FLOW_INTENT_RESET_PASSWORD`, and a sign-in switched to a reset with `forgotPassword`. | The preset. |
+| `confirm_link` | A [social sign-in](/docs/sign-in/social) whose address the provider did not verify. | Code only, always. |
+| `invitation` | `CreateUser` with `sendInvitation`. See [Sign-ups](/docs/sign-in/sign-ups#invitations). | Link only, always. |
+
+Two purposes have a fixed shape whatever the preset. `confirm_link` never carries a link, because a link would connect a sign-in method from whichever browser opened it. `invitation` carries a link to your own page and no code.
+
+`FLOW_INTENT_VERIFY_EMAIL`, `FLOW_INTENT_CHANGE_EMAIL`, and `FLOW_INTENT_RESET_PASSWORD` always send their email at once. `FLOW_INTENT_SIGN_IN` and `FLOW_INTENT_REAUTHENTICATE` send it at once only when no other method is offered.
+
+[Security notices](/docs/security/notices) are separate emails, sent when an account changes.
+
+## Deliver the credentials yourself
+
+With a secret key, `delivery` set to `EMAIL_DELIVERY_RETURNED` sends nothing and returns the code and link in the response, for you to deliver another way, such as by text message or your own mail system:
+
+<Snippet name="create-flow-returned" />
+
+The abuse rules still run, and the link still points at a registered redirect URI. Nothing is sent and nothing is kept in the email log. A publishable key asking for it fails with `SECRET_KEY_REQUIRED`.
+
+## Mail scanners and click tracking
+
+- **Mail scanners open links.** Some email security products request every URL in a message. A request for your callback page spends nothing, and neither does an exchange without the flow's token. Make the exchange from the page once it has loaded, not from the bare request for the page.
+- **Do not let your provider rewrite links.** EmailAuthn turns click and open tracking off for each message it sends through SendGrid, Mailgun, and Postmark. With Resend and Amazon SES, tracking is a setting on your domain or configuration set; leave click tracking off there. A rewritten link is a broken one.
+
+## Forward the end user
+
+When your backend calls `CreateFlow`, `AdvanceFlow`, or `VerifyEmailLink`, the connection EmailAuthn sees is your server's. Send the person's own address and agent in `endUserIpAddress` and `endUserAgent`. They feed the per-IP rate limits and are recorded on the session and in the security log, where you and the user can later tell one device from another, and they are what a link approval shows.
+
+If you leave both out, a secret-key call records no address or agent, and the per-IP limits do not count it, so they cannot slow down an attacker who signs in through your server. A publishable-key call ignores both fields and records the connection's own.
+
+## The hosted sign-in page
+
+The hosted sign-in page, which a project serves as an [OpenID Connect](/docs/integrate/openid-connect) provider, sends its links to a page of the instance itself, `{public URL}/auth/verify?token=…`. It needs no redirect URI, and `sendEmail.redirectUri` does not apply to it.
+
+When one of its links is approved from another browser, the page asks the same question before it goes on:
+
+<Screenshot name="hosted-confirm" alt="The hosted sign-in page asking Continue as ada@example.com?, saying the sign-in was approved on another device, above Continue and Start again buttons." />

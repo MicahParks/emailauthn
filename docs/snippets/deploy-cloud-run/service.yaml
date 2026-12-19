@@ -1,0 +1,90 @@
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: emailauthn
+  annotations:
+    run.googleapis.com/ingress: all
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/minScale: "1"
+        autoscaling.knative.dev/maxScale: "10"
+        run.googleapis.com/cpu-throttling: "false"
+        run.googleapis.com/startup-cpu-boost: "true"
+        run.googleapis.com/cloudsql-instances: PROJECT:REGION:emailauthn
+    spec:
+      serviceAccountName: emailauthn@PROJECT.iam.gserviceaccount.com
+      containerConcurrency: 80
+      timeoutSeconds: 300
+      containers:
+        - image: docker.io/micahparks/emailauthn:latest
+          ports:
+            - name: http1
+              containerPort: 8080
+          env:
+            - name: EMAILAUTHN_PUBLIC_URL
+              value: https://auth.example.com
+            - name: EMAILAUTHN_ADMINS
+              value: you@example.com
+            - name: EMAILAUTHN_LICENSE_FREE
+              value: ""
+            - name: EMAILAUTHN_CLIENT_IP_HEADER
+              value: X-Forwarded-For
+            - name: EMAILAUTHN_SYSTEM_EMAIL_KIND
+              value: smtp
+            - name: EMAILAUTHN_SYSTEM_EMAIL_FROM_ADDRESS
+              value: auth@example.com
+            - name: EMAILAUTHN_SYSTEM_EMAIL_SMTP_HOST
+              value: smtp.example.com
+            - name: EMAILAUTHN_SYSTEM_EMAIL_SMTP_PORT
+              value: "587"
+            - name: EMAILAUTHN_SYSTEM_EMAIL_SMTP_USERNAME
+              value: auth@example.com
+            - name: EMAILAUTHN_DATABASE_URL_FILE
+              value: /secrets/database-url/value
+            - name: EMAILAUTHN_ENCRYPTION_KEYS_FILE
+              value: /secrets/encryption-keys/value
+            - name: EMAILAUTHN_SYSTEM_EMAIL_SMTP_PASSWORD_FILE
+              value: /secrets/smtp-password/value
+          resources:
+            limits:
+              cpu: "1"
+              memory: 512Mi
+          startupProbe:
+            httpGet:
+              path: /api/readyz
+              port: 8080
+            periodSeconds: 2
+            failureThreshold: 60
+          livenessProbe:
+            httpGet:
+              path: /api/healthz
+              port: 8080
+            periodSeconds: 10
+          volumeMounts:
+            - name: database-url
+              mountPath: /secrets/database-url
+            - name: encryption-keys
+              mountPath: /secrets/encryption-keys
+            - name: smtp-password
+              mountPath: /secrets/smtp-password
+      volumes:
+        - name: database-url
+          secret:
+            secretName: emailauthn-database-url
+            items:
+              - key: latest
+                path: value
+        - name: encryption-keys
+          secret:
+            secretName: emailauthn-encryption-keys
+            items:
+              - key: latest
+                path: value
+        - name: smtp-password
+          secret:
+            secretName: emailauthn-smtp-password
+            items:
+              - key: latest
+                path: value

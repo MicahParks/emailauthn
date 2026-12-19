@@ -1,0 +1,34 @@
+edition = "2024";
+
+package emailauthn.dashboard.v1;
+
+import "emailauthn/dashboard/v1/email_message.proto";
+
+service EmailMessageService {
+  // The dashboard's own email: sign-in codes, invitations. Instance admin only. Newest first. AIP-132.
+  rpc ListSystemEmailMessages(ListSystemEmailMessagesRequest) returns (ListSystemEmailMessagesResponse);
+  // Instance admin only. AIP-131.
+  rpc GetSystemEmailMessage(GetSystemEmailMessageRequest) returns (GetSystemEmailMessageResponse);
+}
+
+message ListSystemEmailMessagesRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+  string to_contains = 3;
+  // Empty is every status.
+  repeated EmailStatus statuses = 4;
+}
+
+message ListSystemEmailMessagesResponse {
+  repeated EmailMessage email_messages = 1;
+  string next_page_token = 2;
+}
+
+message GetSystemEmailMessageRequest {
+  // An email message's name, from ListSystemEmailMessages.
+  string name = 1;
+}
+
+message GetSystemEmailMessageResponse {
+  EmailMessage email_message = 1;
+}

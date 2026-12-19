@@ -1,0 +1,7 @@
+{
+  "minTokens": 90,
+  "path": ["app"],
+  "ignore": ["**/gen/**", "**/legal/**"],
+  "reporters": ["console"],
+  "gitignore": true
+}

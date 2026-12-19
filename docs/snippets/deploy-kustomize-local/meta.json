@@ -1,0 +1,26 @@
+{
+  "title": "The local overlay",
+  "files": [
+    {
+      "file": "kustomization.yaml",
+      "lang": "yaml",
+      "title": "kustomization.yaml",
+      "source": "selfhost/kubernetes/overlays/local/kustomization.yaml",
+      "publish": "selfhost/kubernetes/overlays/local/kustomization.yaml"
+    },
+    {
+      "file": "emailauthn.env",
+      "lang": "dotenv",
+      "title": "emailauthn.env",
+      "source": "selfhost/kubernetes/overlays/local/emailauthn.env",
+      "publish": "selfhost/kubernetes/overlays/local/emailauthn.env"
+    },
+    {
+      "file": "postgres.yaml",
+      "lang": "yaml",
+      "title": "postgres.yaml",
+      "source": "selfhost/kubernetes/overlays/local/postgres.yaml",
+      "publish": "selfhost/kubernetes/overlays/local/postgres.yaml"
+    }
+  ]
+}

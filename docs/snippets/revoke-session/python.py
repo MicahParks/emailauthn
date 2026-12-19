@@ -1,0 +1,9 @@
+from emailauthn.v1.session_service_pb import RevokeSessionRequest
+from protobuf import Oneof
+
+revoked = client.sessions.revoke_session(
+    RevokeSessionRequest(
+        target=Oneof("refresh_token", "ea_rt_AaG-BIEWcWa_0rio-AAAAAEq9v...")
+    )
+)
+session = revoked.session

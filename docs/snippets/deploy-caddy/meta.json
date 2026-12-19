@@ -1,0 +1,12 @@
+{
+  "title": "Caddy",
+  "files": [
+    {
+      "file": "Caddyfile",
+      "lang": "text",
+      "title": "Caddyfile",
+      "source": "selfhost/proxy/Caddyfile",
+      "publish": "selfhost/proxy/Caddyfile"
+    }
+  ]
+}

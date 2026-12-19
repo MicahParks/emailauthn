@@ -1,0 +1,14 @@
+edition = "2024";
+
+package emailauthn.dashboard.v1;
+
+import "emailauthn/v1/flow.proto";
+import "emailauthn/v1/project_config.proto";
+
+// A dashboard sign-in, a flow in the system project bound to this browser by cookie.
+message SignIn {
+  // `signIns/{sign_in}`. Output only.
+  string name = 1;
+  emailauthn.v1.Flow flow = 2;
+  emailauthn.v1.ProjectConfig project_config = 3;
+}

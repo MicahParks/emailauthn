@@ -1,0 +1,9 @@
+app/gen
+build
+.react-router
+.vite
+package-lock.json
+public
+app/preflight.css
+test-results
+e2e/.auth

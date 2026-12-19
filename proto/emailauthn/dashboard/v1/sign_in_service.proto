@@ -1,0 +1,85 @@
+edition = "2024";
+
+package emailauthn.dashboard.v1;
+
+import "emailauthn/dashboard/v1/sign_in.proto";
+import "emailauthn/v1/flow.proto";
+import "emailauthn/v1/flow_service.proto";
+import "emailauthn/v1/totp.proto";
+
+// Dashboard sign-in: the one flow engine against the system project, bound to this browser by an
+// HttpOnly cookie. With no account it answers as the product API answers a publishable key. The
+// instance's CAPTCHA, when set, is asked once per flow: `flow.captcha_required` says when.
+service SignInService {
+  // SIGN_IN or RESET_PASSWORD. AIP-133.
+  rpc CreateSignIn(CreateSignInRequest) returns (CreateSignInResponse);
+  // AIP-131.
+  rpc GetSignIn(GetSignInRequest) returns (GetSignInResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  // At DONE the response sets the access and refresh cookies. AIP-136.
+  rpc AdvanceSignIn(AdvanceSignInRequest) returns (AdvanceSignInResponse);
+  // The magic link's page. AIP-136.
+  rpc VerifySignInLink(VerifySignInLinkRequest) returns (VerifySignInLinkResponse);
+  // Clears the session cookies and revokes the session. AIP-136.
+  rpc SignOut(SignOutRequest) returns (SignOutResponse);
+}
+
+message CreateSignInRequest {
+  // SIGN_IN or RESET_PASSWORD. Required.
+  emailauthn.v1.FlowIntent intent = 1;
+  string email = 2;
+  // Required while the instance has a CAPTCHA and the create emails: RESET_PASSWORD, or an
+  // address when the sign-in config's first factors have no password.
+  string captcha_token = 3;
+  string locale = 4;
+}
+
+message CreateSignInResponse {
+  SignIn sign_in = 1;
+}
+
+message GetSignInRequest {
+  // `signIns/{sign_in}`. Required.
+  string name = 1;
+}
+
+message GetSignInResponse {
+  SignIn sign_in = 1;
+}
+
+message AdvanceSignInRequest {
+  // `signIns/{sign_in}`. Required.
+  string name = 1;
+  // Required: one input to the current step, or `collect` once another browser approved the link.
+  oneof action {
+    emailauthn.v1.FlowInput input = 2;
+    emailauthn.v1.CollectInput collect = 3;
+  }
+  // Required while `flow.captcha_required` for `send_email`, `forgot_password`, `password`, and an
+  // `identify` that emails.
+  string captcha_token = 4;
+}
+
+message AdvanceSignInResponse {
+  SignIn sign_in = 1;
+  emailauthn.v1.TotpEnrollment totp_enrollment = 2;
+  repeated string recovery_codes = 3;
+}
+
+message VerifySignInLinkRequest {
+  // The `token` query parameter of the magic link. Required.
+  string link_token = 1;
+  emailauthn.v1.LinkDecision decision = 2;
+}
+
+message VerifySignInLinkResponse {
+  // Set when the link was this browser's.
+  SignIn sign_in = 1;
+  emailauthn.v1.LinkApproval approval = 2;
+  bool decided = 3;
+}
+
+message SignOutRequest {}
+
+message SignOutResponse {}

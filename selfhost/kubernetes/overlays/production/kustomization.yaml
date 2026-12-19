@@ -1,0 +1,18 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: emailauthn
+resources:
+  - ../../base
+  - ingress.yaml
+  # With Gateway API, use the HTTPRoute instead of the Ingress:
+  # - httproute.yaml
+images:
+  - name: micahparks/emailauthn
+    newTag: latest
+replicas:
+  - name: emailauthn
+    count: 2
+configMapGenerator:
+  - name: emailauthn
+    envs:
+      - emailauthn.env

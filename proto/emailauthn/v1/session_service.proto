@@ -1,0 +1,106 @@
+edition = "2024";
+
+package emailauthn.v1;
+
+import "emailauthn/v1/session.proto";
+import "emailauthn/v1/user.proto";
+import "google/protobuf/timestamp.proto";
+
+// Refreshes, inspects, and revokes sessions.
+service SessionService {
+  // Trades a refresh token for new tokens; a spent refresh token revokes the session. Secret or publishable key. AIP-136.
+  rpc RefreshSession(RefreshSessionRequest) returns (RefreshSessionResponse);
+  // Publishable key by refresh token; secret key by name; a user's access token for its own sessions. AIP-136.
+  rpc RevokeSession(RevokeSessionRequest) returns (RevokeSessionResponse);
+  // Verifies an access token and that its session is live. Secret key only; not NO_SIDE_EFFECTS because the request carries the token. AIP-136.
+  rpc AuthenticateSession(AuthenticateSessionRequest) returns (AuthenticateSessionResponse);
+  // Secret key, or a user's access token for its own. AIP-131.
+  rpc GetSession(GetSessionRequest) returns (GetSessionResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  // Newest first. Secret key, or a user's access token for its own. AIP-132.
+  rpc ListSessions(ListSessionsRequest) returns (ListSessionsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  // Revokes every session and browser session of one user. Secret key, or a user's access token for its own. AIP-136.
+  rpc RevokeUserSessions(RevokeUserSessionsRequest) returns (RevokeUserSessionsResponse);
+}
+
+message RefreshSessionRequest {
+  // Required.
+  string refresh_token = 1;
+  // Secret key only.
+  string end_user_ip_address = 2;
+  string end_user_agent = 3;
+}
+
+message RefreshSessionResponse {
+  Session session = 1;
+  string access_token = 2;
+  google.protobuf.Timestamp access_token_expire_time = 3;
+  string refresh_token = 4;
+}
+
+message RevokeSessionRequest {
+  // Required.
+  oneof target {
+    // `projects/{project}/users/{user}/sessions/{session}`.
+    string name = 1;
+    string refresh_token = 2;
+  }
+  // Secret key only.
+  string end_user_ip_address = 3;
+  string end_user_agent = 4;
+}
+
+message RevokeSessionResponse {
+  Session session = 1;
+}
+
+message AuthenticateSessionRequest {
+  // Required.
+  string access_token = 1;
+}
+
+message AuthenticateSessionResponse {
+  Session session = 1;
+  User user = 2;
+}
+
+message GetSessionRequest {
+  // `projects/{project}/users/{user}/sessions/{session}`. Required.
+  string name = 1;
+}
+
+message GetSessionResponse {
+  Session session = 1;
+}
+
+message ListSessionsRequest {
+  // `projects/{project}/users/{user}`. Required.
+  string parent = 1;
+  // At most 200. Defaults to 50.
+  int32 page_size = 2;
+  string page_token = 3;
+  // Include revoked and expired sessions.
+  bool show_inactive = 4;
+}
+
+message ListSessionsResponse {
+  repeated Session sessions = 1;
+  string next_page_token = 2;
+}
+
+message RevokeUserSessionsRequest {
+  // `projects/{project}/users/{user}`. Required.
+  string user = 1;
+  // Keep the session of the access token that made the request ("sign out other devices"). User callers only.
+  bool keep_current = 2;
+  // Secret key only.
+  string end_user_ip_address = 3;
+  string end_user_agent = 4;
+}
+
+message RevokeUserSessionsResponse {
+  int32 revoked_count = 1;
+}

@@ -1,0 +1,118 @@
+A group is a named set of a project's users, such as "Staff" or "Beta testers". Each group member's access tokens list their groups, so your backend can decide what a user may do without a call. An [OpenID Connect](/docs/integrate/openid-connect) client can admit only the users in some groups. Groups carry no permissions of their own: what a group means is up to your app.
+
+There are three ways to manage them:
+
+- **The product API.** `GroupService`, with a secret key. A publishable key or a user's access token gets `SECRET_KEY_REQUIRED`.
+- **The dashboard.** The project's **Groups** page. A user's page shows their groups in its **Groups** section.
+- **The management API.** `ProjectGroupService`, for scripts, with a personal access token. A viewer may read; a developer or above may change. See [Management API](/docs/manage/management-api).
+
+<Screenshot name="groups" alt="The Groups page listing Admins with 2 group members, Beta testers with 3, and Everyone with 5, which every new user joins automatically, each with its description." />
+
+All three change the same groups and answer the same `Group`.
+
+## The group
+
+<Snippet name="create-group" />
+
+| Field | Meaning |
+| --- | --- |
+| `name` | `projects/{project}/groups/{group}`. The group ID is a UUID that never changes. |
+| `displayName` | Required. 1 to 100 characters, trimmed. Unique in the project, ignoring case: a second "staff" fails with `ALREADY_EXISTS`. |
+| `description` | Up to 500 characters. |
+| `autoJoin` | Which new users join on their own. See [Auto-join](#auto-join). |
+| `autoJoinDomains` | The domains for `GROUP_AUTO_JOIN_DOMAINS`. |
+| `memberCount` | How many users are in the group. Output only. |
+| `createTime`, `updateTime` | Output only. |
+
+`UpdateGroup` changes the paths named in `updateMask`, which is required: `displayName`, `description`, `autoJoin`, `autoJoinDomains`.
+
+<Snippet name="update-group" />
+
+`GetGroup` reads one group. `ListGroups` lists them by display name, ignoring case.
+
+<Snippet name="list-groups" response="false" />
+
+## Group members
+
+`AddGroupMembers` and `RemoveGroupMembers` take 1 to 100 user names per call. Adding a user who is already in the group, or removing one who is not, is not an error. When `AddGroupMembers` names a user the project does not have, the whole call fails with `NOT_FOUND` and nothing changes; `RemoveGroupMembers` ignores such a name. Each answers the group with its new `memberCount`.
+
+<Snippet name="add-group-members" />
+
+<Snippet name="remove-group-members" response="false" />
+
+To list the users in a group, call `ListUsers` with `group` set to the group's name; see [Users and addresses](/docs/concepts/users#find-users). A user's `groups` field lists the groups they are in.
+
+`CreateUser` takes `groups` to add the new user at once.
+
+## Auto-join
+
+`autoJoin` decides which users join the group when they are created.
+
+| Value | New users who join |
+| --- | --- |
+| `GROUP_AUTO_JOIN_OFF` | None. Users are added by hand or by the API. The default. |
+| `GROUP_AUTO_JOIN_EVERYONE` | Every new user. |
+| `GROUP_AUTO_JOIN_DOMAINS` | Each new user whose primary address is at one of `autoJoinDomains`, or at a subdomain of one: `example.com` matches `ada@example.com` and `ada@eu.example.com`. |
+
+`autoJoinDomains` holds up to 50 host names, each with a dot, such as `example.com`; no wildcards or addresses. They are lowercased, a leading `@` or trailing dot is dropped, and an internationalized name is stored in its ASCII form, so `bücher.de` becomes `xn--bcher-kva.de` and matches addresses written either way. `GROUP_AUTO_JOIN_DOMAINS` needs at least one domain, and the other values take none. Changing `autoJoin` without also naming `autoJoinDomains` in the mask clears the domains.
+
+Auto-join applies once, when the user is created, however that happens: a sign-up, `CreateUser`, or a social sign-in. It never adds existing users, and a user who leaves an auto-join group stays out. Auto-join groups that would take a new user past 25 groups are skipped, so a sign-up never fails because of them.
+
+## Limits
+
+| Limit | Value |
+| --- | --- |
+| Groups per user | 25 |
+| Groups per project | 1,000 |
+| Users per add or remove call | 100 |
+| Auto-join domains per group | 50 |
+
+A call that would pass a limit of 25 or 1,000 fails with `LIMIT_REACHED`; the error's metadata carries `limit` (`groups_per_user` or `groups_per_project`) and `max`. The cap on a user's groups keeps an access token small enough for a request header.
+
+## The groups claim
+
+A group member's access tokens carry `groups`: the IDs of their groups, without the `projects/…/groups/` prefix. A user in no groups has no `groups` claim.
+
+```json
+{
+  "sub": "01a1be04-8115-74e4-ba7b-cc8079db2e6e",
+  "groups": ["01a1be06-3c1d-7b2e-8f4a-5d6e7f8a9b0c"]
+}
+```
+
+A change in group membership shows in the next access token, when the session next refreshes, so an access token can be one lifetime behind (10 minutes by default). An OpenID Connect client's ID token carries `groups` only when the client asked for the `groups` scope. See [Access tokens](/docs/concepts/access-tokens).
+
+## OpenID Connect clients
+
+An OpenID Connect client can list up to 100 allowed groups. Only users in them may sign in to that client; anyone else is refused with `OIDC_ACCESS_DENIED`. A client with none admits every user. See [OpenID Connect](/docs/integrate/openid-connect).
+
+A group a client lists cannot be deleted: `DeleteGroup` fails with `GROUP_IN_USE`, and the error's metadata `oidc_clients` names the clients. Remove the group from them first.
+
+<Snippet name="delete-group" response="false" />
+
+Deleting a group removes its memberships. Its group members' tokens drop it at their next refresh.
+
+## Events
+
+Each change writes an event to the [security log](/docs/security/security-log) and to [webhooks](/docs/integrate/webhooks):
+
+| Event | When |
+| --- | --- |
+| `group.created` | A group was created. |
+| `group.updated` | A group changed. Its detail lists the `fields` that changed. |
+| `group.deleted` | A group was deleted. |
+| `group.member_added` | Users joined. Its detail lists the `users` that were added; no event is written when none were. |
+| `group.member_removed` | Users left. Its detail lists the `users` that were removed. |
+
+A user who joins at creation, by `groups` or auto-join, writes no `group.member_added`: the `user.created` event covers it.
+
+## Errors
+
+| Reason | Cause |
+| --- | --- |
+| `ALREADY_EXISTS` | Another group has the display name, ignoring case. |
+| `LIMIT_REACHED` | A user would be in more than 25 groups, or the project would have more than 1,000. |
+| `GROUP_IN_USE` | An OpenID Connect client lists the group. |
+| `NOT_FOUND` | No such group, or `AddGroupMembers` names a user the project does not have. |
+| `INVALID_ARGUMENT` | A name or description too long, a bad domain, or domains that do not fit `autoJoin`. |
+| `SECRET_KEY_REQUIRED` | `GroupService` was called with a publishable key or a user's token. |

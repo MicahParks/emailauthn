@@ -1,0 +1,5 @@
+{
+  "title": "List users",
+  "rpc": "UserService.ListUsers",
+  "key": "secret"
+}

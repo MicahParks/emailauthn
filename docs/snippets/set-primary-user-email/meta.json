@@ -1,0 +1,5 @@
+{
+  "title": "Make an address primary",
+  "rpc": "UserEmailService.SetPrimaryUserEmail",
+  "key": "secret"
+}

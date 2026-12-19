@@ -1,0 +1,69 @@
+edition = "2024";
+
+package emailauthn.dashboard.v1;
+
+import "emailauthn/license/v1/license.proto";
+import "emailauthn/v1/project_config.proto";
+import "google/protobuf/duration.proto";
+import "google/protobuf/timestamp.proto";
+
+enum LicenseState {
+  LICENSE_STATE_UNSPECIFIED = 0;
+  // A license key that covers this build.
+  LICENSE_STATE_LICENSED = 1;
+  // No license chosen.
+  LICENSE_STATE_UNLICENSED = 2;
+  // Hypoxia Community License 1.0.0.
+  LICENSE_STATE_COMMUNITY = 3;
+  // PolyForm Free Trial 1.0.0, before trial_end_time.
+  LICENSE_STATE_FREE_TRIAL = 4;
+  // PolyForm Free Trial 1.0.0, from trial_end_time: another license is to be chosen.
+  LICENSE_STATE_FREE_TRIAL_ENDED = 5;
+  // A license key whose update end date is on or before this build's release date.
+  LICENSE_STATE_UPDATES_ENDED = 6;
+  // A license key emailauthn.com revoked, and no free license: another license is to be chosen.
+  LICENSE_STATE_REVOKED = 7;
+}
+
+// The license EMAILAUTHN_LICENSE_FREE or EMAILAUTHN_LICENSE_KEY sets, read at start.
+message LicenseStatus {
+  LicenseState state = 1;
+  // The license key's payload. Set when licensed, its updates ended, or it was revoked.
+  emailauthn.license.v1.License license = 2;
+  // 00:00 UTC on the day EMAILAUTHN_LICENSE_TRIAL_START names. Unset without it.
+  google.protobuf.Timestamp trial_start_time = 3;
+  // 00:00 UTC on the first day Free Trial no longer covers: 31 days after it started.
+  google.protobuf.Timestamp trial_end_time = 4;
+  // When this build was released. Unset when the build does not know.
+  google.protobuf.Timestamp release_time = 5;
+}
+
+message McpStatus {
+  // True when this instance serves the MCP server at /mcp: EMAILAUTHN_MCP_ENABLED, read at start.
+  bool enabled = 1;
+}
+
+// Local mode, EMAILAUTHN_MODE=local: every email is written to the server's log and kept in the
+// email log, and none is sent.
+message LocalMode {
+  // The first instance admin's address, which the sign-in page fills in.
+  string admin_email = 1;
+}
+
+// What this instance is, for the pages that render before sign-in.
+message Instance {
+  string version = 1;
+  // The base URL SDKs are pointed at.
+  string api_uri = 2;
+  LicenseStatus license = 3;
+  repeated string locales = 4;
+  McpStatus mcp = 5;
+  // Set in local mode only.
+  LocalMode local_mode = 6;
+  // EMAILAUTHN_BOOTSTRAP_TOKEN_SHA256 is set though an account exists: it should be unset.
+  bool bootstrap_token_set = 7;
+  // How the dashboard signs accounts in: the system project's config, with the instance's CAPTCHA.
+  emailauthn.v1.ProjectConfig sign_in_config = 8;
+  // How long security events are kept: EMAILAUTHN_SECURITY_EVENT_RETENTION_DAYS, read at start.
+  google.protobuf.Duration security_event_retention = 9;
+}

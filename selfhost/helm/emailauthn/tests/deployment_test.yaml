@@ -1,0 +1,130 @@
+suite: deployment
+templates:
+  - deployment.yaml
+  - configmap.yaml
+  - secret.yaml
+values:
+  - ../ci/local-values.yaml
+tests:
+  - it: names each secret's file in its _FILE variable
+    template: deployment.yaml
+    set:
+      secret.files.EMAILAUTHN_LICENSE_KEY: license-key
+      secret.data.license-key: key
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: EMAILAUTHN_DATABASE_URL_FILE
+            value: /run/secrets/emailauthn/database-url
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: EMAILAUTHN_ENCRYPTION_KEYS_FILE
+            value: /run/secrets/emailauthn/encryption-keys
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: EMAILAUTHN_LICENSE_KEY_FILE
+            value: /run/secrets/emailauthn/license-key
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: secrets
+            mountPath: /run/secrets/emailauthn
+            readOnly: true
+  - it: probes liveness on healthz and readiness on readyz
+    template: deployment.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].livenessProbe.httpGet.path
+          value: /api/healthz
+      - equal:
+          path: spec.template.spec.containers[0].readinessProbe.httpGet.path
+          value: /api/readyz
+      - equal:
+          path: spec.template.spec.containers[0].startupProbe.httpGet.path
+          value: /api/readyz
+  - it: runs two replicas as non-root on a read-only root
+    template: deployment.yaml
+    asserts:
+      - equal:
+          path: spec.replicas
+          value: 2
+      - equal:
+          path: spec.template.spec.securityContext.runAsUser
+          value: 65532
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.readOnlyRootFilesystem
+          value: true
+  - it: puts no secret in the environment
+    template: configmap.yaml
+    asserts:
+      - notExists:
+          path: data.EMAILAUTHN_DATABASE_URL
+      - notExists:
+          path: data.EMAILAUTHN_ENCRYPTION_KEYS
+      - equal:
+          path: data.EMAILAUTHN_ADMINS
+          value: admin@example.com
+  - it: uses an existing Secret and creates none
+    set:
+      secret.existingSecret: mine
+      secret.data: null
+      postgresql.enabled: false
+      postgresql.password: ""
+    asserts:
+      - template: deployment.yaml
+        equal:
+          path: spec.template.spec.volumes[0].secret.secretName
+          value: mine
+      - template: secret.yaml
+        hasDocuments:
+          count: 0
+  - it: writes the bundled database's URL into the Secret
+    template: secret.yaml
+    asserts:
+      - equal:
+          path: stringData.database-url
+          value: postgres://emailauthn:ci-only-password@RELEASE-NAME-emailauthn-postgresql:5432/emailauthn
+  - it: pins the image by digest
+    template: deployment.yaml
+    set:
+      image.digest: sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: micahparks/emailauthn@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  - it: refuses no admins
+    template: deployment.yaml
+    set:
+      admins: null
+    asserts:
+      - failedTemplate: {}
+  - it: refuses no license
+    template: deployment.yaml
+    set:
+      license.free: ""
+    asserts:
+      - failedTemplate:
+          errorPattern: a license is required
+  - it: refuses free-trial without its start
+    template: deployment.yaml
+    set:
+      license.free: free-trial
+    asserts:
+      - failedTemplate:
+          errorPattern: license.trialStart is required
+  - it: refuses a created Secret without the encryption key
+    template: deployment.yaml
+    set:
+      secret.data: null
+    asserts:
+      - failedTemplate:
+          errorPattern: secret.data.encryption-keys is required
+  - it: refuses a secret given as a plain variable
+    template: deployment.yaml
+    set:
+      env.EMAILAUTHN_DATABASE_URL: postgres://example
+    asserts:
+      - failedTemplate: {}

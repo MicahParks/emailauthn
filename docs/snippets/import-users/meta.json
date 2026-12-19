@@ -1,0 +1,5 @@
+{
+  "title": "Import users",
+  "rpc": "UserService.ImportUsers",
+  "key": "secret"
+}

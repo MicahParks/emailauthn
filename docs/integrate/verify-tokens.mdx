@@ -1,0 +1,159 @@
+Your frontend sends the user's access token to your API as `Authorization: Bearer <token>`. Your backend verifies it on each request before trusting who the user is. Verification is local: your backend checks the token's signature against the project's published keys, and makes no call to EmailAuthn per request. [Access tokens](/docs/concepts/access-tokens) describes the token and its claims.
+
+You need one value: the project's issuer, `{base}/projects/{project}`, shown as **Token issuer** under **Endpoints** on the project's **API keys** page. The keys are at `{issuer}/.well-known/jwks.json`.
+
+<Screenshot name="endpoints" alt="The Endpoints section of the API keys page: the API base URL http://localhost:8080/api, the token issuer http://localhost:8080/api/projects/ followed by the project's ID, and the JWKS URL." />
+
+## Verify with an SDK
+
+Every SDK has a token verifier. Create it once, when your server starts, and reuse it: it fetches the project's key set and keeps it fresh.
+
+<Snippet name="verify-access-token" />
+
+| Language | Verifier |
+| --- | --- |
+| Go | `emailauthn.NewTokenVerifier(ctx, issuer)`, then `Verify(ctx, token)`. It fetches the key set at once and stops refreshing when `ctx` ends. |
+| TypeScript | `createTokenVerifier({ issuer })`, then `await verify(token)`. |
+| Python | `emailauthn.TokenVerifier(issuer)`, or `AsyncTokenVerifier` for asyncio, then `verify(token)`. |
+| Kotlin | `TokenVerifier(issuer)`, then `verify(token)`. |
+| Swift | `try TokenVerifier(issuer:)`, an actor, then `try await verify(_:)`. |
+| Dart | `TokenVerifier(issuer)`, then `await verify(token)`. |
+| Rust | `emailauthn::TokenVerifier::new(issuer)?`, then `verify(token).await`. |
+
+Each one accepts a token only if all of these hold:
+
+- `alg` is `RS256`, `ES256`, or `EdDSA`, and fits the key the token's `kid` names: RSA, EC P-256, or Ed25519.
+- The signature verifies with that key.
+- `typ` is `at+jwt` or `application/at+jwt`, so an ID token is refused.
+- `iss` equals the issuer.
+- `aud` is the project's ID, or an array that contains it, as for a session an OpenID Connect client created.
+- `exp` is present and in the future, with no leeway.
+- `sub` and `sid` are present.
+
+Anything else fails: in Go with an error that wraps `emailauthn.ErrInvalidToken`, in TypeScript with the error of the `jose` library the SDK uses, and in the other languages with the SDK's invalid-token error. Answer it with `401`. The claims come back typed, with every claim the token carries: the user, the session, the address, `acr` and `amr`, the groups, the external ID, and the custom claims.
+
+The verifier caches the key set and refreshes it on its own. When a token names a key it has not seen, it fetches the set again, at most once every 5 minutes in Go and once every 30 seconds in the others, so a rotated signing key is picked up without a restart.
+
+## Verify with any JWT library
+
+Any JWT library that can fetch a JSON Web Key Set will do. Configure it to check all of the following; skipping one is how token verification goes wrong.
+
+1. **Algorithm.** Accept `RS256`, `ES256`, and `EdDSA` and nothing else, and require the algorithm to fit the key's type. Never let the token's header choose from a wider list, and never accept `none` or an HMAC algorithm such as `HS256`.
+2. **Key.** Use the key in the JWKS whose `kid` matches the token's header.
+3. **Type.** The header's `typ` is `at+jwt` or `application/at+jwt`, ignoring case.
+4. **Issuer.** `iss` equals your project's issuer exactly.
+5. **Audience.** `aud` equals your project's ID, or is an array that contains it.
+6. **Expiry.** `exp` is present and in the future.
+7. **Subject and session.** `sub` and `sid` are present.
+
+Fetch the JWKS once and cache it. The instance marks it cacheable for five minutes. When a token names a `kid` you do not have, fetch the set again before rejecting the token, but not more than about once a minute, so a stream of forged tokens cannot make you hammer the instance. A new signing key is published five minutes before it signs anything, so a cache that follows these rules always has it in time.
+
+<Screenshot name="signing-keys" alt="The Signing keys page just after a rotation: a new ES256 key, pending, that starts signing in 5 minutes, the active RS256 key, and the JWKS URL under Key set." />
+
+Your project signs with one algorithm at a time, `RS256` unless an admin chose another. Accepting all three costs nothing and keeps working after a rotation to another algorithm.
+
+## Read the user and the session
+
+The verified claims name the user and the session. Build their resource names from the project's ID, the last segment of the issuer:
+
+| Resource | Name |
+| --- | --- |
+| The user | `projects/{project}/users/{sub}` |
+| The session | `projects/{project}/users/{sub}/sessions/{sid}` |
+
+Every SDK builds them for you from the verifier's project: `userName(project, user)` and `sessionName(project, user, session)`, in each language's casing, as the example above shows. `parseUserName` and `parseSessionName` take them apart again. Use the user's name, or your own `externalId` from the `external_id` claim, as the key to your own records.
+
+Other claims your API may use:
+
+- `email` and `email_verified`: the primary address, and whether it was proven.
+- `acr`: `aal2` when the user passed a second factor. Require it for actions that need one.
+- `auth_time`: when the user last authenticated. Require a recent one for sensitive actions, and run a reauthentication when it is too old.
+- `groups`: the IDs of the user's [groups](/docs/concepts/groups).
+- `claims`: the user's custom claims, such as a role your backend set.
+
+## When to ask EmailAuthn
+
+Local verification cannot see a session revoked, or a user blocked, after the token was issued. The token keeps verifying until it expires, at most one access token lifetime later, 10 minutes by default. Where that window matters, ask the instance with `AuthenticateSession`. It needs a secret key.
+
+<Snippet name="authenticate-session" />
+
+It verifies the token, then checks the session and the user, and returns both: the session's `amr`, `aal`, and `authTime`, and the user with their [credential summary](/docs/concepts/users#credentials).
+
+| Reason | Meaning |
+| --- | --- |
+| `ACCESS_TOKEN_INVALID` | Malformed, expired, signed by an unpublished key, from another project, or for a session that does not exist. |
+| `SESSION_REVOKED` | The session was revoked, as blocking its user does. |
+| `SESSION_EXPIRED` | The session passed its lifetime. |
+
+| | Local verification | `AuthenticateSession` |
+| --- | --- | --- |
+| Network call per request | no | yes |
+| Sees a revoked session or a blocked user | not until the token expires | at once |
+| Returns the current user record | no, only the claims | yes |
+
+A common split is local verification on every request, and `AuthenticateSession` on the few that change something sensitive, such as a payment or an account deletion.
+
+## A middleware
+
+Verify once, at the edge of your API, and hand the result to your handlers. In Go, with `net/http`:
+
+```go
+type signedIn struct {
+	User    string
+	Session string
+	Claims  *emailauthn.AccessTokenClaims
+}
+
+type signedInKey struct{}
+
+func requireUser(verifier *emailauthn.TokenVerifier, next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		token, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
+		if !ok {
+			w.Header().Set("WWW-Authenticate", "Bearer")
+			http.Error(w, "sign in first", http.StatusUnauthorized)
+			return
+		}
+		claims, err := verifier.Verify(r.Context(), token)
+		if err != nil {
+			w.Header().Set("WWW-Authenticate", `Bearer error="invalid_token"`)
+			http.Error(w, "sign in again", http.StatusUnauthorized)
+			return
+		}
+		project := verifier.Project()
+		ctx := context.WithValue(r.Context(), signedInKey{}, signedIn{
+			User:    emailauthn.UserName(project, claims.Subject),
+			Session: emailauthn.SessionName(project, claims.Subject, claims.SessionID),
+			Claims:  claims,
+		})
+		next.ServeHTTP(w, r.WithContext(ctx))
+	})
+}
+```
+
+In TypeScript, for any server that hands you a `Request`:
+
+```ts
+import { createTokenVerifier, sessionName, userName } from "emailauthn";
+
+const verifier = createTokenVerifier({ issuer: process.env.EMAILAUTHN_ISSUER! });
+
+export async function authenticate(request: Request) {
+  const header = request.headers.get("Authorization") ?? "";
+  if (!header.startsWith("Bearer ")) {
+    return null;
+  }
+  try {
+    const claims = await verifier.verify(header.slice("Bearer ".length));
+    return {
+      claims,
+      user: userName(verifier.project, claims.sub),
+      session: sessionName(verifier.project, claims.sub, claims.sid),
+    };
+  } catch {
+    return null;
+  }
+}
+```
+
+Answer `null` with `401`. When your frontend gets a `401`, it refreshes the session and retries once; if the refresh fails too, it sends the person to sign in. See [Sessions](/docs/concepts/sessions#refreshing).

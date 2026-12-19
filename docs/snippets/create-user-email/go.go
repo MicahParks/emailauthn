@@ -1,0 +1,9 @@
+request := emailauthnv1.CreateUserEmailRequest_builder{
+	Parent:  proto.String("projects/01a1be04-5890-7fe1-9d57-c81c4dada859/users/01a1be04-8115-74e4-ba7b-cc8079db2e6e"),
+	Address: proto.String("ada@work.example"),
+}.Build()
+created, err := client.UserEmails.CreateUserEmail(ctx, request)
+if err != nil {
+	return err
+}
+userEmail := created.GetUserEmail()

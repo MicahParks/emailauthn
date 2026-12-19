@@ -1,0 +1,179 @@
+{
+  "purposes": {
+    "sign_in": {
+      "subject": "Bei {product} anmelden",
+      "preheader": "Schließen Sie Ihre Anmeldung bei {product} ab.",
+      "heading": "Bei {product} anmelden",
+      "body": "Verwenden Sie den folgenden Code, um die Anmeldung abzuschließen.",
+      "linkBody": "Klicken Sie auf die Schaltfläche unten, um die Anmeldung abzuschließen.",
+      "codeCaption": "Ihr Anmeldecode",
+      "buttonLabel": "Anmelden",
+      "linkCaption": "Oder melden Sie sich mit einem Klick an:",
+      "linkFallback": "Falls die Schaltfläche nicht funktioniert, kopieren Sie diesen Link in Ihren Browser:",
+      "expiryNote": "Läuft in {minutes} Minuten ab und kann nur einmal verwendet werden.",
+      "safetyNote": "Wenn Sie keine Anmeldung angefordert haben, können Sie diese E-Mail ignorieren. Geben Sie den Inhalt niemals weiter und leiten Sie diese E-Mail nicht weiter."
+    },
+    "sign_up": {
+      "subject": "Willkommen bei {product}",
+      "preheader": "Bestätigen Sie Ihre E-Mail-Adresse, um Ihr Konto bei {product} zu erstellen.",
+      "heading": "Konto bei {product} erstellen",
+      "body": "Verwenden Sie den folgenden Code, um Ihre E-Mail-Adresse zu bestätigen und die Registrierung abzuschließen.",
+      "linkBody": "Klicken Sie auf die Schaltfläche unten, um Ihre E-Mail-Adresse zu bestätigen und die Registrierung abzuschließen.",
+      "codeCaption": "Ihr Bestätigungscode",
+      "buttonLabel": "Konto erstellen",
+      "linkCaption": "Oder schließen Sie die Registrierung mit einem Klick ab:",
+      "linkFallback": "Falls die Schaltfläche nicht funktioniert, kopieren Sie diesen Link in Ihren Browser:",
+      "expiryNote": "Läuft in {minutes} Minuten ab und kann nur einmal verwendet werden.",
+      "safetyNote": "Wenn Sie sich nicht bei {product} registriert haben, können Sie diese E-Mail ignorieren. Geben Sie den Inhalt niemals weiter und leiten Sie diese E-Mail nicht weiter."
+    },
+    "verify_email": {
+      "subject": "E-Mail-Adresse für {product} bestätigen",
+      "preheader": "Bestätigen Sie, dass diese Adresse Ihnen gehört.",
+      "heading": "E-Mail-Adresse bestätigen",
+      "body": "Verwenden Sie den folgenden Code, um zu bestätigen, dass diese Adresse Ihnen gehört.",
+      "linkBody": "Klicken Sie auf die Schaltfläche unten, um zu bestätigen, dass diese Adresse Ihnen gehört.",
+      "codeCaption": "Ihr Bestätigungscode",
+      "buttonLabel": "E-Mail-Adresse bestätigen",
+      "linkCaption": "Oder bestätigen Sie mit einem Klick:",
+      "linkFallback": "Falls die Schaltfläche nicht funktioniert, kopieren Sie diesen Link in Ihren Browser:",
+      "expiryNote": "Läuft in {minutes} Minuten ab und kann nur einmal verwendet werden.",
+      "safetyNote": "Wenn Sie dies nicht angefordert haben, können Sie diese E-Mail ignorieren. Geben Sie den Inhalt niemals weiter und leiten Sie diese E-Mail nicht weiter."
+    },
+    "reset_password": {
+      "subject": "Passwort für {product} zurücksetzen",
+      "preheader": "Bestätigen Sie Ihre Identität, um ein neues Passwort festzulegen.",
+      "heading": "Passwort zurücksetzen",
+      "body": "Verwenden Sie den folgenden Code, um Ihre Identität zu bestätigen, und legen Sie anschließend ein neues Passwort fest.",
+      "linkBody": "Klicken Sie auf die Schaltfläche unten, um Ihre Identität zu bestätigen, und legen Sie anschließend ein neues Passwort fest.",
+      "codeCaption": "Ihr Code zum Zurücksetzen",
+      "buttonLabel": "Passwort zurücksetzen",
+      "linkCaption": "Oder fahren Sie mit einem Klick fort:",
+      "linkFallback": "Falls die Schaltfläche nicht funktioniert, kopieren Sie diesen Link in Ihren Browser:",
+      "expiryNote": "Läuft in {minutes} Minuten ab und kann nur einmal verwendet werden.",
+      "safetyNote": "Wenn Sie das Zurücksetzen Ihres Passworts nicht angefordert haben, können Sie diese E-Mail ignorieren. Ihr Passwort bleibt dann unverändert. Geben Sie den Inhalt niemals weiter und leiten Sie diese E-Mail nicht weiter."
+    },
+    "reauthenticate": {
+      "subject": "Bestätigen Sie Ihre Identität bei {product}",
+      "preheader": "Nur noch ein Schritt, um Ihre Anfrage zu bestätigen.",
+      "heading": "Bestätigen Sie Ihre Identität",
+      "body": "Verwenden Sie den folgenden Code, um die soeben gestartete Aktion zu bestätigen.",
+      "linkBody": "Klicken Sie auf die Schaltfläche unten, um die soeben gestartete Aktion zu bestätigen.",
+      "codeCaption": "Ihr Bestätigungscode",
+      "buttonLabel": "Bestätigen",
+      "linkCaption": "Oder bestätigen Sie mit einem Klick:",
+      "linkFallback": "Falls die Schaltfläche nicht funktioniert, kopieren Sie diesen Link in Ihren Browser:",
+      "expiryNote": "Läuft in {minutes} Minuten ab und kann nur einmal verwendet werden.",
+      "safetyNote": "Wenn Sie dies nicht veranlasst haben, ignorieren Sie diese E-Mail. Es wird dann nichts geändert. Geben Sie den Inhalt niemals weiter und leiten Sie diese E-Mail nicht weiter."
+    },
+    "confirm_link": {
+      "subject": "Bestätigen Sie Ihr Konto bei {product}",
+      "preheader": "Bestätigen Sie, dass dieses Konto Ihnen gehört, um die Anmeldung abzuschließen.",
+      "heading": "Bestätigen Sie, dass dieses Konto Ihnen gehört",
+      "body": "Für diese E-Mail-Adresse gibt es bereits ein Konto bei {product}. Verwenden Sie den folgenden Code, um zu bestätigen, dass es Ihnen gehört, und die soeben verwendete Anmeldemethode damit zu verknüpfen.",
+      "codeCaption": "Ihr Bestätigungscode",
+      "expiryNote": "Läuft in {minutes} Minuten ab und kann nur einmal verwendet werden.",
+      "safetyNote": "Wenn Sie nicht gerade versucht haben, sich anzumelden, ignorieren Sie diese E-Mail. Es wird dann nichts verknüpft. Geben Sie den Inhalt niemals weiter und leiten Sie diese E-Mail nicht weiter."
+    },
+    "invitation": {
+      "subject": "Sie wurden zu {product} eingeladen",
+      "preheader": "Nehmen Sie Ihre Einladung zu {product} an.",
+      "heading": "Sie wurden zu {product} eingeladen",
+      "linkBody": "Sie wurden eingeladen, {product} beizutreten. Klicken Sie auf die Schaltfläche unten, um sich anzumelden und loszulegen.",
+      "buttonLabel": "Einladung annehmen",
+      "linkFallback": "Falls die Schaltfläche nicht funktioniert, kopieren Sie diesen Link in Ihren Browser:",
+      "safetyNote": "Wenn Sie diese Einladung nicht erwartet haben, können Sie diese E-Mail ignorieren."
+    }
+  },
+  "securityNotice": {
+    "reassurance": "Wenn Sie das waren, müssen Sie nichts weiter tun.",
+    "warning": "Wenn Sie das nicht waren, hat möglicherweise jemand anderes Zugriff auf Ihr Konto. Melden Sie sich bei {product} an und überprüfen Sie umgehend Ihre Anmeldemethoden.",
+    "warningSupport": "Wenn Sie das nicht waren, hat möglicherweise jemand anderes Zugriff auf Ihr Konto. Wenden Sie sich umgehend an den Support von {product}.",
+    "supportLabel": "Support kontaktieren",
+    "administrator": "Ein Administrator von {product} hat diese Änderung vorgenommen.",
+    "administratorWarning": "Wenn Sie das nicht erwartet haben, melden Sie sich bei {product} an und überprüfen Sie Ihre Anmeldemethoden.",
+    "administratorSupport": "Wenn Sie das nicht erwartet haben, wenden Sie sich an den Support von {product}.",
+    "when": "Zeitpunkt",
+    "device": "Gerät",
+    "deviceOn": "{browser} unter {os}",
+    "ipAddress": "IP-Adresse",
+    "passkey": "Passkey",
+    "recoveryCodesLeft": "Verbleibende Codes",
+    "kinds": {
+      "password_changed": {
+        "subject": "Ihr Passwort für {product} wurde geändert",
+        "heading": "Ihr Passwort wurde geändert",
+        "body": "Das Passwort für Ihr Konto bei {product} wurde soeben geändert."
+      },
+      "password_removed": {
+        "subject": "Ihr Passwort für {product} wurde entfernt",
+        "heading": "Ihr Passwort wurde entfernt",
+        "body": "Das Passwort wurde aus Ihrem Konto bei {product} entfernt. Eine Anmeldung mit Passwort ist nicht mehr möglich."
+      },
+      "email_added": {
+        "subject": "Ihrem Konto bei {product} wurde eine E-Mail-Adresse hinzugefügt",
+        "heading": "Eine E-Mail-Adresse wurde hinzugefügt",
+        "body": "{email} wurde Ihrem Konto bei {product} hinzugefügt und kann jetzt zur Anmeldung verwendet werden."
+      },
+      "email_removed": {
+        "subject": "Aus Ihrem Konto bei {product} wurde eine E-Mail-Adresse entfernt",
+        "heading": "Eine E-Mail-Adresse wurde entfernt",
+        "body": "{email} wurde aus Ihrem Konto bei {product} entfernt und kann nicht mehr zur Anmeldung verwendet werden."
+      },
+      "email_changed": {
+        "subject": "Die E-Mail-Adresse Ihres Kontos bei {product} wurde geändert",
+        "heading": "Ihre E-Mail-Adresse wurde geändert",
+        "body": "Die E-Mail-Adresse Ihres Kontos bei {product} lautet jetzt {email}. Diese Adresse wurde aus Ihrem Konto entfernt und kann nicht mehr zur Anmeldung verwendet werden."
+      },
+      "primary_email_changed": {
+        "subject": "Die primäre E-Mail-Adresse Ihres Kontos bei {product} wurde geändert",
+        "heading": "Ihre primäre E-Mail-Adresse wurde geändert",
+        "body": "Die primäre E-Mail-Adresse Ihres Kontos bei {product} lautet jetzt {email}. Diese Adresse gehört weiterhin zu Ihrem Konto und kann weiterhin zur Anmeldung verwendet werden."
+      },
+      "totp_enrolled": {
+        "subject": "Ihrem Konto bei {product} wurde eine Authenticator-App hinzugefügt",
+        "heading": "Eine Authenticator-App wurde hinzugefügt",
+        "body": "Für Ihr Konto bei {product} wurde eine Authenticator-App eingerichtet. Bei der Anmeldung werden Sie nach einem Code aus dieser App gefragt."
+      },
+      "totp_removed": {
+        "subject": "Die Authenticator-App wurde aus Ihrem Konto bei {product} entfernt",
+        "heading": "Ihre Authenticator-App wurde entfernt",
+        "body": "Die Authenticator-App wurde aus Ihrem Konto bei {product} entfernt. Bei der Anmeldung wird kein Code aus dieser App mehr abgefragt."
+      },
+      "recovery_code_used": {
+        "subject": "Für Ihr Konto bei {product} wurde ein Wiederherstellungscode verwendet",
+        "heading": "Ein Wiederherstellungscode wurde verwendet",
+        "body": "Bei der Anmeldung bei Ihrem Konto bei {product} wurde ein Wiederherstellungscode verwendet. Jeder Wiederherstellungscode funktioniert nur einmal."
+      },
+      "recovery_codes_regenerated": {
+        "subject": "Für Ihr Konto bei {product} wurden neue Wiederherstellungscodes erstellt",
+        "heading": "Neue Wiederherstellungscodes wurden erstellt",
+        "body": "Für Ihr Konto bei {product} wurden neue Wiederherstellungscodes erstellt. Die alten Codes funktionieren nicht mehr."
+      },
+      "passkey_added": {
+        "subject": "Ihrem Konto bei {product} wurde ein Passkey hinzugefügt",
+        "heading": "Ein Passkey wurde hinzugefügt",
+        "body": "Ihrem Konto bei {product} wurde ein Passkey hinzugefügt, der jetzt zur Anmeldung verwendet werden kann."
+      },
+      "passkey_removed": {
+        "subject": "Aus Ihrem Konto bei {product} wurde ein Passkey entfernt",
+        "heading": "Ein Passkey wurde entfernt",
+        "body": "Ein Passkey wurde aus Ihrem Konto bei {product} entfernt und kann nicht mehr zur Anmeldung verwendet werden."
+      },
+      "social_linked": {
+        "subject": "{provider} wurde mit Ihrem Konto bei {product} verknüpft",
+        "heading": "{provider} wurde verknüpft",
+        "body": "{provider} wurde mit Ihrem Konto bei {product} verknüpft. Sie können sich jetzt mit {provider} anmelden."
+      },
+      "social_unlinked": {
+        "subject": "{provider} wurde von Ihrem Konto bei {product} getrennt",
+        "heading": "{provider} wurde getrennt",
+        "body": "{provider} wurde von Ihrem Konto bei {product} getrennt. Eine Anmeldung mit {provider} ist nicht mehr möglich."
+      },
+      "new_device": {
+        "subject": "Neue Anmeldung bei Ihrem Konto bei {product}",
+        "heading": "Neue Anmeldung bei Ihrem Konto",
+        "body": "Bei Ihrem Konto bei {product} gab es soeben eine Anmeldung von einem Gerät, das wir bisher nicht kannten."
+      }
+    }
+  }
+}

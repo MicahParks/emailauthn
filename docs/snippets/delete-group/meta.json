@@ -1,0 +1,5 @@
+{
+  "title": "Delete a group",
+  "rpc": "GroupService.DeleteGroup",
+  "key": "secret"
+}

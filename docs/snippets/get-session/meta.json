@@ -1,0 +1,5 @@
+{
+  "title": "Get a session",
+  "rpc": "SessionService.GetSession",
+  "key": "secret"
+}

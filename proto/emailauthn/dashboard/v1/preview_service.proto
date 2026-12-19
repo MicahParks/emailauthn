@@ -1,0 +1,54 @@
+edition = "2024";
+
+package emailauthn.dashboard.v1;
+
+import "emailauthn/admin/v1/branding.proto";
+import "emailauthn/dashboard/v1/branding.proto";
+import "emailauthn/v1/email.proto";
+
+// Renders what a project's end users would receive, for the design page.
+service PreviewService {
+  // Renders an email with sample credentials, or a security notice with sample details,
+  // optionally with unsaved branding and copy. AIP-136.
+  rpc PreviewEmail(PreviewEmailRequest) returns (PreviewEmailResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  // Every security notice's built-in copy in one locale. AIP-132.
+  rpc ListSecurityNoticeCopies(ListSecurityNoticeCopiesRequest) returns (ListSecurityNoticeCopiesResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+}
+
+message PreviewEmailRequest {
+  // `projects/{project}/branding`.
+  string name = 1;
+  emailauthn.v1.EmailPreset preset = 2;
+  emailauthn.admin.v1.EmailPurpose purpose = 3;
+  string locale = 4;
+  EmailTheme theme = 5;
+  // Unsaved branding to render with.
+  Branding branding = 6;
+  // Unsaved copy to render with.
+  TemplateCopy template_copy = 7;
+  // The notice to render when `purpose` is `EMAIL_PURPOSE_SECURITY_NOTICE`, which has no preset
+  // and takes no `template_copy`. Defaults to `SECURITY_NOTICE_KIND_PASSWORD_CHANGED`.
+  SecurityNoticeKind security_notice_kind = 8;
+}
+
+message PreviewEmailResponse {
+  string subject = 1;
+  string html = 2;
+  string text = 3;
+}
+
+message ListSecurityNoticeCopiesRequest {
+  // `projects/{project}`. Required.
+  string parent = 1;
+  // Defaults to `en`.
+  string locale = 2;
+}
+
+message ListSecurityNoticeCopiesResponse {
+  // One per kind, in the order of `SecurityNoticeKind`.
+  repeated SecurityNoticeCopy security_notice_copies = 1;
+}

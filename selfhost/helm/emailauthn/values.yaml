@@ -1,0 +1,149 @@
+# Required. Where browsers and SDKs reach the instance, such as
+# https://auth.example.com. Every replica uses this one URL: it is the issuer of
+# every token. The Ingress and HTTPRoute serve its host.
+publicUrl: ""
+
+# Required. The instance admins' email addresses. Only this list makes an
+# account an instance admin.
+admins: []
+
+# Required: a license. Set free to community, or to free-trial with trialStart
+# (YYYY-MM-DD), or put a license key in the Secret and add
+# EMAILAUTHN_LICENSE_KEY to secret.files.
+license:
+  free: ""
+  trialStart: ""
+
+# The header carrying the client's address, set by the proxy in front of the
+# pods (your ingress controller or gateway). The server takes the rightmost
+# address in it. Empty uses the connection's address.
+clientIpHeader: ""
+
+log:
+  level: info
+  format: json
+
+# More EMAILAUTHN_ variables that are not secret, such as system email:
+#   EMAILAUTHN_SYSTEM_EMAIL_KIND: smtp
+#   EMAILAUTHN_SYSTEM_EMAIL_FROM_ADDRESS: auth@example.com
+#   EMAILAUTHN_SYSTEM_EMAIL_SMTP_HOST: smtp.example.com
+#   EMAILAUTHN_SYSTEM_EMAIL_SMTP_PORT: "587"
+# A secret goes in the Secret and secret.files instead.
+env: {}
+
+secret:
+  # The Secret holding the instance's secrets. Create it yourself, or with
+  # External Secrets or Sealed Secrets, and name it here. Left empty, the chart
+  # creates one from secret.data, which keeps the values in the release's
+  # history: fine for a trial, not for production.
+  existingSecret: ""
+  # Each EMAILAUTHN_ variable read from a file, and the key of the Secret that
+  # holds it. The Secret is mounted at /run/secrets/emailauthn, and the
+  # variable's _FILE twin names /run/secrets/emailauthn/<key>. Add the secrets
+  # you use, such as:
+  #   EMAILAUTHN_LICENSE_KEY: license-key
+  #   EMAILAUTHN_SYSTEM_EMAIL_SMTP_PASSWORD: smtp-password
+  #   EMAILAUTHN_METRICS_TOKEN: metrics-token
+  files:
+    EMAILAUTHN_DATABASE_URL: database-url
+    EMAILAUTHN_ENCRYPTION_KEYS: encryption-keys
+  # The created Secret's data, by key, when existingSecret is empty. The
+  # encryption key comes from `openssl rand -base64 32`; the chart never
+  # generates one.
+  data: {}
+
+replicaCount: 2
+
+image:
+  repository: micahparks/emailauthn
+  # Defaults to the chart's appVersion.
+  tag: ""
+  # Pins the image by digest, such as sha256:…; wins over tag.
+  digest: ""
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}
+
+podAnnotations: {}
+podLabels: {}
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    memory: 512Mi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+# Spreads replicas across nodes when it can. Set to [] to turn off.
+topologySpreadConstraints:
+  - maxSkew: 1
+    topologyKey: kubernetes.io/hostname
+    whenUnsatisfiable: ScheduleAnyway
+
+podDisruptionBudget:
+  enabled: true
+  maxUnavailable: 1
+
+service:
+  type: ClusterIP
+  port: 8080
+  annotations: {}
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  # The certificate for publicUrl's host. Empty serves no TLS from the Ingress.
+  tlsSecretName: ""
+
+# A Gateway API HTTPRoute for publicUrl's host.
+httpRoute:
+  enabled: false
+  annotations: {}
+  parentRefs: []
+  #  - name: gateway
+  #    namespace: gateway-system
+  #    sectionName: https
+
+metrics:
+  # A Prometheus Operator ServiceMonitor for /api/metrics. Needs
+  # EMAILAUTHN_METRICS_TOKEN in secret.files.
+  serviceMonitor:
+    enabled: false
+    interval: 30s
+    labels: {}
+
+# More volumes, mounts, and raw env entries for the server's container, such as
+# an internal CA directory mounted and named by SSL_CERT_DIR.
+extraVolumes: []
+extraVolumeMounts: []
+extraEnv: []
+
+# A PostgreSQL 18 StatefulSet in the release, for a trial only: one pod, no
+# backups, no upgrades. In production, point EMAILAUTHN_DATABASE_URL at a
+# managed PostgreSQL 18 or an operator such as CloudNativePG. When enabled and
+# the chart creates the Secret, it writes the database URL itself.
+postgresql:
+  enabled: false
+  image: postgres:18
+  # Required when enabled, such as from `openssl rand -hex 24`.
+  password: ""
+  storage:
+    size: 8Gi
+    storageClassName: ""
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 1Gi

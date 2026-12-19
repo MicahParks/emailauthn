@@ -1,0 +1,5 @@
+{
+  "title": "Begin a passkey registration",
+  "rpc": "PasskeyService.BeginPasskeyRegistration",
+  "key": "secret"
+}

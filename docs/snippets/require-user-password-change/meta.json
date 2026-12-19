@@ -1,0 +1,5 @@
+{
+  "title": "Require a new password at the next sign-in",
+  "rpc": "PasswordService.RequireUserPasswordChange",
+  "key": "secret"
+}

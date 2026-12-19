@@ -1,0 +1,12 @@
+{
+  "title": "The Blueprint",
+  "files": [
+    {
+      "file": "render.yaml",
+      "lang": "yaml",
+      "title": "render.yaml",
+      "source": "selfhost/render/render.yaml",
+      "publish": "selfhost/render/render.yaml"
+    }
+  ]
+}

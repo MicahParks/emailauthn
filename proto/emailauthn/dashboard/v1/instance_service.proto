@@ -1,0 +1,18 @@
+edition = "2024";
+
+package emailauthn.dashboard.v1;
+
+import "emailauthn/dashboard/v1/instance.proto";
+
+service InstanceService {
+  // Unauthenticated. AIP-131.
+  rpc GetInstance(GetInstanceRequest) returns (GetInstanceResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+}
+
+message GetInstanceRequest {}
+
+message GetInstanceResponse {
+  Instance instance = 1;
+}

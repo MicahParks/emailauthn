@@ -1,0 +1,203 @@
+edition = "2024";
+
+package emailauthn.setup.v1;
+
+// What a setting belongs to; the setup pages follow this order.
+enum Section {
+  SECTION_UNSPECIFIED = 0;
+  SECTION_INSTANCE = 1;
+  SECTION_DATABASE = 2;
+  SECTION_LICENSE = 3;
+  SECTION_SYSTEM_EMAIL = 4;
+  SECTION_ADMINS = 5;
+  SECTION_SECURITY_LOG = 6;
+  SECTION_OTHER = 7;
+}
+
+enum Need {
+  NEED_UNSPECIFIED = 0;
+  NEED_OPTIONAL = 1;
+  NEED_REQUIRED = 2;
+  // Local mode supplies its own.
+  NEED_REQUIRED_OUTSIDE_LOCAL_MODE = 3;
+}
+
+enum License {
+  LICENSE_UNSPECIFIED = 0;
+  // The Hypoxia Commercial License, which a license key grants.
+  LICENSE_COMMERCIAL = 1;
+  // The Hypoxia Community License.
+  LICENSE_COMMUNITY = 2;
+  // The PolyForm Free Trial License.
+  LICENSE_FREE_TRIAL = 3;
+}
+
+enum Mode {
+  MODE_UNSPECIFIED = 0;
+  // Local mode on this machine: every email is logged, none is sent.
+  MODE_LOCAL = 1;
+  // An instance that sends email: production or staging.
+  MODE_PRODUCTION = 2;
+}
+
+enum Path {
+  PATH_UNSPECIFIED = 0;
+  // A complete .env with generated secrets, and the files that run it.
+  PATH_MANUAL = 1;
+  // The variables with each secret marked, and only the deployment files picked.
+  PATH_IAC = 2;
+}
+
+enum Runtime {
+  RUNTIME_UNSPECIFIED = 0;
+  RUNTIME_COMPOSE = 1;
+  // The Linux binary under systemd.
+  RUNTIME_SYSTEMD = 2;
+}
+
+enum Tls {
+  TLS_UNSPECIFIED = 0;
+  // A reverse proxy or load balancer the user already runs.
+  TLS_PROXY = 1;
+  // Caddy, with certificates from Let's Encrypt: in the Compose file, or a Caddyfile beside systemd.
+  TLS_CADDY = 2;
+}
+
+enum DatabaseChoice {
+  DATABASE_CHOICE_UNSPECIFIED = 0;
+  // PostgreSQL 18 in the Compose file.
+  DATABASE_CHOICE_COMPOSE = 1;
+  // A PostgreSQL the user runs, named by EMAILAUTHN_DATABASE_URL.
+  DATABASE_CHOICE_EXTERNAL = 2;
+}
+
+enum TargetKind {
+  TARGET_KIND_UNSPECIFIED = 0;
+  TARGET_KIND_COMPOSE = 1;
+  TARGET_KIND_SYSTEMD = 2;
+  TARGET_KIND_HELM = 3;
+  TARGET_KIND_KUSTOMIZE = 4;
+  TARGET_KIND_RENDER = 5;
+  TARGET_KIND_FLY = 6;
+  TARGET_KIND_CLOUD_RUN = 7;
+}
+
+enum LicenseKeyState {
+  LICENSE_KEY_STATE_UNSPECIFIED = 0;
+  // The key verifies and covers this build.
+  LICENSE_KEY_STATE_VALID = 1;
+  // The key does not verify: mistyped, cut short, or not a key.
+  LICENSE_KEY_STATE_INVALID = 2;
+  // The key verifies, and its updates ended before this build was released.
+  LICENSE_KEY_STATE_UPDATES_ENDED = 3;
+  // The key verifies, and was revoked.
+  LICENSE_KEY_STATE_REVOKED = 4;
+}
+
+// One EMAILAUTHN_ variable as this build reads it.
+message Setting {
+  string name = 1;
+  Section section = 2;
+  // A few words, for a form label.
+  string title = 3;
+  // One line: what it does.
+  string meaning = 4;
+  // A secret: the server also reads it from the file its _FILE twin names.
+  bool secret = 5;
+  Need need = 6;
+  // What the server uses when it is unset. Empty: none.
+  string default_value = 7;
+  // The values it takes, when they are a fixed set.
+  repeated string options = 8;
+  string example = 9;
+  // The command that makes a value, when setup generates one for an unset setting.
+  string generate = 10;
+  // For a system email setting, the provider kind it belongs to. Empty: every kind.
+  string provider = 11;
+}
+
+// One license a self-hoster may run under, worded from its text.
+message LicenseOption {
+  License license = 1;
+  // Commercial, Community, Free Trial.
+  string title = 2;
+  // The text's own name, such as Hypoxia Community License 1.0.0.
+  string text_title = 3;
+  // The text's file in LICENSES/, without its extension.
+  string text_id = 4;
+  // Who it is for.
+  string summary = 5;
+  repeated string points = 6;
+  // It is granted by a license key.
+  bool key_required = 7;
+  // Where a key is bought. Set with key_required.
+  string buy_uri = 8;
+}
+
+// One way to run an instance, and the files setup builds for it.
+message Target {
+  TargetKind kind = 1;
+  string title = 2;
+  string summary = 3;
+  // The paths it adds to the built files; a path ending in / is a directory.
+  repeated string paths = 4;
+}
+
+// Everything setup is given. Each request carries its own: setup keeps none.
+message Draft {
+  Mode mode = 1;
+  // Production only.
+  Path path = 2;
+  // The manual path only.
+  Runtime runtime = 3;
+  // Production only.
+  Tls tls = 4;
+  // Production only.
+  DatabaseChoice database = 5;
+  // The IaC path only: the deployment files to build. None builds the variables alone.
+  repeated TargetKind targets = 6;
+  // Settings by name, such as EMAILAUTHN_PUBLIC_URL; an empty value is unset. The license is its
+  // three variables. A secret may be given as its _FILE twin instead.
+  map<string, string> variables = 7;
+  // The password of the Compose file's PostgreSQL. Empty generates one.
+  string postgres_password = 8;
+  // Generate a bootstrap token, set its SHA-256, and build the starter Terraform file.
+  bool bootstrap_token = 9;
+}
+
+message Problem {
+  // The setting or the draft field it concerns, such as EMAILAUTHN_ADMINS or runtime.
+  string field = 1;
+  string text = 2;
+}
+
+message File {
+  // Relative to the directory the files go in.
+  string path = 1;
+  string content = 2;
+  // It holds a secret: mode 0600, never committed.
+  bool secret = 3;
+  string description = 4;
+}
+
+// One variable the built files set.
+message Value {
+  string name = 1;
+  string value = 2;
+  bool secret = 3;
+  // Generated by this build. It is in this answer alone.
+  bool generated = 4;
+  // Required, and left unset in the draft: supply it from a secrets manager.
+  bool pending = 5;
+  // The command that makes one like it.
+  string generate = 6;
+  // The key of the secret file the Kubernetes, systemd, and Cloud Run files read it from.
+  string file = 7;
+}
+
+message Step {
+  string title = 1;
+  string text = 2;
+  // Shell commands, one a line.
+  repeated string commands = 3;
+}

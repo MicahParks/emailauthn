@@ -1,0 +1,5 @@
+dist/
+src/gen/
+test/vectors.json
+package-lock.json
+test/snippets/

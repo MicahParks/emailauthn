@@ -1,0 +1,240 @@
+In this integration your server makes every EmailAuthn call with a secret key, and the browser or app talks only to your server. Your server starts a [sign-in flow](/docs/concepts/flows), reads what it asks for next, and submits what the person enters, until the flow returns the user and a session. Use it whenever you have a backend and want to draw your own sign-in screens.
+
+If you would rather not draw them, the [drop-in components](/docs/integrate/components) render every step in the browser with a publishable key.
+
+The examples are in curl and in the language of each [SDK](/docs/sdks): every call on this page also works as plain HTTP.
+
+## Set up
+
+Create a secret key on the project's **API keys** page and give it to your server as `EMAILAUTHN_API_KEY`. Until the project has an email provider, nothing is sent: each email is captured in the project's **Email log**, with its code and link.
+
+<Snippet name="client" />
+
+Create the client once and reuse it. The base URL is your instance's public URL followed by `/api`.
+
+## Start the sign-in
+
+Your sign-in form posts an email address to your server, and your server starts a flow:
+
+<Snippet name="create-flow" />
+
+- **Forward the visitor.** Send the visitor's IP address and user agent in `endUserIpAddress` and `endUserAgent` on every call you make for them. The per-IP limits count that address, and the [security log](/docs/security/security-log) and the session record it. Without them, a secret-key call records no address or user agent, and nothing about it is counted or limited per IP: the instance never uses your server's own address for your visitors. The visitor's address is the connection's peer address or, behind your own reverse proxy, the rightmost `X-Forwarded-For` entry, the one that proxy appended; never the leftmost, which the client writes.
+- **Keep the flow.** Store the flow's `name` and `flowToken` in server-side state for this visitor, such as their session cookie's record. A secret key may leave the token out of later calls, but your server still needs the name: it is what ties a magic link to the browser that asked for it.
+- **Retry safely.** Set `requestId` to a value generated once per attempt, so a retried request does not send a second email. See [Retrying safely](/docs/concepts/flows#retrying-safely).
+
+You may also start without `email`, at `FLOW_STEP_IDENTIFY`, when the first screen offers a passkey or a social provider beside the address field. Then submit the address with the `identify` input.
+
+<Warning>
+  A secret key is told why an address cannot sign in: `SIGN_UPS_DISABLED`,
+  `USER_BLOCKED`, `EMAIL_SUPPRESSED`. Do not pass that on to an anonymous
+  visitor, or your sign-in form will reveal which addresses have accounts. Show
+  the same screen either way.
+</Warning>
+
+## Read the step and the factors
+
+Every response carries the `flow`. After each call, look at `flow.step` and `flow.factors` and draw the matching screen. `GetFlow` reads the flow again at any time, without changing it.
+
+<Snippet name="get-flow" />
+
+| `step` | Show | Submit |
+| --- | --- | --- |
+| `FLOW_STEP_IDENTIFY` | An address field, and a passkey or social buttons when `factors` lists them. | `identify`, `passkeyAssertion`, or `startSocial` |
+| `FLOW_STEP_FIRST_FACTOR` | What `factors` lists: a code field and "check your email" for `AUTH_FACTOR_EMAIL_CODE` or `AUTH_FACTOR_EMAIL_LINK`, a password field for `AUTH_FACTOR_PASSWORD`, a passkey button for `AUTH_FACTOR_PASSKEY`. | `emailCode`, `sendEmail`, `password`, `passkeyAssertion`, `startSocial`, `forgotPassword` |
+| `FLOW_STEP_CONFIRM_EMAIL` | A code field: a social account's address must be confirmed. | `emailCode` |
+| `FLOW_STEP_SECOND_FACTOR` | An authenticator code field, a recovery code link, and a passkey button, as `factors` lists them. | `totpCode`, `recoveryCode`, `passkeyAssertion` |
+| `FLOW_STEP_ENROLL` | The factors in `enrollment.factors` to set up, and "Not now" when `skippable`. | `beginTotpEnrollment`, `confirmTotpEnrollment`, `beginPasskeyRegistration`, `passkeyRegistration`, `skip` |
+| `FLOW_STEP_NEW_PASSWORD` | A new password field, and "Skip" when `skippable`. | `newPassword`, `skip` |
+| `FLOW_STEP_DONE` | Nothing: the response carries `result`. When the flow has `approvedElsewhere`, ask "Continue as …?" first. | `collect`, only when `approvedElsewhere` |
+
+Whether the email was sent at once is in `flow.emailChallenge`: when it is set, the email went. When it is not and the step is `FIRST_FACTOR`, the person chooses between the methods in `factors`, and your server sends the email with `sendEmail` when they choose it. [Sign-in flows](/docs/concepts/flows) explains how the engine moves between steps.
+
+## Submit each factor
+
+Each submission is an `AdvanceFlow` call with one input.
+
+### Email code or link
+
+**A code.** The person types the code into your page, your page posts it to your server, and your server submits it:
+
+<Snippet name="advance-flow" />
+
+**A link.** The link lands on your redirect URI with a `token` query parameter. Your callback page posts the token to your server, and your server verifies it with the name of the flow it kept for this visitor, in `flow`. With a secret key the instance ignores `flowToken`, so a call without `flow` is answered as a link opened in another browser:
+
+<Snippet name="verify-email-link" response="false" />
+
+The response carries the `flow`, and `result` when the flow is done. A link opened in a browser that does not hold the flow returns an `approval` instead: show it, and send the person's decision. When they approve, the browser that started the flow carries on: poll `GetFlow`, and once the flow has `approvedElsewhere`, ask the person there to continue as the flow's `email`. After any remaining step, at `FLOW_STEP_DONE`, call `AdvanceFlow` with `"collect": { "confirmed": true }` as its input: no other response of that flow carries the result. See [Collect](/docs/concepts/flows#collect) and [Email codes and links](/docs/sign-in/email).
+
+To send the email again, or for the first time, submit `sendEmail`. A resend within 30 seconds fails with `RATE_LIMITED`, and `emailChallenge.resendTime` says when the next is allowed.
+
+### Password
+
+```json title="AdvanceFlow request"
+{
+  "name": "projects/01a1be04-5890-7fe1-9d57-c81c4dada859/flows/01a1be04-80c9-7dec-8bb4-f525f36710f9",
+  "input": {
+    "password": "correct horse battery staple"
+  },
+  "endUserIpAddress": "203.0.113.7",
+  "endUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)"
+}
+```
+
+A wrong password fails with `PASSWORD_INCORRECT`. For a "Forgot password?" link, submit `forgotPassword` (`{ "forgotPassword": {} }` as the input): the flow becomes a reset in place, emails the address, and continues with the code or link. See [Passwords](/docs/sign-in/passwords).
+
+### Second factor
+
+At `FLOW_STEP_SECOND_FACTOR`, submit `totpCode` with the code from the authenticator app, `recoveryCode` with one of the user's recovery codes, or `passkeyAssertion`:
+
+```json title="AdvanceFlow request"
+{
+  "name": "projects/01a1be04-5890-7fe1-9d57-c81c4dada859/flows/01a1be04-80c9-7dec-8bb4-f525f36710f9",
+  "input": {
+    "totpCode": "492039"
+  }
+}
+```
+
+See [Multi-factor authentication](/docs/sign-in/mfa).
+
+### Required enrollment
+
+When the policy requires a second factor and the user has none, the flow stops at `FLOW_STEP_ENROLL` with `enrollment.required` true. `enrollment.factors` lists what they may set up.
+
+**An authenticator app.** Submit `beginTotpEnrollment` (`{}`). The response carries `totpEnrollment`: show its `otpauthUri` as a QR code and its `secret` for typing, then submit the code the app shows as `confirmTotpEnrollment`. When these are the user's first second factor, the response carries `recoveryCodes`: show them now, because they are never returned again.
+
+```json title="AdvanceFlow request"
+{
+  "name": "projects/01a1be04-5890-7fe1-9d57-c81c4dada859/flows/01a1be04-80c9-7dec-8bb4-f525f36710f9",
+  "input": {
+    "confirmTotpEnrollment": "492039"
+  }
+}
+```
+
+**A passkey.** Submit `beginPasskeyRegistration` (`{}`), then run the ceremony below with `flow.passkeyCreationOptions`, and submit `passkeyRegistration`.
+
+The same step, with `skippable` true, is the optional offer of a passkey at the end of a sign-in, when you started the flow with `offerEnrollment`. Submit `skip` to decline it.
+
+### New password
+
+At `FLOW_STEP_NEW_PASSWORD`, submit `newPassword`. `flow.passwordChangeReason` says why it is asked: a reset, a sign-up that asks for a password, a password that must change, or one found in a breach. A password the policy refuses fails with `PASSWORD_TOO_WEAK` or `PASSWORD_BREACHED`, and the step stays. When `skippable` is true, `skip` goes on without one.
+
+```json title="AdvanceFlow request"
+{
+  "name": "projects/01a1be04-5890-7fe1-9d57-c81c4dada859/flows/01a1be04-80c9-7dec-8bb4-f525f36710f9",
+  "input": {
+    "newPassword": "a long new passphrase of my own"
+  }
+}
+```
+
+## Passkeys
+
+A passkey ceremony runs in the browser, because only the browser can reach the authenticator. Your server passes the options out and the credential back in:
+
+1. Your server reads `flow.passkeyRequestOptions` (to sign in or answer a second factor) or `flow.passkeyCreationOptions` (to add one at `ENROLL`). Each is a JSON string.
+2. Your page parses it with `PublicKeyCredential.parseRequestOptionsFromJSON` or `parseCreationOptionsFromJSON`, and calls `navigator.credentials.get()` or `navigator.credentials.create()`.
+3. Your page posts `JSON.stringify(credential.toJSON())` to your server.
+4. Your server submits that string as `passkeyAssertion`, or as `passkeyRegistration.credential`.
+
+```json title="AdvanceFlow request"
+{
+  "name": "projects/01a1be04-5890-7fe1-9d57-c81c4dada859/flows/01a1be04-80c9-7dec-8bb4-f525f36710f9",
+  "input": {
+    "passkeyRegistration": {
+      "credential": "{\"id\":\"…\",\"rawId\":\"…\",\"type\":\"public-key\",\"response\":{…}}",
+      "displayName": "Work laptop"
+    }
+  }
+}
+```
+
+At `FLOW_STEP_IDENTIFY` the request options name no credentials, so the person picks any passkey they hold for the project, without typing an address.
+
+The page that runs the ceremony must be on the instance's own origin or one of the project's [allowed origins](/docs/concepts/api-keys#allowed-origins), and within the project's relying party ID; otherwise the assertion fails with `PASSKEY_ORIGIN_NOT_ALLOWED`. A failed ceremony spends one of the flow's attempts with `PASSKEY_INVALID`. See [Passkeys](/docs/sign-in/passkeys).
+
+## Social sign-in
+
+A social sign-in leaves your site and comes back:
+
+1. Register the page the person returns to, such as `https://app.example.com/auth/return`, as a redirect URI on the project's **API keys** page.
+2. Submit `startSocial` with the provider's ID and that `returnUri`:
+
+   ```json title="AdvanceFlow request"
+   {
+     "name": "projects/01a1be04-5890-7fe1-9d57-c81c4dada859/flows/01a1be04-80c9-7dec-8bb4-f525f36710f9",
+     "input": {
+       "startSocial": {
+         "provider": "google",
+         "returnUri": "https://app.example.com/auth/return"
+       }
+     }
+   }
+   ```
+
+3. Send the browser to the `authorizationUri` in the response. The person signs in at the provider, which returns them to EmailAuthn, which sends them on to `returnUri` with a `flow_result` query parameter.
+4. Your return page posts `flow_result` to your server, which submits it as `socialResult` to the flow it kept for this visitor.
+
+The flow then goes on like any other: to `DONE`, to a second factor, or to `FLOW_STEP_CONFIRM_EMAIL` when the provider's address must be confirmed with an emailed code first. A `returnUri` that is not registered fails with `REDIRECT_URI_NOT_ALLOWED`. See [Social sign-in](/docs/sign-in/social).
+
+## Keep the session
+
+The flow's `result` carries the `user`, a `session`, an `accessToken`, and a `refreshToken`. When `userCreated` is true, this is the person's first sign-in: create whatever your own database needs for them now. The user's `name` (`projects/{project}/users/{user}`) never changes, so store it as your foreign key, or set your own key on the user as [`externalId`](/docs/concepts/users).
+
+You have two choices.
+
+**Use EmailAuthn's session.** Keep the refresh token on your server or in an `HttpOnly`, `Secure` cookie, and the access token wherever your requests need it. On each request, verify the access token as [Verify tokens in your backend](/docs/integrate/verify-tokens) shows. When it expires, refresh, and store the new refresh token in place of the old one. Send `endUserIpAddress` and `endUserAgent` here too.
+
+<Snippet name="refresh-session" response="false" />
+
+**Use your own session.** If you already have session cookies, start the flow with `skipSession`. Its result is only the user, no EmailAuthn session is created, and you set your own cookie. See [Complete without a session](/docs/concepts/flows#complete-without-a-session).
+
+## Sign out
+
+Revoke the session so its refresh token stops working, then clear your cookies.
+
+<Snippet name="revoke-session" response="false" />
+
+To sign a user out everywhere, call `RevokeUserSessions`. Both calls take `endUserIpAddress` and `endUserAgent`. [Sessions](/docs/concepts/sessions#revoking) explains what revocation stops and when.
+
+## Handle errors
+
+Every failure carries a reason. Branch on it, not on the message.
+
+<Snippet name="handle-error" />
+
+| Reason | Show the person |
+| --- | --- |
+| `CODE_INCORRECT`, `PASSWORD_INCORRECT`, `TOTP_INCORRECT`, `RECOVERY_CODE_INCORRECT` | "That is not right." They may try again while `flow.remainingAttempts` lasts. |
+| `PASSKEY_INVALID` | "That passkey did not work." Offer another method. |
+| `CHALLENGE_EXPIRED`, `CHALLENGE_FAILED` | "Ask for a new code." Send one with `sendEmail`. |
+| `CHALLENGE_ALREADY_VERIFIED`, `LINK_TOKEN_INVALID` | "This link is no longer valid." Offer to send another. |
+| `FLOW_EXPIRED`, `FLOW_FAILED` | "Start again." Start a new flow. |
+| `FLOW_STEP_INVALID` | Nothing: your screens are behind the flow. Read it with `GetFlow` and draw its step. |
+| `CONFIRMATION_REQUIRED` | "Continue as …?" with the flow's `email`, then send `collect` with `confirmed`. |
+| `FLOW_COMPLETED` | Nothing: the result was already taken. Start a new flow if you did not keep it. |
+| `TOO_MANY_ATTEMPTS`, `RATE_LIMITED` | "Too many attempts. Try again later." `retryDelay` says how long, when it is known. |
+| `PASSWORD_TOO_WEAK`, `PASSWORD_BREACHED` | The policy's rule, and ask for another password. |
+| `EMAIL_INVALID` | "Enter a valid email address." |
+| `EMAIL_NOT_ALLOWED` | "This email address cannot be used here." |
+| `SIGN_UPS_DISABLED`, `USER_BLOCKED`, `EMAIL_SUPPRESSED` | The same "check your email" screen as for any address. |
+| `SOCIAL_PROVIDER_ERROR`, `SOCIAL_EMAIL_MISSING`, `SOCIAL_IDENTITY_IN_USE` | "Sign-in with that provider did not work." Offer another method. |
+| `EMAIL_SEND_FAILED` | "We could not send the email." Alert yourself: the provider needs attention. |
+| `REDIRECT_URI_NOT_ALLOWED`, `PASSKEY_ORIGIN_NOT_ALLOWED` | A setup error: register the URI or the origin on the project. |
+
+[Errors](/docs/reference/errors) lists them all.
+
+## Before you go live
+
+In the project your production system will use, which may be a new one so that your development data stays apart:
+
+- Connect an [email provider](/docs/manage/email-providers) and send a test email.
+- Run the [sending domain check](/docs/manage/sending-domain).
+- Register the production redirect URIs for magic links and social returns ([Email codes and links](/docs/sign-in/email)).
+- Add the origin of every page that runs a passkey ceremony to the allowed origins.
+- Create a secret key and store it as a secret, not in your repository.
+- Forward `endUserIpAddress` and `endUserAgent` on every call.
+- Point your token verifier at the project's issuer.
+- Review the [abuse rules](/docs/security/abuse-protection).
+- Add a [webhook endpoint](/docs/integrate/webhooks) if your system needs to hear about new users or bounces.

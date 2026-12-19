@@ -1,0 +1,33 @@
+edition = "2024";
+
+package emailauthn.v1;
+
+import "emailauthn/v1/social_identity.proto";
+
+// Lists and unlinks social identities; a LINK_IDENTITY flow links one. Secret key, or a user's access token for its own.
+service SocialIdentityService {
+  // AIP-132.
+  rpc ListSocialIdentities(ListSocialIdentitiesRequest) returns (ListSocialIdentitiesResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  // Refused when it is the user's last way in. Needs a recent sign-in. AIP-135.
+  rpc DeleteSocialIdentity(DeleteSocialIdentityRequest) returns (DeleteSocialIdentityResponse);
+}
+
+message ListSocialIdentitiesRequest {
+  // `projects/{project}/users/{user}`. Required.
+  string parent = 1;
+}
+
+message ListSocialIdentitiesResponse {
+  repeated SocialIdentity social_identities = 1;
+}
+
+message DeleteSocialIdentityRequest {
+  // `projects/{project}/users/{user}/socialIdentities/{social_identity}`. Required.
+  string name = 1;
+  // Secret key only.
+  bool force = 2;
+}
+
+message DeleteSocialIdentityResponse {}

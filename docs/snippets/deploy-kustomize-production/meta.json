@@ -1,0 +1,33 @@
+{
+  "title": "The production overlay",
+  "files": [
+    {
+      "file": "kustomization.yaml",
+      "lang": "yaml",
+      "title": "kustomization.yaml",
+      "source": "selfhost/kubernetes/overlays/production/kustomization.yaml",
+      "publish": "selfhost/kubernetes/overlays/production/kustomization.yaml"
+    },
+    {
+      "file": "emailauthn.env",
+      "lang": "dotenv",
+      "title": "emailauthn.env",
+      "source": "selfhost/kubernetes/overlays/production/emailauthn.env",
+      "publish": "selfhost/kubernetes/overlays/production/emailauthn.env"
+    },
+    {
+      "file": "ingress.yaml",
+      "lang": "yaml",
+      "title": "ingress.yaml",
+      "source": "selfhost/kubernetes/overlays/production/ingress.yaml",
+      "publish": "selfhost/kubernetes/overlays/production/ingress.yaml"
+    },
+    {
+      "file": "httproute.yaml",
+      "lang": "yaml",
+      "title": "httproute.yaml",
+      "source": "selfhost/kubernetes/overlays/production/httproute.yaml",
+      "publish": "selfhost/kubernetes/overlays/production/httproute.yaml"
+    }
+  ]
+}

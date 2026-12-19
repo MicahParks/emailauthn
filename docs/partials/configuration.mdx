@@ -1,0 +1,77 @@
+A self-hosted instance is configured with environment variables, and with nothing else: every setting is an `EMAILAUTHN_*` variable, read once when the server starts. There is no config file, and the server never writes a setting. With the Compose setup the variables are in `.env`.
+
+## What an instance needs
+
+An instance that sends email does not start without these. Everything else has a default.
+
+| Setting | Variable |
+| --- | --- |
+| Where it is reached | `EMAILAUTHN_PUBLIC_URL`, such as `https://auth.example.com` |
+| Who administers it | `EMAILAUTHN_ADMINS`, your address: see [First sign-in](/docs/self-hosting/first-sign-in) |
+| Its database | `EMAILAUTHN_DATABASE_URL`, which the Compose file sets from `POSTGRES_PASSWORD` |
+| Its encryption key | `EMAILAUTHN_ENCRYPTION_KEYS`, from `openssl rand -base64 32`: see [Encryption keys](/docs/self-hosting/encryption-keys) |
+| A license | `EMAILAUTHN_LICENSE_FREE`, or `EMAILAUTHN_LICENSE_KEY`: see [Licenses](/docs/self-hosting/licenses) |
+| How the dashboard sends its own email | `EMAILAUTHN_SYSTEM_EMAIL_KIND` and that provider's settings |
+
+[Local mode](/docs/self-hosting/quickstart#local-mode), `EMAILAUTHN_MODE=local`, needs only the first and the third: it is for trying EmailAuthn on your own machine, and it sends no email.
+
+`emailauthn setup` asks for each of these, generates the encryption key, checks every value as the server reads it, and writes the files that run the instance: see [Build your files with setup](/docs/self-hosting/quickstart#build-your-files-with-setup).
+
+## How settings are read
+
+- **Once, at start.** To change a setting, change the variable and restart the server. The dashboard shows the license and whether the MCP server is on, and changes neither.
+- **An empty variable is unset.** A line such as `EMAILAUTHN_LICENSE_KEY=` in `.env` is the same as leaving it out.
+- **A setting that does not read stops the server at start,** with one line that names every problem, `emailauthn check`, and the command that starts setup. Nothing is guessed, and the server generates nothing for you.
+- **A name the server does not know is ignored with a warning** in the log, so a misspelled variable does not go unnoticed. The names Kubernetes adds for a Service called `emailauthn`, such as `EMAILAUTHN_SERVICE_HOST` and `EMAILAUTHN_PORT_8080_TCP`, are skipped without one.
+
+### Secrets from files
+
+Each secret can come from a file instead: set `<NAME>_FILE` to a path, and the server reads the value from that file, as the official PostgreSQL image does with `POSTGRES_PASSWORD_FILE`. This is how Docker and Kubernetes secrets, Vault Agent, and the Secrets Store CSI driver deliver a value, and it keeps the secret out of `docker inspect`.
+
+```sh
+EMAILAUTHN_DATABASE_URL_FILE=/run/secrets/database_url
+EMAILAUTHN_ENCRYPTION_KEYS_FILE=/run/secrets/encryption_keys
+```
+
+The file holds exactly what the variable would, and a trailing newline is ignored. Setting both the variable and its `_FILE` stops the server at start. The table below marks each secret.
+
+### Checking a configuration
+
+`emailauthn check` reports every problem at once and changes nothing: the variables, whether the database is reachable and which schema version it holds, whether the encryption keys open what the database holds, whether the license verifies, and whether the system email settings are complete. It exits with a non-zero status if it finds any problem.
+
+```sh
+docker compose run --rm emailauthn check
+```
+
+```text
+ok       configuration: every setting reads, for https://auth.example.com
+ok       database: reachable, at schema version 0, this build's
+ok       encryption keys: 14 sealed values open; new values are sealed by key "3a9f1c2e"
+ok       license: the Hypoxia Community License
+ok       system email: the smtp settings are complete; nothing was sent (--send-test <address> sends one email)
+no problems
+```
+
+It sends no email unless you ask: `emailauthn check --send-test you@example.com` sends one test email with the system email settings.
+
+## Every setting
+
+{{TABLE}}
+
+`EMAILAUTHN_ENCRYPTION_KEYS` and `EMAILAUTHN_ADMINS` are lists, separated by commas. Each provider of the dashboard's own email reads only its own `EMAILAUTHN_SYSTEM_EMAIL_*` variables.
+
+## Optional features
+
+| To | Set | See |
+| --- | --- | --- |
+| Provision the instance from a script or Terraform before anyone signs in | `EMAILAUTHN_BOOTSTRAP_TOKEN_SHA256` | [Bootstrap token](/docs/self-hosting/bootstrap-token) |
+| Send every security event to a SIEM or log pipeline | `EMAILAUTHN_SECURITY_EVENTS_WEBHOOK_URL` and `EMAILAUTHN_SECURITY_EVENTS_WEBHOOK_SECRET`, or `EMAILAUTHN_SECURITY_EVENTS_STDOUT` | [Export and stream events](/docs/security/export-and-streaming) |
+| Keep security events longer or shorter than a year | `EMAILAUTHN_SECURITY_EVENT_RETENTION_DAYS` | [Security log](/docs/security/security-log) |
+| Ask dashboard accounts for a second factor, or let them use a password | `EMAILAUTHN_ADMIN_MFA`, `EMAILAUTHN_ADMIN_PASSWORD` | [First sign-in](/docs/self-hosting/first-sign-in) |
+| Let coding agents work in the dashboard | `EMAILAUTHN_MCP_ENABLED` | [MCP server](/docs/manage/mcp) |
+| Scrape Prometheus metrics | `EMAILAUTHN_METRICS_TOKEN` | [Metrics and health](/docs/self-hosting/metrics) |
+| See real client addresses behind a proxy | `EMAILAUTHN_CLIENT_IP_HEADER` | [Reverse proxy](/docs/self-hosting/reverse-proxy) |
+
+## What is not configured here
+
+Everything about a project is set in the dashboard or through the management API, and stored in the database: the sign-in policy (including the password breach check), social providers, email providers, email design, abuse rules and CAPTCHA, API keys, redirect URIs, webhooks, groups, signing keys, and OpenID Connect clients. Moving an instance means moving the database and these variables.

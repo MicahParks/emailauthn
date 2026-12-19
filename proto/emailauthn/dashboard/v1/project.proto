@@ -1,0 +1,43 @@
+edition = "2024";
+
+package emailauthn.dashboard.v1;
+
+import "emailauthn/dashboard/v1/member.proto";
+import "google/protobuf/duration.proto";
+import "google/protobuf/timestamp.proto";
+
+// The tenant: its own users, sessions, keys, email provider, branding, and events.
+message Project {
+  // `projects/{project}`. Output only.
+  string name = 1;
+  string display_name = 2;
+  // Output only.
+  google.protobuf.Timestamp create_time = 3;
+  // Output only.
+  google.protobuf.Timestamp update_time = 4;
+  // Exact URIs a magic link may point at. The first is the default.
+  repeated string redirect_uris = 5;
+  // Origins whose browsers may call with a publishable key, as `https://host[:port]`.
+  repeated string allowed_origins = 6;
+  // How long a code or link stays valid. 1 to 60 minutes; defaults to 10.
+  google.protobuf.Duration challenge_lifetime = 7;
+  // 6 to 10 digits; defaults to 6.
+  int32 code_length = 8;
+  // Wrong codes allowed per challenge. 3 to 10; defaults to 5.
+  int32 max_attempts = 9;
+  // 1 minute to 24 hours; defaults to 10 minutes.
+  google.protobuf.Duration access_token_lifetime = 10;
+  // The longest a session lives however often it refreshes. Defaults to 30 days.
+  google.protobuf.Duration session_lifetime = 11;
+  // A session unrefreshed for this long expires. Zero disables the idle limit.
+  google.protobuf.Duration session_idle_lifetime = 12;
+  // The `iss` of this project's tokens; their `aud` is the project's ID. Output only.
+  string issuer = 13;
+  // Output only.
+  string jwks_uri = 14;
+  // The caller's role. Output only.
+  MemberRole role = 15;
+  // Whether the project has no email provider, so its email is captured in the email log
+  // instead of sent. Output only.
+  bool captures_email = 16;
+}

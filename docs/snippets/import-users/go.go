@@ -1,0 +1,24 @@
+request := emailauthnv1.ImportUsersRequest_builder{
+	Users: []*emailauthnv1.ImportedUser{
+		emailauthnv1.ImportedUser_builder{
+			Emails: []*emailauthnv1.ImportedEmail{
+				emailauthnv1.ImportedEmail_builder{
+					Address:  proto.String("grace@example.com"),
+					Verified: proto.Bool(true),
+					Primary:  proto.Bool(true),
+				}.Build(),
+			},
+			ExternalId:  proto.String("auth0|64f1c2a9e1b2"),
+			DisplayName: proto.String("Grace Hopper"),
+			PasswordHash: emailauthnv1.PasswordHash_builder{
+				Algorithm: emailauthnv1.PasswordHashAlgorithm_PASSWORD_HASH_ALGORITHM_BCRYPT.Enum(),
+				Encoded:   proto.String("$2b$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy"),
+			}.Build(),
+		}.Build(),
+	},
+}.Build()
+imported, err := client.Users.ImportUsers(ctx, request)
+if err != nil {
+	return err
+}
+results := imported.GetResults()

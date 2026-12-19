@@ -1,0 +1,19 @@
+{
+  "title": "The two files",
+  "files": [
+    {
+      "file": "compose.yaml",
+      "lang": "yaml",
+      "title": "compose.yaml",
+      "source": "selfhost/compose.yaml",
+      "publish": "selfhost/compose.yaml"
+    },
+    {
+      "file": "env.example",
+      "lang": "dotenv",
+      "title": ".env.example",
+      "source": "selfhost/.env.example",
+      "publish": "selfhost/env.example"
+    }
+  ]
+}

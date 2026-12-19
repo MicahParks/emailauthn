@@ -1,0 +1,12 @@
+{
+  "title": "Your values",
+  "files": [
+    {
+      "file": "production-values.yaml",
+      "lang": "yaml",
+      "title": "production-values.yaml",
+      "source": "selfhost/helm/production-values.yaml",
+      "publish": "selfhost/helm/production-values.yaml"
+    }
+  ]
+}

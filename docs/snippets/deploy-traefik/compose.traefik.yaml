@@ -1,0 +1,29 @@
+services:
+  traefik:
+    image: "traefik:v3"
+    restart: "unless-stopped"
+    command:
+      - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--entrypoints.web.address=:80"
+      - "--entrypoints.web.http.redirections.entrypoint.to=websecure"
+      - "--entrypoints.websecure.address=:443"
+      - "--certificatesresolvers.letsencrypt.acme.tlschallenge=true"
+      - "--certificatesresolvers.letsencrypt.acme.email=${ACME_EMAIL:?set ACME_EMAIL in .env}"
+      - "--certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+      - "letsencrypt:/letsencrypt"
+  emailauthn:
+    ports: !reset []
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.emailauthn.rule: "Host(`${PUBLIC_HOST:?set PUBLIC_HOST in .env}`)"
+      traefik.http.routers.emailauthn.entrypoints: "websecure"
+      traefik.http.routers.emailauthn.tls.certresolver: "letsencrypt"
+      traefik.http.services.emailauthn.loadbalancer.server.port: "8080"
+volumes:
+  letsencrypt:

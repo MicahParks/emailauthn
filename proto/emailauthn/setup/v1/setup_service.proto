@@ -1,0 +1,87 @@
+edition = "2024";
+
+package emailauthn.setup.v1;
+
+import "emailauthn/license/v1/license.proto";
+import "emailauthn/setup/v1/setup.proto";
+
+// The API of `emailauthn setup`, which serves it instead of every other package: no database, no
+// sign-in, and nothing kept between requests. Private to the binary that serves its page.
+service SetupService {
+  // What this build sets up, and the draft to start from. AIP-136.
+  rpc GetSetup(GetSetupRequest) returns (GetSetupResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  // Every problem with this draft, each on the setting or draft field it concerns: what the
+  // server would report at start, every empty required setting, and a Free Trial that has
+  // ended. Changes nothing; a POST, since a draft carries secrets. AIP-136.
+  rpc ValidateDraft(ValidateDraftRequest) returns (ValidateDraftResponse);
+  // Verifies a license key offline and reads it back. Changes nothing; a POST, since the key
+  // is a secret. AIP-136.
+  rpc VerifyLicenseKey(VerifyLicenseKeyRequest) returns (VerifyLicenseKeyResponse);
+  // Builds the files of a draft, generating each secret the draft leaves unset. Nothing is
+  // stored: a second call generates other secrets. AIP-136.
+  rpc BuildFiles(BuildFilesRequest) returns (BuildFilesResponse);
+}
+
+message GetSetupRequest {}
+
+message GetSetupResponse {
+  // The version of EmailAuthn that is running, such as 1.0.0-rc.1.
+  string version = 1;
+  // The image the built files run.
+  string image = 2;
+  // Every setting, in the order the server reads them.
+  repeated Setting settings = 3;
+  repeated LicenseOption licenses = 4;
+  repeated Target targets = 5;
+  // The defaults, or the configuration --from loaded.
+  Draft draft = 6;
+  // What --from named. Empty without it.
+  string loaded_from = 7;
+  // Names in that file that are not settings of this version, and were left out.
+  repeated string ignored = 8;
+  // Today's date in UTC, the day a Free Trial chosen now starts.
+  string today = 9;
+  // The last day the draft's Free Trial covers: from its EMAILAUTHN_LICENSE_TRIAL_START, else
+  // from today. Empty when that start is not a date.
+  string trial_last_day = 10;
+}
+
+message ValidateDraftRequest {
+  Draft draft = 1;
+}
+
+message ValidateDraftResponse {
+  repeated Problem problems = 1;
+}
+
+message VerifyLicenseKeyRequest {
+  string license_key = 1;
+}
+
+message VerifyLicenseKeyResponse {
+  LicenseKeyState state = 1;
+  // The key's payload: its licensee and when its updates end. Unset for a key that does not verify.
+  emailauthn.license.v1.License license = 2;
+  // Why the key is refused, worded for the user. Empty for a valid key.
+  string problem = 3;
+}
+
+message BuildFilesRequest {
+  Draft draft = 1;
+}
+
+message BuildFilesResponse {
+  // Set instead of everything else when the draft does not validate.
+  repeated Problem problems = 1;
+  repeated File files = 2;
+  // Every variable the files set, secrets marked.
+  repeated Value variables = 3;
+  repeated Step steps = 4;
+  // The files as one zip.
+  bytes archive = 5;
+  string archive_name = 6;
+  // The bootstrap token itself, when the draft asked for one. It is in this answer alone.
+  string bootstrap_token = 7;
+}

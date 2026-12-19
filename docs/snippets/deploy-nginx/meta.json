@@ -1,0 +1,12 @@
+{
+  "title": "nginx",
+  "files": [
+    {
+      "file": "nginx.conf",
+      "lang": "nginx",
+      "title": "nginx.conf",
+      "source": "selfhost/proxy/nginx.conf",
+      "publish": "selfhost/proxy/nginx.conf"
+    }
+  ]
+}

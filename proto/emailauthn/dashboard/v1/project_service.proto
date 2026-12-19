@@ -1,0 +1,19 @@
+edition = "2024";
+
+package emailauthn.dashboard.v1;
+
+import "emailauthn/dashboard/v1/project.proto";
+
+service ProjectService {
+  // Creates the project with a signing key, default branding, and default abuse rules. Instance
+  // admin only. AIP-133.
+  rpc CreateProject(CreateProjectRequest) returns (CreateProjectResponse);
+}
+
+message CreateProjectRequest {
+  Project project = 1;
+}
+
+message CreateProjectResponse {
+  Project project = 1;
+}

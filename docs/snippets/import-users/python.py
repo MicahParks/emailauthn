@@ -1,0 +1,28 @@
+from emailauthn.v1.password_pb import PasswordHash, PasswordHashAlgorithm
+from emailauthn.v1.user_service_pb import (
+    ImportedEmail,
+    ImportedUser,
+    ImportUsersRequest,
+)
+
+imported = client.users.import_users(
+    ImportUsersRequest(
+        users=[
+            ImportedUser(
+                emails=[
+                    ImportedEmail(
+                        address="grace@example.com", verified=True, primary=True
+                    )
+                ],
+                external_id="auth0|64f1c2a9e1b2",
+                display_name="Grace Hopper",
+                password_hash=PasswordHash(
+                    algorithm=PasswordHashAlgorithm.BCRYPT,
+                    encoded="$2b$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy",
+                ),
+            )
+        ]
+    )
+)
+for result in imported.results:
+    print(result.skipped, result.message)

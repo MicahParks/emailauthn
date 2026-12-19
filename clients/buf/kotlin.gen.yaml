@@ -1,0 +1,22 @@
+version: v2
+plugins:
+  - protoc_builtin: java
+    out: java
+  - protoc_builtin: kotlin
+    out: kotlin
+  - local: protoc-gen-connect-kotlin
+    out: kotlin
+managed:
+  enabled: true
+  disable:
+    - file_option: java_multiple_files
+    - file_option: java_outer_classname
+    - file_option: cc_enable_arenas
+    - file_option: csharp_namespace
+    - file_option: objc_class_prefix
+    - file_option: php_namespace
+    - file_option: php_metadata_namespace
+    - file_option: ruby_package
+  override:
+    - file_option: java_package_prefix
+      value: com

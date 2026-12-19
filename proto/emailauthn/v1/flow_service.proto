@@ -1,0 +1,151 @@
+edition = "2024";
+
+package emailauthn.v1;
+
+import "emailauthn/v1/flow.proto";
+import "emailauthn/v1/totp.proto";
+import "google/protobuf/timestamp.proto";
+
+// Signs users in, steps them up, verifies addresses, resets passwords, and links identities, one step at
+// a time. Every sign-in method is a factor of this one flow.
+service FlowService {
+  // Starts a flow. Secret or publishable key; a user's access token for REAUTHENTICATE, VERIFY_EMAIL,
+  // CHANGE_EMAIL, and LINK_IDENTITY. With a publishable key the response is the same whatever the address. AIP-133.
+  rpc CreateFlow(CreateFlowRequest) returns (CreateFlowResponse);
+  // Needs the flow token unless the caller has the secret key; never returns tokens. Not
+  // NO_SIDE_EFFECTS because the request carries the token. AIP-131.
+  rpc GetFlow(GetFlowRequest) returns (GetFlowResponse);
+  // Submits one input for the current step. AIP-136.
+  rpc AdvanceFlow(AdvanceFlowRequest) returns (AdvanceFlowResponse);
+  // Verifies a magic link's token. In the browser that started the flow it completes the email factor.
+  // In another it spends nothing and returns `approval`, which a second call decides; an approved flow's
+  // own browser then takes its result with `collect`. AIP-136.
+  rpc VerifyEmailLink(VerifyEmailLinkRequest) returns (VerifyEmailLinkResponse);
+}
+
+message CreateFlowRequest {
+  // Required.
+  FlowIntent intent = 1;
+  // Identifies at once, as `identify` would. Required for VERIFY_EMAIL, CHANGE_EMAIL (the new address), and RESET_PASSWORD;
+  // refused for REAUTHENTICATE and LINK_IDENTITY.
+  string email = 2;
+  // Sends the email at once with these options. Without it an email goes at once only when email is the
+  // only first factor the policy enables, and always for VERIFY_EMAIL, CHANGE_EMAIL, and RESET_PASSWORD.
+  SendEmailInput send_email = 3;
+  // `projects/{project}/users/{user}` for REAUTHENTICATE, VERIFY_EMAIL, CHANGE_EMAIL, and LINK_IDENTITY. Secret key only; an access token implies its own.
+  string user = 4;
+  // `projects/{project}/users/{user}/sessions/{session}` that REAUTHENTICATE refreshes. Secret key only; an access token implies its own.
+  string session = 5;
+  // REAUTHENTICATE: 1 or 2. Defaults to the user's highest: 2 when they have a second factor.
+  int32 min_aal = 6;
+  // BCP 47 for emails. Defaults to `en`.
+  string locale = 7;
+  // The CAPTCHA response when the project requires one. May instead ride on the first AdvanceFlow that sends an email or checks a password.
+  string captcha_token = 8;
+  // Complete without a session; the result carries only the user. Secret key only.
+  bool skip_session = 9;
+  // The end user's IP address (a port, as in Go's `r.RemoteAddr`, is ignored) and agent. Secret key only; other callers use the connection's. Without them nothing is recorded or counted per IP.
+  string end_user_ip_address = 10;
+  string end_user_agent = 11;
+  // A repeated ID returns the first call's flow and token and sends nothing. Secret key only. AIP-155.
+  string request_id = 12;
+  // The client can render an optional ENROLL offer (a passkey after an email sign-in). The components set
+  // it; without it the flow offers nothing optional, though a required enrollment still comes.
+  bool offer_enrollment = 13;
+}
+
+message CreateFlowResponse {
+  Flow flow = 1;
+  // Present on every later call for this flow.
+  string flow_token = 2;
+  // Set only for EMAIL_DELIVERY_RETURNED.
+  string code = 3;
+  string link = 4;
+}
+
+message GetFlowRequest {
+  // `projects/{project}/flows/{flow}`. Required.
+  string name = 1;
+  string flow_token = 2;
+}
+
+message GetFlowResponse {
+  Flow flow = 1;
+}
+
+message AdvanceFlowRequest {
+  // `projects/{project}/flows/{flow}`. Required.
+  string name = 1;
+  // Required unless the caller has the secret key.
+  string flow_token = 2;
+  // Required: one input to the current step, or `collect` on a DONE flow.
+  oneof action {
+    FlowInput input = 3;
+    CollectInput collect = 4;
+  }
+  string captcha_token = 5;
+  // Secret key only.
+  string end_user_ip_address = 6;
+  string end_user_agent = 7;
+}
+
+message AdvanceFlowResponse {
+  Flow flow = 1;
+  // Set when the flow reaches DONE, and on `collect`. Returned once.
+  SignInResult result = 2;
+  // Set after `begin_totp_enrollment`.
+  TotpEnrollment totp_enrollment = 3;
+  // Set once, when the user's first second factor is confirmed. Show them now; they are never returned again.
+  repeated string recovery_codes = 4;
+  // Set after `start_social`: send the browser here.
+  string authorization_uri = 5;
+  // Set only for EMAIL_DELIVERY_RETURNED.
+  string code = 6;
+  string link = 7;
+}
+
+// What the person holding a link decides about a flow another browser started.
+enum LinkDecision {
+  // Show the approval first.
+  LINK_DECISION_UNSPECIFIED = 0;
+  // Complete the email factor for the other browser's flow.
+  LINK_DECISION_APPROVE = 1;
+  // Cancel the other browser's flow.
+  LINK_DECISION_DENY = 2;
+}
+
+// A flow another browser started, shown to the person who opened its link.
+message LinkApproval {
+  FlowIntent intent = 1;
+  // The browser that started the flow.
+  string ip_address = 2;
+  string user_agent = 3;
+  google.protobuf.Timestamp create_time = 4;
+  // False for REAUTHENTICATE, VERIFY_EMAIL, and CHANGE_EMAIL, which complete only where they started: say to open the
+  // link there or type the code.
+  bool approvable = 5;
+}
+
+message VerifyEmailLinkRequest {
+  // The `token` query parameter of the magic link. Required.
+  string link_token = 1;
+  // The token of a flow this browser holds, when it holds one. Publishable key.
+  string flow_token = 2;
+  // `projects/{project}/flows/{flow}` the backend tracks for this browser. Secret key, instead of `flow_token`.
+  string flow = 3;
+  LinkDecision decision = 4;
+  // Secret key only.
+  string end_user_ip_address = 5;
+  string end_user_agent = 6;
+}
+
+message VerifyEmailLinkResponse {
+  // This browser's flow, when the link was its own.
+  Flow flow = 1;
+  // Set when this browser's flow reached DONE.
+  SignInResult result = 2;
+  // Set when the link belongs to another browser's flow and no decision was given.
+  LinkApproval approval = 3;
+  // The decision was applied to the other browser's flow.
+  bool decided = 4;
+}

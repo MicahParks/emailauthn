@@ -1,0 +1,91 @@
+edition = "2024";
+
+package emailauthn.dashboard.v1;
+
+import "emailauthn/admin/v1/branding.proto";
+import "emailauthn/v1/email.proto";
+import "google/protobuf/timestamp.proto";
+
+// How a project's emails and hosted sign-in page look.
+message Branding {
+  // `projects/{project}/branding`. Output only.
+  string name = 1;
+  // The sign-in policy's email preset.
+  emailauthn.v1.EmailPreset default_preset = 2;
+  // Replaces `{product}` in the copy. Defaults to the project's display name.
+  string product_name = 3;
+  // `#rrggbb`. The button and accents.
+  string brand_color = 4;
+  // Where the logo links. Empty leaves it unlinked.
+  string logo_link_uri = 5;
+  // Output only.
+  string logo_uri = 6;
+  // Shown in dark mode; falls back to `logo_uri`. Output only.
+  string logo_dark_uri = 7;
+  // A line beneath the card, such as a company name and address.
+  string footer_text = 8;
+  // Output only.
+  google.protobuf.Timestamp update_time = 9;
+  // Where a security notice sends a user who does not recognize a change. Empty leaves it out.
+  string support_uri = 10;
+}
+
+enum EmailTheme {
+  EMAIL_THEME_UNSPECIFIED = 0;
+  EMAIL_THEME_LIGHT = 1;
+  EMAIL_THEME_DARK = 2;
+}
+
+// Which change a security notice reports. Selects its built-in copy.
+enum SecurityNoticeKind {
+  SECURITY_NOTICE_KIND_UNSPECIFIED = 0;
+  SECURITY_NOTICE_KIND_PASSWORD_CHANGED = 1;
+  SECURITY_NOTICE_KIND_PASSWORD_REMOVED = 2;
+  SECURITY_NOTICE_KIND_EMAIL_ADDED = 3;
+  SECURITY_NOTICE_KIND_EMAIL_REMOVED = 4;
+  SECURITY_NOTICE_KIND_EMAIL_CHANGED = 5;
+  SECURITY_NOTICE_KIND_PRIMARY_EMAIL_CHANGED = 6;
+  SECURITY_NOTICE_KIND_TOTP_ENROLLED = 7;
+  SECURITY_NOTICE_KIND_TOTP_REMOVED = 8;
+  SECURITY_NOTICE_KIND_RECOVERY_CODE_USED = 9;
+  SECURITY_NOTICE_KIND_RECOVERY_CODES_REGENERATED = 10;
+  SECURITY_NOTICE_KIND_PASSKEY_ADDED = 11;
+  SECURITY_NOTICE_KIND_PASSKEY_REMOVED = 12;
+  SECURITY_NOTICE_KIND_SOCIAL_LINKED = 13;
+  SECURITY_NOTICE_KIND_SOCIAL_UNLINKED = 14;
+  SECURITY_NOTICE_KIND_NEW_DEVICE = 15;
+}
+
+// One security notice's built-in text in one locale, which no project can change. Placeholders:
+// `{product}`, and in the kinds that name one, `{email}` or `{provider}`. Output only.
+message SecurityNoticeCopy {
+  SecurityNoticeKind kind = 1;
+  string locale = 2;
+  string subject = 3;
+  string heading = 4;
+  string body = 5;
+}
+
+// One purpose's text in one locale. Placeholders: `{product}`, `{minutes}`, and in `subject`, `{code}`.
+message TemplateCopy {
+  // `projects/{project}/templateCopies/{locale}.{purpose}`, the purpose lowercase such as
+  // `en.sign_in`. Output only.
+  string name = 1;
+  string locale = 2;
+  emailauthn.admin.v1.EmailPurpose purpose = 3;
+  string subject = 4;
+  string preheader = 5;
+  string heading = 6;
+  string body = 7;
+  string code_caption = 8;
+  string button_label = 9;
+  string link_caption = 10;
+  string expiry_note = 11;
+  string safety_note = 12;
+  // True when any string differs from the built-in default. Output only.
+  bool customized = 13;
+  // Replaces `body` in a link-only email.
+  string link_body = 14;
+  // Introduces the bare link beneath the button in a link-only email.
+  string link_fallback = 15;
+}

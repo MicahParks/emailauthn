@@ -1,0 +1,5 @@
+{
+  "title": "List a user's addresses",
+  "rpc": "UserEmailService.ListUserEmails",
+  "key": "secret"
+}

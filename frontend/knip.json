@@ -1,0 +1,13 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "scripts/*.{ts,mjs}",
+    "scripts/docs/{reference,assets,check}.mjs",
+    "e2e/setup.ts",
+    "e2e/*.shots.ts",
+    "playwright.shots.config.ts"
+  ],
+  "ignore": ["app/gen/**"],
+  "ignoreBinaries": ["buf", "just"],
+  "ignoreDependencies": ["minisearch"]
+}

@@ -1,0 +1,14 @@
+import "google.golang.org/protobuf/types/known/fieldmaskpb"
+
+request := emailauthnv1.UpdatePasskeyRequest_builder{
+	Passkey: emailauthnv1.Passkey_builder{
+		Name:        proto.String("projects/01a1be04-5890-7fe1-9d57-c81c4dada859/users/01a1be04-8115-74e4-ba7b-cc8079db2e6e/passkeys/01a1be07-4d2e-7c3f-9a5b-6e7f8a9b0c1d"),
+		DisplayName: proto.String("Work laptop"),
+	}.Build(),
+	UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"display_name"}},
+}.Build()
+updated, err := client.Passkeys.UpdatePasskey(ctx, request)
+if err != nil {
+	return err
+}
+passkey := updated.GetPasskey()

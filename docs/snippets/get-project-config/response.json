@@ -1,0 +1,46 @@
+{
+  "projectConfig": {
+    "name": "projects/01a1be04-5890-7fe1-9d57-c81c4dada859/projectConfig",
+    "productName": "Example",
+    "brandColor": "#4f46e5",
+    "brandTextColor": "#ffffff",
+    "logoUri": "https://auth.example.com/api/logos/01a1be04-5890-7fe1-9d57-c81c4dada859/light.png",
+    "logoDarkUri": "",
+    "iconUri": "",
+    "firstFactors": [
+      "AUTH_FACTOR_EMAIL_CODE",
+      "AUTH_FACTOR_EMAIL_LINK"
+    ],
+    "emailPreset": "EMAIL_PRESET_CODE_AND_LINK",
+    "password": {
+      "minLength": 15,
+      "maxLength": 128
+    },
+    "passkeys": {
+      "enabled": false,
+      "rpId": ""
+    },
+    "mfa": "MFA_MODE_OFF",
+    "signUpsEnabled": true,
+    "captcha": {
+      "provider": "CAPTCHA_PROVIDER_NONE"
+    },
+    "links": {
+      "termsUri": "https://example.com/terms",
+      "privacyUri": "https://example.com/privacy",
+      "supportUri": ""
+    },
+    "locales": [
+      "en",
+      "de",
+      "es",
+      "fr",
+      "it",
+      "ja",
+      "nl",
+      "pt-BR"
+    ],
+    "reauthenticationWindow": "300s",
+    "oneEmailPerUser": true
+  }
+}

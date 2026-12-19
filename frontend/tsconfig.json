@@ -1,0 +1,44 @@
+{
+  "include": [
+    "**/*",
+    "**/.server/**/*",
+    "**/.client/**/*",
+    ".react-router/types/**/*",
+    "../docs/ui/**/*",
+    "../docs/*.mts"
+  ],
+  "exclude": ["build", "node_modules"],
+  "compilerOptions": {
+    "lib": ["DOM", "DOM.Iterable", "ES2023"],
+    "types": ["node", "vite/client"],
+    "target": "ES2022",
+    "module": "ES2022",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "rootDirs": [".", "./.react-router/types"],
+    "paths": {
+      "~/*": ["./app/*"],
+      "@micahparks/emailauthn-web": ["../clients/web/src/index.ts"],
+      "@micahparks/emailauthn-web/core": ["../clients/web/src/core/index.ts"],
+      "react-router": ["./node_modules/react-router/dist/production/index.d.ts"],
+      "react": ["./node_modules/@types/react", "./node_modules/react"],
+      "react/*": ["./node_modules/@types/react/*", "./node_modules/react/*"],
+      "minisearch": ["./node_modules/minisearch"],
+      "shiki": ["./node_modules/shiki"],
+      "remark-gfm": ["./node_modules/remark-gfm"],
+      "@mdx-js/*": ["./node_modules/@mdx-js/*"],
+      "@awesome.me/*": ["./node_modules/@awesome.me/*"],
+      "@fortawesome/*": ["./node_modules/@fortawesome/*"]
+    },
+    "esModuleInterop": true,
+    "allowJs": true,
+    "verbatimModuleSyntax": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true
+  }
+}

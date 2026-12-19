@@ -1,0 +1,6 @@
+let authenticated = try await emailauthn.sessions.authenticateSession(
+    request: .with {
+        $0.accessToken = "eyJhbGciOiJSUzI1NiIsImtpZCI6IjAxYTFiZTA0LTU4OTEtNzE5Ny05OWQ5LTE0MDgyMDdlZDI5YyIsInR5cCI6ImF0K2p3dCJ9..."
+    }
+).result.get()
+print(authenticated.user.name, authenticated.session.name)

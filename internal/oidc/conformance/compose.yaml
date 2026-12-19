@@ -1,0 +1,61 @@
+name: "emailauthn-conformance"
+
+services:
+  postgres:
+    image: "postgres:18"
+    environment:
+      POSTGRES_PASSWORD: "password"
+      POSTGRES_DB: "emailauthn"
+    ports:
+      - "127.0.0.1:3630:5432"
+    tmpfs:
+      - "/var/lib/postgresql"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d emailauthn"]
+      interval: "1s"
+      timeout: "3s"
+      retries: 30
+
+  op-tls:
+    image: "nginx:1.30-alpine"
+    network_mode: "host"
+    entrypoint: []
+    command: ["nginx", "-c", "/etc/nginx/conformance.conf", "-g", "daemon off;"]
+    volumes:
+      - "./nginx.conf:/etc/nginx/conformance.conf:ro"
+      - "../../../.dev/conformance/certs:/certs:ro"
+
+  mongodb:
+    image: "mongo:6.0.13"
+    ports:
+      - "127.0.0.1:3632:27017"
+    tmpfs:
+      - "/data/db"
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ ping: 1 }).ok"]
+      interval: "2s"
+      timeout: "5s"
+      retries: 30
+
+  suite:
+    image: "registry.gitlab.com/openid/conformance-suite:release-v5.3.5@sha256:576ad9d6ea4230a6d58623a03c17c74e2ae1438cceec252f8721daa53a705961"
+    network_mode: "host"
+    environment:
+      SERVER_ADDRESS: "127.0.0.1"
+      SERVER_PORT: "3634"
+      SERVER_SSL_ENABLED: "true"
+      SERVER_SSL_CERTIFICATE: "file:/certs/cert.pem"
+      SERVER_SSL_CERTIFICATE_PRIVATE_KEY: "file:/certs/key.pem"
+      BASE_URL: "https://localhost:3634"
+      BASE_MTLS_URL: "https://localhost:3634"
+      JAVA_EXTRA_ARGS: "-Dspring.mongodb.uri=mongodb://127.0.0.1:3632/test_suite"
+      SPRING_PROFILES_ACTIVE: "dev"
+      OIDC_GOOGLE_CLIENTID: "google-client"
+      OIDC_GOOGLE_SECRET: "google-secret"
+      OIDC_GITLAB_CLIENTID: "gitlab-client"
+      OIDC_GITLAB_SECRET: "gitlab-secret"
+    volumes:
+      - "../../../.dev/conformance/certs:/certs:ro"
+    depends_on:
+      mongodb:
+        condition: "service_healthy"

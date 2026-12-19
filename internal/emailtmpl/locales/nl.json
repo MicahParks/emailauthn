@@ -1,0 +1,179 @@
+{
+  "purposes": {
+    "sign_in": {
+      "subject": "Inloggen bij {product}",
+      "preheader": "Rond het inloggen bij {product} af.",
+      "heading": "Inloggen bij {product}",
+      "body": "Gebruik de onderstaande code om het inloggen te voltooien.",
+      "linkBody": "Gebruik de onderstaande knop om het inloggen te voltooien.",
+      "codeCaption": "Uw inlogcode",
+      "buttonLabel": "Inloggen",
+      "linkCaption": "Of log in met één klik:",
+      "linkFallback": "Werkt de knop niet? Kopieer dan deze link naar uw browser:",
+      "expiryNote": "Verloopt over {minutes} minuten en is eenmalig te gebruiken.",
+      "safetyNote": "Als u niet hebt geprobeerd in te loggen, kunt u deze e-mail negeren. Deel deze e-mail nooit en stuur hem niet door."
+    },
+    "sign_up": {
+      "subject": "Welkom bij {product}",
+      "preheader": "Bevestig uw e-mailadres om uw account bij {product} aan te maken.",
+      "heading": "Account aanmaken bij {product}",
+      "body": "Gebruik de onderstaande code om uw e-mailadres te bevestigen en uw registratie te voltooien.",
+      "linkBody": "Gebruik de onderstaande knop om uw e-mailadres te bevestigen en uw registratie te voltooien.",
+      "codeCaption": "Uw bevestigingscode",
+      "buttonLabel": "Account aanmaken",
+      "linkCaption": "Of rond uw registratie af met één klik:",
+      "linkFallback": "Werkt de knop niet? Kopieer dan deze link naar uw browser:",
+      "expiryNote": "Verloopt over {minutes} minuten en is eenmalig te gebruiken.",
+      "safetyNote": "Als u zich niet hebt geregistreerd bij {product}, kunt u deze e-mail negeren. Deel deze e-mail nooit en stuur hem niet door."
+    },
+    "verify_email": {
+      "subject": "Verifieer uw e-mailadres voor {product}",
+      "preheader": "Bevestig dat dit adres van u is.",
+      "heading": "Verifieer uw e-mailadres",
+      "body": "Gebruik de onderstaande code om te bevestigen dat dit adres van u is.",
+      "linkBody": "Gebruik de onderstaande knop om te bevestigen dat dit adres van u is.",
+      "codeCaption": "Uw verificatiecode",
+      "buttonLabel": "E-mailadres verifiëren",
+      "linkCaption": "Of verifieer met één klik:",
+      "linkFallback": "Werkt de knop niet? Kopieer dan deze link naar uw browser:",
+      "expiryNote": "Verloopt over {minutes} minuten en is eenmalig te gebruiken.",
+      "safetyNote": "Als u dit niet hebt aangevraagd, kunt u deze e-mail negeren. Deel deze e-mail nooit en stuur hem niet door."
+    },
+    "reset_password": {
+      "subject": "Wachtwoord voor {product} opnieuw instellen",
+      "preheader": "Bevestig dat u het bent om een nieuw wachtwoord te kiezen.",
+      "heading": "Wachtwoord opnieuw instellen",
+      "body": "Gebruik de onderstaande code om te bevestigen dat u het bent en kies daarna een nieuw wachtwoord.",
+      "linkBody": "Gebruik de onderstaande knop om te bevestigen dat u het bent en kies daarna een nieuw wachtwoord.",
+      "codeCaption": "Uw herstelcode",
+      "buttonLabel": "Wachtwoord opnieuw instellen",
+      "linkCaption": "Of ga verder met één klik:",
+      "linkFallback": "Werkt de knop niet? Kopieer dan deze link naar uw browser:",
+      "expiryNote": "Verloopt over {minutes} minuten en is eenmalig te gebruiken.",
+      "safetyNote": "Als u niet hebt gevraagd om uw wachtwoord opnieuw in te stellen, kunt u deze e-mail negeren. Uw wachtwoord blijft dan ongewijzigd. Deel deze e-mail nooit en stuur hem niet door."
+    },
+    "reauthenticate": {
+      "subject": "Bevestig dat u het bent bij {product}",
+      "preheader": "Nog één stap om uw verzoek te bevestigen.",
+      "heading": "Bevestig dat u het bent",
+      "body": "Gebruik de onderstaande code om de actie te bevestigen die u zojuist hebt gestart.",
+      "linkBody": "Gebruik de onderstaande knop om de actie te bevestigen die u zojuist hebt gestart.",
+      "codeCaption": "Uw bevestigingscode",
+      "buttonLabel": "Bevestigen",
+      "linkCaption": "Of bevestig met één klik:",
+      "linkFallback": "Werkt de knop niet? Kopieer dan deze link naar uw browser:",
+      "expiryNote": "Verloopt over {minutes} minuten en is eenmalig te gebruiken.",
+      "safetyNote": "Als u dit niet zelf hebt gestart, kunt u deze e-mail negeren. Er verandert dan niets. Deel deze e-mail nooit en stuur hem niet door."
+    },
+    "confirm_link": {
+      "subject": "Bevestig uw account bij {product}",
+      "preheader": "Bevestig dat dit account van u is om het inloggen te voltooien.",
+      "heading": "Bevestig dat dit account van u is",
+      "body": "Er bestaat al een account bij {product} met dit e-mailadres. Gebruik de onderstaande code om te bevestigen dat het van u is en de inlogmethode die u zojuist hebt gebruikt eraan te koppelen.",
+      "codeCaption": "Uw bevestigingscode",
+      "expiryNote": "Verloopt over {minutes} minuten en is eenmalig te gebruiken.",
+      "safetyNote": "Als u niet zojuist hebt geprobeerd in te loggen, kunt u deze e-mail negeren. Er wordt dan niets gekoppeld. Deel deze e-mail nooit en stuur hem niet door."
+    },
+    "invitation": {
+      "subject": "U bent uitgenodigd voor {product}",
+      "preheader": "Accepteer uw uitnodiging voor {product}.",
+      "heading": "U bent uitgenodigd voor {product}",
+      "linkBody": "U bent uitgenodigd om deel te nemen aan {product}. Gebruik de onderstaande knop om in te loggen en aan de slag te gaan.",
+      "buttonLabel": "Uitnodiging accepteren",
+      "linkFallback": "Werkt de knop niet? Kopieer dan deze link naar uw browser:",
+      "safetyNote": "Als u deze uitnodiging niet verwachtte, kunt u deze e-mail negeren."
+    }
+  },
+  "securityNotice": {
+    "reassurance": "Als u dit zelf hebt gedaan, hoeft u verder niets te doen.",
+    "warning": "Als u dit niet zelf hebt gedaan, heeft iemand anders mogelijk toegang tot uw account. Log in bij {product} en controleer direct uw inlogmethoden.",
+    "warningSupport": "Als u dit niet zelf hebt gedaan, heeft iemand anders mogelijk toegang tot uw account. Neem direct contact op met de support van {product}.",
+    "supportLabel": "Contact opnemen met support",
+    "administrator": "Een beheerder van {product} heeft deze wijziging aangebracht.",
+    "administratorWarning": "Als u dit niet verwachtte, log dan in bij {product} en controleer uw inlogmethoden.",
+    "administratorSupport": "Als u dit niet verwachtte, neem dan contact op met de support van {product}.",
+    "when": "Tijdstip",
+    "device": "Apparaat",
+    "deviceOn": "{browser} op {os}",
+    "ipAddress": "IP-adres",
+    "passkey": "Passkey",
+    "recoveryCodesLeft": "Resterende codes",
+    "kinds": {
+      "password_changed": {
+        "subject": "Uw wachtwoord voor {product} is gewijzigd",
+        "heading": "Uw wachtwoord is gewijzigd",
+        "body": "Het wachtwoord van uw account bij {product} is zojuist gewijzigd."
+      },
+      "password_removed": {
+        "subject": "Uw wachtwoord voor {product} is verwijderd",
+        "heading": "Uw wachtwoord is verwijderd",
+        "body": "Het wachtwoord is verwijderd uit uw account bij {product}. U kunt niet meer inloggen met een wachtwoord."
+      },
+      "email_added": {
+        "subject": "Er is een e-mailadres toegevoegd aan uw account bij {product}",
+        "heading": "Er is een e-mailadres toegevoegd",
+        "body": "{email} is toegevoegd aan uw account bij {product} en kan nu worden gebruikt om in te loggen."
+      },
+      "email_removed": {
+        "subject": "Er is een e-mailadres verwijderd uit uw account bij {product}",
+        "heading": "Er is een e-mailadres verwijderd",
+        "body": "{email} is verwijderd uit uw account bij {product} en kan niet meer worden gebruikt om in te loggen."
+      },
+      "email_changed": {
+        "subject": "Het e-mailadres van uw account bij {product} is gewijzigd",
+        "heading": "Uw e-mailadres is gewijzigd",
+        "body": "Het e-mailadres van uw account bij {product} is nu {email}. Dit adres is verwijderd uit uw account en kan niet meer worden gebruikt om in te loggen."
+      },
+      "primary_email_changed": {
+        "subject": "Het primaire e-mailadres van uw account bij {product} is gewijzigd",
+        "heading": "Uw primaire e-mailadres is gewijzigd",
+        "body": "Het primaire e-mailadres van uw account bij {product} is nu {email}. Dit adres blijft aan uw account gekoppeld en kan nog steeds worden gebruikt om in te loggen."
+      },
+      "totp_enrolled": {
+        "subject": "Er is een authenticator-app toegevoegd aan uw account bij {product}",
+        "heading": "Er is een authenticator-app toegevoegd",
+        "body": "Er is een authenticator-app ingesteld voor uw account bij {product}. Bij het inloggen wordt u om een code uit die app gevraagd."
+      },
+      "totp_removed": {
+        "subject": "De authenticator-app is verwijderd uit uw account bij {product}",
+        "heading": "Uw authenticator-app is verwijderd",
+        "body": "De authenticator-app is verwijderd uit uw account bij {product}. Bij het inloggen wordt niet meer om een code uit die app gevraagd."
+      },
+      "recovery_code_used": {
+        "subject": "Er is een herstelcode gebruikt voor uw account bij {product}",
+        "heading": "Er is een herstelcode gebruikt",
+        "body": "Er is een herstelcode gebruikt om in te loggen op uw account bij {product}. Elke herstelcode werkt één keer."
+      },
+      "recovery_codes_regenerated": {
+        "subject": "Er zijn nieuwe herstelcodes gemaakt voor uw account bij {product}",
+        "heading": "Er zijn nieuwe herstelcodes gemaakt",
+        "body": "Er zijn nieuwe herstelcodes gemaakt voor uw account bij {product}. De oude codes werken niet meer."
+      },
+      "passkey_added": {
+        "subject": "Er is een passkey toegevoegd aan uw account bij {product}",
+        "heading": "Er is een passkey toegevoegd",
+        "body": "Er is een passkey toegevoegd aan uw account bij {product}. U kunt er nu mee inloggen."
+      },
+      "passkey_removed": {
+        "subject": "Er is een passkey verwijderd uit uw account bij {product}",
+        "heading": "Er is een passkey verwijderd",
+        "body": "Er is een passkey verwijderd uit uw account bij {product}. U kunt er niet meer mee inloggen."
+      },
+      "social_linked": {
+        "subject": "{provider} is gekoppeld aan uw account bij {product}",
+        "heading": "{provider} is gekoppeld",
+        "body": "{provider} is gekoppeld aan uw account bij {product}. U kunt nu inloggen met {provider}."
+      },
+      "social_unlinked": {
+        "subject": "{provider} is ontkoppeld van uw account bij {product}",
+        "heading": "{provider} is ontkoppeld",
+        "body": "{provider} is ontkoppeld van uw account bij {product}. U kunt niet meer inloggen met {provider}."
+      },
+      "new_device": {
+        "subject": "Nieuwe login op uw account bij {product}",
+        "heading": "Nieuwe login op uw account",
+        "body": "Er is zojuist ingelogd op uw account bij {product} vanaf een apparaat dat we niet eerder hebben gezien."
+      }
+    }
+  }
+}

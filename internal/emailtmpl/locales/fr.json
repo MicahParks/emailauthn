@@ -1,0 +1,179 @@
+{
+  "purposes": {
+    "sign_in": {
+      "subject": "Connexion à {product}",
+      "preheader": "Terminez votre connexion à {product}.",
+      "heading": "Connexion à {product}",
+      "body": "Utilisez le code ci-dessous pour terminer votre connexion.",
+      "linkBody": "Cliquez sur le bouton ci-dessous pour terminer votre connexion.",
+      "codeCaption": "Votre code de connexion",
+      "buttonLabel": "Se connecter",
+      "linkCaption": "Ou connectez-vous en un clic :",
+      "linkFallback": "Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :",
+      "expiryNote": "Valable {minutes} minutes et utilisable une seule fois.",
+      "safetyNote": "Si vous n'avez pas demandé à vous connecter, vous pouvez ignorer cet e-mail. Ne le partagez et ne le transférez jamais."
+    },
+    "sign_up": {
+      "subject": "Bienvenue sur {product}",
+      "preheader": "Confirmez votre adresse e-mail pour finaliser la création de votre compte {product}.",
+      "heading": "Créez votre compte {product}",
+      "body": "Utilisez le code ci-dessous pour confirmer votre adresse e-mail et finaliser votre inscription.",
+      "linkBody": "Cliquez sur le bouton ci-dessous pour confirmer votre adresse e-mail et finaliser votre inscription.",
+      "codeCaption": "Votre code de confirmation",
+      "buttonLabel": "Créer mon compte",
+      "linkCaption": "Ou terminez en un clic :",
+      "linkFallback": "Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :",
+      "expiryNote": "Valable {minutes} minutes et utilisable une seule fois.",
+      "safetyNote": "Si vous n'avez pas créé de compte {product}, vous pouvez ignorer cet e-mail. Ne le partagez et ne le transférez jamais."
+    },
+    "verify_email": {
+      "subject": "Vérifiez votre adresse e-mail pour {product}",
+      "preheader": "Confirmez que cette adresse vous appartient.",
+      "heading": "Vérifiez votre adresse e-mail",
+      "body": "Utilisez le code ci-dessous pour confirmer que cette adresse vous appartient.",
+      "linkBody": "Cliquez sur le bouton ci-dessous pour confirmer que cette adresse vous appartient.",
+      "codeCaption": "Votre code de vérification",
+      "buttonLabel": "Vérifier mon adresse",
+      "linkCaption": "Ou vérifiez-la en un clic :",
+      "linkFallback": "Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :",
+      "expiryNote": "Valable {minutes} minutes et utilisable une seule fois.",
+      "safetyNote": "Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer cet e-mail. Ne le partagez et ne le transférez jamais."
+    },
+    "reset_password": {
+      "subject": "Réinitialisez votre mot de passe {product}",
+      "preheader": "Confirmez votre identité pour choisir un nouveau mot de passe.",
+      "heading": "Réinitialisez votre mot de passe",
+      "body": "Utilisez le code ci-dessous pour confirmer votre identité, puis choisissez un nouveau mot de passe.",
+      "linkBody": "Cliquez sur le bouton ci-dessous pour confirmer votre identité, puis choisissez un nouveau mot de passe.",
+      "codeCaption": "Votre code de réinitialisation",
+      "buttonLabel": "Réinitialiser le mot de passe",
+      "linkCaption": "Ou continuez en un clic :",
+      "linkFallback": "Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :",
+      "expiryNote": "Valable {minutes} minutes et utilisable une seule fois.",
+      "safetyNote": "Si vous n'avez pas demandé à réinitialiser votre mot de passe, vous pouvez ignorer cet e-mail et votre mot de passe restera inchangé. Ne partagez et ne transférez jamais cet e-mail."
+    },
+    "reauthenticate": {
+      "subject": "Confirmez votre identité sur {product}",
+      "preheader": "Encore une étape pour confirmer votre demande.",
+      "heading": "Confirmez votre identité",
+      "body": "Utilisez le code ci-dessous pour confirmer l'action que vous venez de lancer.",
+      "linkBody": "Cliquez sur le bouton ci-dessous pour confirmer l'action que vous venez de lancer.",
+      "codeCaption": "Votre code de confirmation",
+      "buttonLabel": "Confirmer",
+      "linkCaption": "Ou confirmez en un clic :",
+      "linkFallback": "Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :",
+      "expiryNote": "Valable {minutes} minutes et utilisable une seule fois.",
+      "safetyNote": "Si vous n'êtes pas à l'origine de cette action, ignorez cet e-mail et rien ne changera. Ne le partagez et ne le transférez jamais."
+    },
+    "confirm_link": {
+      "subject": "Confirmez votre compte {product}",
+      "preheader": "Confirmez que ce compte est le vôtre pour terminer votre connexion.",
+      "heading": "Confirmez que ce compte est le vôtre",
+      "body": "Un compte {product} utilise déjà cette adresse e-mail. Utilisez le code ci-dessous pour confirmer qu'il vous appartient et y associer la méthode de connexion que vous venez d'utiliser.",
+      "codeCaption": "Votre code de confirmation",
+      "expiryNote": "Valable {minutes} minutes et utilisable une seule fois.",
+      "safetyNote": "Si vous n'avez pas essayé de vous connecter à l'instant, ignorez cet e-mail et rien ne sera associé. Ne le partagez et ne le transférez jamais."
+    },
+    "invitation": {
+      "subject": "Invitation à rejoindre {product}",
+      "preheader": "Acceptez votre invitation à rejoindre {product}.",
+      "heading": "Rejoignez {product}",
+      "linkBody": "Vous avez reçu une invitation à rejoindre {product}. Cliquez sur le bouton ci-dessous pour vous connecter et commencer.",
+      "buttonLabel": "Accepter l'invitation",
+      "linkFallback": "Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :",
+      "safetyNote": "Si vous n'attendiez pas cette invitation, vous pouvez ignorer cet e-mail."
+    }
+  },
+  "securityNotice": {
+    "reassurance": "Si c'était vous, vous n'avez rien d'autre à faire.",
+    "warning": "Si ce n'était pas vous, quelqu'un d'autre a peut-être accès à votre compte. Connectez-vous à {product} et vérifiez vos méthodes de connexion sans attendre.",
+    "warningSupport": "Si ce n'était pas vous, quelqu'un d'autre a peut-être accès à votre compte. Contactez l'assistance {product} sans attendre.",
+    "supportLabel": "Contacter l'assistance",
+    "administrator": "Un administrateur de {product} a effectué cette modification.",
+    "administratorWarning": "Si vous ne vous y attendiez pas, connectez-vous à {product} et vérifiez vos méthodes de connexion.",
+    "administratorSupport": "Si vous ne vous y attendiez pas, contactez l'assistance {product}.",
+    "when": "Date et heure",
+    "device": "Appareil",
+    "deviceOn": "{browser} sur {os}",
+    "ipAddress": "Adresse IP",
+    "passkey": "Clé d'accès",
+    "recoveryCodesLeft": "Codes restants",
+    "kinds": {
+      "password_changed": {
+        "subject": "Votre mot de passe {product} a été modifié",
+        "heading": "Votre mot de passe a été modifié",
+        "body": "Le mot de passe de votre compte {product} vient d'être modifié."
+      },
+      "password_removed": {
+        "subject": "Votre mot de passe {product} a été supprimé",
+        "heading": "Votre mot de passe a été supprimé",
+        "body": "Le mot de passe a été supprimé de votre compte {product}. Vous ne pouvez plus vous connecter avec un mot de passe."
+      },
+      "email_added": {
+        "subject": "Une adresse e-mail a été ajoutée à votre compte {product}",
+        "heading": "Une adresse e-mail a été ajoutée",
+        "body": "L'adresse {email} a été ajoutée à votre compte {product} et peut désormais servir à vous connecter."
+      },
+      "email_removed": {
+        "subject": "Une adresse e-mail a été retirée de votre compte {product}",
+        "heading": "Une adresse e-mail a été retirée",
+        "body": "L'adresse {email} a été retirée de votre compte {product} et ne peut plus servir à vous connecter."
+      },
+      "email_changed": {
+        "subject": "L'adresse e-mail de votre compte {product} a été modifiée",
+        "heading": "Votre adresse e-mail a été modifiée",
+        "body": "L'adresse e-mail de votre compte {product} est désormais {email}. Cette adresse-ci a été retirée de votre compte et ne peut plus servir à vous connecter."
+      },
+      "primary_email_changed": {
+        "subject": "L'adresse e-mail principale de votre compte {product} a été modifiée",
+        "heading": "Votre adresse e-mail principale a été modifiée",
+        "body": "L'adresse e-mail principale de votre compte {product} est désormais {email}. Cette adresse-ci reste associée à votre compte et peut toujours servir à vous connecter."
+      },
+      "totp_enrolled": {
+        "subject": "Une application d'authentification a été ajoutée à votre compte {product}",
+        "heading": "Une application d'authentification a été ajoutée",
+        "body": "Une application d'authentification a été configurée pour votre compte {product}. Un code de cette application vous sera demandé à la connexion."
+      },
+      "totp_removed": {
+        "subject": "L'application d'authentification a été retirée de votre compte {product}",
+        "heading": "Votre application d'authentification a été retirée",
+        "body": "L'application d'authentification a été retirée de votre compte {product}. Aucun code de cette application ne vous sera plus demandé à la connexion."
+      },
+      "recovery_code_used": {
+        "subject": "Un code de récupération a été utilisé sur votre compte {product}",
+        "heading": "Un code de récupération a été utilisé",
+        "body": "Un code de récupération a été utilisé pour se connecter à votre compte {product}. Chaque code de récupération ne fonctionne qu'une fois."
+      },
+      "recovery_codes_regenerated": {
+        "subject": "De nouveaux codes de récupération ont été créés pour votre compte {product}",
+        "heading": "De nouveaux codes de récupération ont été créés",
+        "body": "De nouveaux codes de récupération ont été créés pour votre compte {product}. Les anciens codes ne fonctionnent plus."
+      },
+      "passkey_added": {
+        "subject": "Une clé d'accès a été ajoutée à votre compte {product}",
+        "heading": "Une clé d'accès a été ajoutée",
+        "body": "Une clé d'accès a été ajoutée à votre compte {product} et peut désormais servir à vous connecter."
+      },
+      "passkey_removed": {
+        "subject": "Une clé d'accès a été retirée de votre compte {product}",
+        "heading": "Une clé d'accès a été retirée",
+        "body": "Une clé d'accès a été retirée de votre compte {product} et ne peut plus servir à vous connecter."
+      },
+      "social_linked": {
+        "subject": "{provider} a été associé à votre compte {product}",
+        "heading": "{provider} a été associé",
+        "body": "{provider} a été associé à votre compte {product}. Vous pouvez désormais vous connecter avec {provider}."
+      },
+      "social_unlinked": {
+        "subject": "{provider} a été dissocié de votre compte {product}",
+        "heading": "{provider} a été dissocié",
+        "body": "{provider} a été dissocié de votre compte {product}. Vous ne pouvez plus vous connecter avec {provider}."
+      },
+      "new_device": {
+        "subject": "Nouvelle connexion à votre compte {product}",
+        "heading": "Nouvelle connexion à votre compte",
+        "body": "Une connexion à votre compte {product} vient d'avoir lieu depuis un appareil que nous n'avions jamais vu."
+      }
+    }
+  }
+}

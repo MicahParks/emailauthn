@@ -1,0 +1,167 @@
+An access token is a JWT signed by the project's signing key, in the format of [RFC 9068](https://www.rfc-editor.org/rfc/rfc9068). It names the user and the session, and lives for the project's access token lifetime, 10 minutes by default. Your backend can verify it without calling EmailAuthn, using the public keys the project publishes.
+
+## The token
+
+The header names the algorithm, the key, and the token type:
+
+```json
+{
+  "alg": "RS256",
+  "kid": "01a1be04-5891-7197-99d9-1408207ed29c",
+  "typ": "at+jwt"
+}
+```
+
+`typ` is always `at+jwt`. An ID token's is `JWT`, so a verifier that checks `typ` never takes one for the other.
+
+The payload:
+
+```json
+{
+  "iss": "https://auth.example.com/api/projects/01a1be04-5890-7fe1-9d57-c81c4dada859",
+  "sub": "01a1be04-8115-74e4-ba7b-cc8079db2e6e",
+  "aud": "01a1be04-5890-7fe1-9d57-c81c4dada859",
+  "client_id": "01a1be04-5890-7fe1-9d57-c81c4dada859",
+  "sid": "01a1be04-8116-7166-bfd2-b8a8f80b6405",
+  "jti": "01a1be04-8117-7c2e-9a4b-5f0d6c3e8a21",
+  "auth_time": 1794189328,
+  "acr": "aal1",
+  "amr": ["email"],
+  "email": "ada@example.com",
+  "email_verified": true,
+  "groups": ["01a1be06-3c1d-7b2e-8f4a-5d6e7f8a9b0c"],
+  "iat": 1794189328,
+  "exp": 1794189928,
+  "claims": {
+    "role": "admin"
+  }
+}
+```
+
+| Claim | Value |
+| --- | --- |
+| `iss` | The project's issuer: `{base}/projects/{project}`. |
+| `sub` | The user's ID. The user's resource name is `projects/{project}/users/{sub}`. |
+| `aud` | The project's ID, the same UUID that ends the issuer. For a session an [OpenID Connect](/docs/integrate/openid-connect) client created, an array of the project's ID and the client's ID. |
+| `client_id` | The project's ID, or the OpenID Connect client's ID for a session it created. |
+| `sid` | The session's ID. The session's resource name is `projects/{project}/users/{sub}/sessions/{sid}`. |
+| `jti` | This token's own ID. |
+| `auth_time` | When the user last authenticated on this session, in Unix seconds: at sign-in, or at a later reauthentication. |
+| `acr` | `aal1` for one factor, `aal2` for two. |
+| `amr` | The methods of that authentication, such as `email`, `pwd`, or `otp`. [Sessions](/docs/concepts/sessions) lists every value. |
+| `email`, `email_verified` | The user's primary address, and whether it has been proven. |
+| `iat`, `exp` | Issued at and expires at, in Unix seconds. |
+| `scope` | The scopes an OpenID Connect client was granted. Left out otherwise. |
+| `external_id` | The user's [`externalId`](/docs/concepts/users). Left out when it is not set. |
+| `groups` | The IDs of the user's [groups](/docs/concepts/groups). Left out when they have none. |
+| `claims` | The user's [`customClaims`](/docs/concepts/users). Left out when the user has none. |
+
+The claims describe the user when the token was issued. A change to the user's address, groups, or custom claims shows in the next token, at the session's next refresh.
+
+## Where the keys are
+
+Each project has its own issuer and its own keys. The dashboard shows both under **Endpoints** on the project's **API keys** page, as **Token issuer** and **JWKS**.
+
+<Screenshot name="endpoints" alt="The Endpoints section of the API keys page: the API base URL http://localhost:8080/api, the token issuer http://localhost:8080/api/projects/ followed by the project's ID, and the JWKS URL." />
+
+| | URL |
+| --- | --- |
+| Issuer | `{base}/projects/{project}` |
+| JWKS | `{base}/projects/{project}/.well-known/jwks.json` |
+
+`{base}` is your instance's public URL followed by `/api`, such as `https://auth.example.com/api`. Every project has a different issuer, so a token from one project never verifies against another's keys.
+
+The JWKS is a standard JSON Web Key Set. It may be cached for five minutes (`Cache-Control: public, max-age=300`) and can be fetched from a browser. It lists every key that may sign now or may have signed a token still alive: pending, active, and retiring keys.
+
+```json title="JWKS"
+{
+  "keys": [
+    {
+      "kty": "RSA",
+      "kid": "01a1be04-5891-7197-99d9-1408207ed29c",
+      "use": "sig",
+      "alg": "RS256",
+      "n": "0Im_eqTMIZutcA2v8iZQi6BJVTKodTU1b4Am7aRVKmAXb7c0piim2cAkBW0eLOjn...",
+      "e": "AQAB"
+    }
+  ]
+}
+```
+
+An `ES256` key has `kty` `EC`, `crv` `P-256`, `x`, and `y`. An `EdDSA` key has `kty` `OKP`, `crv` `Ed25519`, and `x`. Every key carries `kid`, `use` `sig`, and `alg`.
+
+## Verify it yourself
+
+Each SDK has a verifier that fetches and caches the key set for you:
+
+<Snippet name="verify-access-token" />
+
+With any other JWT library, check all of the following. Skipping one is how token verification goes wrong.
+
+1. **Algorithm.** Accept `RS256`, `ES256`, and `EdDSA` and nothing else, and require the one that fits the key: RSA, EC P-256, or Ed25519. Never let the token's header pick from a wider list, and never accept `none` or an HMAC algorithm.
+2. **Type.** `typ` is `at+jwt` (or `application/at+jwt`). This refuses an ID token.
+3. **Signature.** Use the key in the JWKS whose `kid` matches the token's header.
+4. **Issuer.** `iss` equals your project's issuer exactly.
+5. **Audience.** `aud` equals your project's ID, or is an array that contains it.
+6. **Expiry.** `exp` is present and in the future.
+7. **Subject and session.** `sub` and `sid` are present.
+
+When a token names a `kid` you have not seen, fetch the JWKS again before rejecting it, but not more than about once a minute. That is how a verifier picks up a rotated key. [Verify tokens in your backend](/docs/integrate/verify-tokens) covers each language and a middleware.
+
+## Or ask EmailAuthn
+
+`AuthenticateSession` verifies the token on the server and returns the session and the user. It needs a secret key.
+
+<Snippet name="authenticate-session" />
+
+| | Local verification | `AuthenticateSession` |
+| --- | --- | --- |
+| Network call per request | no | yes |
+| Sees a revoked session | not until the token expires | at once |
+| Sees a blocked user | not until the token expires | at once |
+| Returns the current user record | no, only the claims | yes, with the [credential summary](/docs/concepts/users#credentials) |
+
+A common split is local verification everywhere, and `AuthenticateSession` on the few requests that change something sensitive.
+
+## Algorithms
+
+A project signs with one algorithm at a time.
+
+| Algorithm | Key | Use it when |
+| --- | --- | --- |
+| `RS256` | RSA 2048 | The default. Every JWT and OpenID Connect library verifies it. |
+| `ES256` | EC P-256 | You need ECDSA, for a compliance rule or a verifier that prefers it. |
+| `EdDSA` | Ed25519 | You want smaller tokens and faster signing, and everything that verifies your tokens supports it. |
+
+You choose the algorithm when you rotate the signing key. The **Signing keys** page offers all three, and so does the management API's `SigningKeyService.RotateSigningKey` through its `algorithm`. A rotation that names no algorithm keeps the current one.
+
+Before you switch, make sure every verifier of your tokens accepts the new algorithm. A verifier pinned to the old one rejects every token signed after the new key activates.
+
+## Rotating the signing key
+
+A project admin rotates the key on the project's **Signing keys** page, or with `RotateSigningKey` in the [management API](/docs/manage/management-api). Rotation is safe to do at any time:
+
+1. A new key joins the JWKS as **pending**. It signs nothing yet.
+2. Five minutes later, the time the JWKS may be cached, it becomes **active** and signs every token from then on. A verifier that caches the JWKS already has it.
+3. The old key becomes **retiring**. It signs nothing, but stays in the JWKS so that tokens it already signed keep verifying.
+4. Once every token the old key signed has expired, one access token lifetime plus a ten-minute margin after the new key activated, it is **retired** and leaves the JWKS.
+
+<Screenshot name="signing-keys" alt="The Signing keys page just after a rotation: a new ES256 key, pending, that starts signing in 5 minutes, the active RS256 key, and the JWKS URL under Key set." />
+
+Rotating again while a key is pending retires that key and starts over with a new one. Nobody is signed out, and no token is signed by a key the JWKS has not published for five minutes. A verifier should still refetch the JWKS when it meets an unknown `kid`, as above.
+
+## ID tokens
+
+When you use EmailAuthn as an [OpenID Connect provider](/docs/integrate/openid-connect), the issuer and the keys are the same ones. An ID token is for the client, not for your API:
+
+| | Access token | ID token |
+| --- | --- | --- |
+| `typ` | `at+jwt` | `JWT` |
+| `aud` | The project's ID, or the project's and the client's | The client's ID |
+| Address | `email`, `email_verified` always | Only with the `email` scope |
+| Name | Not carried | `name` and `updated_at` with the `profile` scope |
+| Groups | `groups` always, when the user has any | Only with the `groups` scope |
+| Custom claims | Under `claims` | At the top level, except reserved names such as `iss`, `email`, or `groups` |
+| Other | `client_id`, `jti`, `scope` | `nonce` when the client sent one |
+
+Both carry `iss`, `sub`, `sid`, `auth_time`, `acr`, `amr`, `iat`, and `exp`. Verify access tokens as access tokens and ID tokens as ID tokens; do not accept one in place of the other.

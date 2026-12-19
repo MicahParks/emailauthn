@@ -1,0 +1,23 @@
+server:
+  address: 127.0.0.1
+  port: 3667
+
+spring:
+  security:
+    oauth2:
+      client:
+        registration:
+          example:
+            client-id: ${CLIENT_ID}
+            client-secret: ${CLIENT_SECRET}
+            client-authentication-method: client_secret_basic
+            authorization-grant-type: authorization_code
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+            scope: openid,email,profile,groups
+        provider:
+          example:
+            issuer-uri: ${ISSUER}
+            user-name-attribute: email
+
+emailauthn:
+  admins-group: ${ADMINS_GROUP}

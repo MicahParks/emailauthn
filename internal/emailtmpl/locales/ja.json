@@ -1,0 +1,179 @@
+{
+  "purposes": {
+    "sign_in": {
+      "subject": "{product} にログイン",
+      "preheader": "{product} へのログインを完了してください。",
+      "heading": "{product} にログイン",
+      "body": "以下のコードを入力して、ログインを完了してください。",
+      "linkBody": "下のボタンを押して、ログインを完了してください。",
+      "codeCaption": "ログインコード",
+      "buttonLabel": "ログイン",
+      "linkCaption": "または、ワンクリックでログイン：",
+      "linkFallback": "ボタンが機能しない場合は、以下のリンクをブラウザに貼り付けてください：",
+      "expiryNote": "{minutes}分間有効で、1回のみ使用できます。",
+      "safetyNote": "ログインに心当たりがない場合は、このメールを無視してください。このメールを他の人と共有したり、転送したりしないでください。"
+    },
+    "sign_up": {
+      "subject": "{product} へようこそ",
+      "preheader": "メールアドレスを確認して、{product} のアカウント作成を完了してください。",
+      "heading": "{product} アカウントの作成",
+      "body": "以下のコードを入力してメールアドレスを確認し、登録を完了してください。",
+      "linkBody": "下のボタンを押してメールアドレスを確認し、登録を完了してください。",
+      "codeCaption": "確認コード",
+      "buttonLabel": "アカウントを作成",
+      "linkCaption": "または、ワンクリックで完了：",
+      "linkFallback": "ボタンが機能しない場合は、以下のリンクをブラウザに貼り付けてください：",
+      "expiryNote": "{minutes}分間有効で、1回のみ使用できます。",
+      "safetyNote": "{product} への登録に心当たりがない場合は、このメールを無視してください。このメールを他の人と共有したり、転送したりしないでください。"
+    },
+    "verify_email": {
+      "subject": "{product} のメールアドレス確認",
+      "preheader": "このメールアドレスがご本人のものであることを確認してください。",
+      "heading": "メールアドレスの確認",
+      "body": "以下のコードを入力して、このメールアドレスがご本人のものであることを確認してください。",
+      "linkBody": "下のボタンを押して、このメールアドレスがご本人のものであることを確認してください。",
+      "codeCaption": "確認コード",
+      "buttonLabel": "メールアドレスを確認",
+      "linkCaption": "または、ワンクリックで確認：",
+      "linkFallback": "ボタンが機能しない場合は、以下のリンクをブラウザに貼り付けてください：",
+      "expiryNote": "{minutes}分間有効で、1回のみ使用できます。",
+      "safetyNote": "このリクエストに心当たりがない場合は、このメールを無視してください。このメールを他の人と共有したり、転送したりしないでください。"
+    },
+    "reset_password": {
+      "subject": "{product} のパスワード再設定",
+      "preheader": "ご本人確認のうえ、新しいパスワードを設定してください。",
+      "heading": "パスワードの再設定",
+      "body": "以下のコードを入力してご本人確認を行い、新しいパスワードを設定してください。",
+      "linkBody": "下のボタンを押してご本人確認を行い、新しいパスワードを設定してください。",
+      "codeCaption": "再設定コード",
+      "buttonLabel": "パスワードを再設定",
+      "linkCaption": "または、ワンクリックで続行：",
+      "linkFallback": "ボタンが機能しない場合は、以下のリンクをブラウザに貼り付けてください：",
+      "expiryNote": "{minutes}分間有効で、1回のみ使用できます。",
+      "safetyNote": "パスワードの再設定に心当たりがない場合は、このメールを無視してください。パスワードは変更されません。このメールを他の人と共有したり、転送したりしないでください。"
+    },
+    "reauthenticate": {
+      "subject": "{product} でのご本人確認",
+      "preheader": "リクエストの確認まであと1ステップです。",
+      "heading": "ご本人確認",
+      "body": "以下のコードを入力して、開始した操作を確認してください。",
+      "linkBody": "下のボタンを押して、開始した操作を確認してください。",
+      "codeCaption": "確認コード",
+      "buttonLabel": "確認する",
+      "linkCaption": "または、ワンクリックで確認：",
+      "linkFallback": "ボタンが機能しない場合は、以下のリンクをブラウザに貼り付けてください：",
+      "expiryNote": "{minutes}分間有効で、1回のみ使用できます。",
+      "safetyNote": "この操作に心当たりがない場合は、このメールを無視してください。何も変更されません。このメールを他の人と共有したり、転送したりしないでください。"
+    },
+    "confirm_link": {
+      "subject": "{product} アカウントの確認",
+      "preheader": "ログインを完了するには、このアカウントがご本人のものであることを確認してください。",
+      "heading": "アカウントの確認",
+      "body": "このメールアドレスは、すでに {product} のアカウントで使用されています。以下のコードを入力して、アカウントがご本人のものであることを確認し、今回使用したログイン方法を連携してください。",
+      "codeCaption": "確認コード",
+      "expiryNote": "{minutes}分間有効で、1回のみ使用できます。",
+      "safetyNote": "ログインしようとした覚えがない場合は、このメールを無視してください。何も連携されません。このメールを他の人と共有したり、転送したりしないでください。"
+    },
+    "invitation": {
+      "subject": "{product} への招待",
+      "preheader": "{product} への招待を承諾してください。",
+      "heading": "{product} に招待されました",
+      "linkBody": "{product} に招待されました。下のボタンを押してログインし、利用を開始してください。",
+      "buttonLabel": "招待を承諾",
+      "linkFallback": "ボタンが機能しない場合は、以下のリンクをブラウザに貼り付けてください：",
+      "safetyNote": "この招待に心当たりがない場合は、このメールを無視してください。"
+    }
+  },
+  "securityNotice": {
+    "reassurance": "ご自身による操作の場合、対応は必要ありません。",
+    "warning": "心当たりがない場合は、第三者がアカウントにアクセスできる可能性があります。すぐに {product} にログインして、ログイン方法を確認してください。",
+    "warningSupport": "心当たりがない場合は、第三者がアカウントにアクセスできる可能性があります。すぐに {product} のサポートにお問い合わせください。",
+    "supportLabel": "サポートに問い合わせる",
+    "administrator": "この変更は {product} の管理者が行いました。",
+    "administratorWarning": "心当たりがない場合は、{product} にログインして、ログイン方法を確認してください。",
+    "administratorSupport": "心当たりがない場合は、{product} のサポートにお問い合わせください。",
+    "when": "日時",
+    "device": "デバイス",
+    "deviceOn": "{os} の {browser}",
+    "ipAddress": "IPアドレス",
+    "passkey": "パスキー",
+    "recoveryCodesLeft": "残りのリカバリーコード",
+    "kinds": {
+      "password_changed": {
+        "subject": "{product} のパスワードが変更されました",
+        "heading": "パスワードが変更されました",
+        "body": "{product} アカウントのパスワードが変更されました。"
+      },
+      "password_removed": {
+        "subject": "{product} のパスワードが削除されました",
+        "heading": "パスワードが削除されました",
+        "body": "{product} アカウントからパスワードが削除されました。今後、パスワードではログインできません。"
+      },
+      "email_added": {
+        "subject": "{product} アカウントにメールアドレスが追加されました",
+        "heading": "メールアドレスが追加されました",
+        "body": "{email} が {product} アカウントに追加され、ログインに使用できるようになりました。"
+      },
+      "email_removed": {
+        "subject": "{product} アカウントからメールアドレスが削除されました",
+        "heading": "メールアドレスが削除されました",
+        "body": "{email} が {product} アカウントから削除され、ログインに使用できなくなりました。"
+      },
+      "email_changed": {
+        "subject": "{product} アカウントのメールアドレスが変更されました",
+        "heading": "メールアドレスが変更されました",
+        "body": "{product} アカウントのメールアドレスが {email} に変更されました。このメールアドレスはアカウントから削除され、ログインに使用できなくなりました。"
+      },
+      "primary_email_changed": {
+        "subject": "{product} アカウントのメインのメールアドレスが変更されました",
+        "heading": "メインのメールアドレスが変更されました",
+        "body": "{product} アカウントのメインのメールアドレスが {email} に変更されました。このメールアドレスは引き続きアカウントに登録されており、ログインに使用できます。"
+      },
+      "totp_enrolled": {
+        "subject": "{product} アカウントに認証アプリが追加されました",
+        "heading": "認証アプリが追加されました",
+        "body": "{product} アカウントに認証アプリが設定されました。ログイン時に、認証アプリのコードの入力が求められます。"
+      },
+      "totp_removed": {
+        "subject": "{product} アカウントから認証アプリが削除されました",
+        "heading": "認証アプリが削除されました",
+        "body": "{product} アカウントから認証アプリが削除されました。今後、ログイン時に認証アプリのコードは求められません。"
+      },
+      "recovery_code_used": {
+        "subject": "{product} アカウントでリカバリーコードが使用されました",
+        "heading": "リカバリーコードが使用されました",
+        "body": "{product} アカウントへのログインにリカバリーコードが使用されました。リカバリーコードは、それぞれ1回のみ使用できます。"
+      },
+      "recovery_codes_regenerated": {
+        "subject": "{product} アカウントの新しいリカバリーコードが作成されました",
+        "heading": "新しいリカバリーコードが作成されました",
+        "body": "{product} アカウントの新しいリカバリーコードが作成されました。以前のコードは使用できなくなりました。"
+      },
+      "passkey_added": {
+        "subject": "{product} アカウントにパスキーが追加されました",
+        "heading": "パスキーが追加されました",
+        "body": "{product} アカウントにパスキーが追加され、ログインに使用できるようになりました。"
+      },
+      "passkey_removed": {
+        "subject": "{product} アカウントからパスキーが削除されました",
+        "heading": "パスキーが削除されました",
+        "body": "{product} アカウントからパスキーが削除され、ログインに使用できなくなりました。"
+      },
+      "social_linked": {
+        "subject": "{provider} が {product} アカウントに連携されました",
+        "heading": "{provider} が連携されました",
+        "body": "{provider} が {product} アカウントに連携されました。今後、{provider} でログインできます。"
+      },
+      "social_unlinked": {
+        "subject": "{provider} と {product} アカウントの連携が解除されました",
+        "heading": "{provider} の連携が解除されました",
+        "body": "{provider} と {product} アカウントの連携が解除されました。今後、{provider} ではログインできません。"
+      },
+      "new_device": {
+        "subject": "{product} アカウントへの新しいログイン",
+        "heading": "アカウントへの新しいログイン",
+        "body": "これまでに確認されていないデバイスから、{product} アカウントへのログインがありました。"
+      }
+    }
+  }
+}

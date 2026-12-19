@@ -1,0 +1,5 @@
+{
+  "title": "Start a sign-in and have its code and link returned",
+  "rpc": "FlowService.CreateFlow",
+  "key": "secret"
+}

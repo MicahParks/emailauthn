@@ -1,0 +1,19 @@
+edition = "2024";
+
+package emailauthn.v1;
+
+import "emailauthn/v1/project_config.proto";
+
+// What a sign-in page renders for a project: its factors, branding, and CAPTCHA. Publishable key, secret key, or a user's access token.
+service ProjectConfigService {
+  // Secret or publishable key, or a user's access token. AIP-131.
+  rpc GetProjectConfig(GetProjectConfigRequest) returns (GetProjectConfigResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+}
+
+message GetProjectConfigRequest {}
+
+message GetProjectConfigResponse {
+  ProjectConfig project_config = 1;
+}

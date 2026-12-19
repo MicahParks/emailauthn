@@ -1,0 +1,5 @@
+{
+  "title": "Remove an authenticator",
+  "rpc": "TotpService.DeleteTotpFactor",
+  "key": "secret"
+}

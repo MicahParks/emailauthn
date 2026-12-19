@@ -1,0 +1,26 @@
+edition = "2024";
+
+package emailauthn.dashboard.v1;
+
+import "emailauthn/dashboard/v1/analytics.proto";
+import "google/protobuf/timestamp.proto";
+
+service AnalyticsService {
+  // AIP-136.
+  rpc GetAnalytics(GetAnalyticsRequest) returns (GetAnalyticsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+}
+
+message GetAnalyticsRequest {
+  // `projects/{project}`.
+  string parent = 1;
+  google.protobuf.Timestamp start_time = 2;
+  google.protobuf.Timestamp end_time = 3;
+  AnalyticsInterval interval = 4;
+}
+
+message GetAnalyticsResponse {
+  repeated AnalyticsPoint points = 1;
+  AnalyticsSummary summary = 2;
+}

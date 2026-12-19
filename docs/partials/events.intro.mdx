@@ -1,0 +1,9 @@
+A security event records a sign-in, a credential or account changing, or a change to a project or the instance. Every project keeps its events in the [security log](/docs/security/security-log), shown on the dashboard's Security page, and posts them to the webhook endpoints subscribed to their type; the instance can stream every event too. This page is the reference for the payload and the types; [Webhooks](/docs/integrate/webhooks) covers delivery, signatures, and retries, and the [security log](/docs/security/security-log) says when each type is written.
+
+## Payload
+
+A webhook delivery's body is the `Event` message as JSON. Its `type` is the enum value's name, which the management API also takes to subscribe an endpoint. The lowercase dotted form travels in the `EmailAuthn-Event` header, and names the type in the dashboard and in Terraform.
+
+<Snippet name="webhook-event" />
+
+The table of types at the end lists each type's `detail` keys: the only keys the server writes there, never a secret. A key is present only when it applies, and a type with no keys always carries `{}`.

@@ -1,0 +1,24 @@
+edition = "2024";
+
+package emailauthn.dashboard.v1;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+
+// What a social provider returned to an admin's test sign-in. Nothing is linked. Five minutes.
+message SocialProviderTest {
+  // `projects/{project}/socialProviders/{social_provider}/tests/{test}`. Output only.
+  string name = 1;
+  // Set once the provider answered. Output only.
+  google.protobuf.Timestamp complete_time = 2;
+  // The provider's stable ID for the account. Output only.
+  string subject = 3;
+  // Output only.
+  string email = 4;
+  // Whether the provider said the address is verified. Output only.
+  bool email_verified = 5;
+  // The ID token's or profile's claims, without signatures. Output only.
+  google.protobuf.Struct claims = 6;
+  // The provider's error, when it refused. Output only.
+  string provider_error = 7;
+}

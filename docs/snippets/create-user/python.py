@@ -1,0 +1,16 @@
+from emailauthn.v1.user_pb import User
+from emailauthn.v1.user_service_pb import CreateUserRequest
+from protobuf.wkt import Struct
+
+response = client.users.create_user(
+    CreateUserRequest(
+        user=User(
+            external_id="usr_1042",
+            metadata=Struct.from_python({"plan": "pro"}),
+            custom_claims=Struct.from_python({"role": "admin"}),
+        ),
+        email="linus@example.com",
+        email_verified=True,
+    )
+)
+user = response.user

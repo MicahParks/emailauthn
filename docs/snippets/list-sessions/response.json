@@ -1,0 +1,21 @@
+{
+  "sessions": [
+    {
+      "name": "projects/01a1be04-5890-7fe1-9d57-c81c4dada859/users/01a1be04-8115-74e4-ba7b-cc8079db2e6e/sessions/01a1be04-8116-7166-bfd2-b8a8f80b6405",
+      "createTime": "2026-11-09T01:55:41.660963Z",
+      "lastRefreshTime": "2026-11-09T01:55:41.660963Z",
+      "expireTime": "2026-12-09T01:55:41.662087Z",
+      "ipAddress": "203.0.113.7",
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)",
+      "amr": [
+        "email"
+      ],
+      "aal": 1,
+      "authTime": "2026-11-09T01:55:41.660963Z",
+      "oidcClientId": "",
+      "current": false,
+      "revokeCause": "SESSION_REVOKE_CAUSE_UNSPECIFIED"
+    }
+  ],
+  "nextPageToken": ""
+}

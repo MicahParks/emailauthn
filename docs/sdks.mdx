@@ -1,0 +1,157 @@
+There are seven SDKs for the [product API](/docs/reference): Go, TypeScript, Python, Kotlin, Swift, Dart, and Rust. Each is generated from the same Protobuf definitions as the API, so it has every service and method the API has, and each adds what the generated code cannot: a local access-token verifier, webhook verification, retries when the API asks you to wait, and helpers for error reasons and resource names. Every SDK, and the API's Protobuf definitions, are under the Apache License 2.0, whatever license your instance runs under.
+
+The SDKs are for code that calls the API: your backend, or a native or browser app that drives sign-in itself. For a sign-in form in a web page, use the [drop-in components](/docs/integrate/components) instead; to check a user's token in your backend, see [Verify tokens in your backend](/docs/integrate/verify-tokens).
+
+| Language | Package | Needs |
+| --- | --- | --- |
+| [Go](#go) | `github.com/MicahParks/emailauthn-go` | Go 1.26 |
+| [TypeScript](#type-script) | `emailauthn` | Node 22, or a browser |
+| [Python](#python) | `emailauthn` | Python 3.11 |
+| [Kotlin](#kotlin) | `com.emailauthn:emailauthn` | JVM 11 |
+| [Swift](#swift) | `EmailAuthn` | Swift 6.2, Apple platforms |
+| [Dart](#dart) | `emailauthn` | Dart 3.11 |
+| [Rust](#rust) | `emailauthn` | Rust 1.88, Tokio |
+
+Three of them have not been run on every platform they are written for:
+
+- **Kotlin** is tested on the JVM and has not been run on Android.
+- **Swift** is built and tested on Linux, against a patched connect-swift, and has not been run on an Apple platform.
+- **Dart** is tested on the Dart VM and has not been run in Flutter or a browser.
+
+Each language's section below installs the SDK, creates a client, and makes a first call: `CreateFlow`, which starts a sign-in for an address and needs a secret key. An app makes the same call with a publishable key.
+
+## What every SDK has
+
+- **A client per service.** One object holds a client for each service of `emailauthn.v1`: `flows`, `users`, `userEmails`, `sessions`, `passwords`, `totp`, `passkeys`, `socialIdentities`, `groups`, and `projectConfig`. Go capitalizes them (`client.Flows`); Python and Rust use snake case (`client.user_emails`). Each method takes the request message and returns the response message of the [reference](/docs/reference).
+- **One credential.** The client takes an API key and sends it as `Authorization: Bearer`. A secret key (`ea_sk_…`) stays on your server; a browser or an app gets a publishable key (`ea_pk_…`). A user's access token in place of the key calls the self-service methods as that user. The [API overview](/docs/reference#credentials) lists what each may call.
+- **A base URL you give it.** Your instance's public URL plus `/api`, such as `https://auth.example.com/api`. There is no default.
+- **Retries when the API says to wait.** A call refused with `RATE_LIMITED` whose `retryDelay` is 2 seconds or less is retried after that delay plus up to 100 milliseconds, at most twice. Anything else, a longer wait included, returns the error at once. Each client takes options to change both numbers, or to turn retries off.
+- **Errors you branch on by reason.** `reasonOf(error)` returns the `ErrorReason` an error carries, or unspecified when it carries none. [Errors](/docs/reference/errors#handling-errors) shows it in use and lists every reason.
+- **An access-token verifier.** It checks a user's access token locally against the project's published keys, which it fetches and caches: the signature (RS256, ES256, or EdDSA, nothing else), `typ` `at+jwt`, the issuer, the expiry, and that `aud` is the project ID or a list that contains it. Create it once, with the issuer `{base URL}/projects/{project}`. Local verification cannot see a revoked session until its token expires; the `AuthenticateSession` method asks the instance and does. [Verify tokens in your backend](/docs/integrate/verify-tokens) shows it in each language.
+- **Webhook verification.** `verifyWebhook` checks a delivery's signature and timestamp against the endpoint's signing secret and returns the event. [Verify the signature](/docs/integrate/webhooks#verify-the-signature) shows it in each language.
+- **Name helpers.** A token's `sub` and `sid` are bare IDs; the API takes `projects/{project}/users/{user}` and `projects/{project}/users/{user}/sessions/{session}`. `userName(project, user)` and `sessionName(project, user, session)` build them, and the parse helpers take them apart, project included, refusing a name the API would refuse.
+- **Room for a newer server.** An enum value or an error reason newer than the SDK reads as unspecified, and unknown fields are ignored, so an SDK keeps working against a newer instance.
+
+## Go
+
+```bash
+go get github.com/MicahParks/emailauthn-go
+```
+
+Go 1.26 or later. The generated clients are [Connect](https://connectrpc.com) v2 clients: to branch on a Connect code, import `connectrpc.com/connect/v2`, not v1. Messages use the Protobuf Opaque API: build with `X_builder{…}.Build()`, read with `GetX()` and `HasX()`. Every field tracks presence, so builders take pointers: `proto.String`, `proto.Bool`, `SomeEnum_VALUE.Enum()`.
+
+The client's fields are `Flows`, `Users`, `UserEmails`, `Sessions`, `Passwords`, `Totp`, `Passkeys`, `SocialIdentities`, `Groups`, and `ProjectConfig`. `emailauthn.WithHTTPClient` replaces `http.DefaultClient`, and `emailauthn.WithRetries(maxRetries, maxRetryDelay)` changes the retries; `WithRetries(0, 0)` turns them off. The helpers are `emailauthn.NewTokenVerifier`, `emailauthn.VerifyWebhook`, `emailauthn.ReasonOf`, and `emailauthn.UserName` and `emailauthn.SessionName`.
+
+<Snippet name="client" only="go" title="Create a client" />
+
+<Snippet name="create-flow" only="go" response="false" title="First call" />
+
+## TypeScript
+
+```bash
+npm install emailauthn
+```
+
+Node 22 or later, and browsers. One ESM package with types included; import it as `emailauthn`. The clients run over `fetch`, so the same code runs on a server and in a browser; `fetch` in the options replaces the global one, and `maxRetries` and `maxRetryDelayMs` change the retries.
+
+Requests are plain objects. Enum values drop their prefix (`FlowIntent.SIGN_IN`), a oneof is `{ case, value }`, and a message a response did not set is `undefined`. The client's properties are `flows`, `users`, `userEmails`, `sessions`, `passwords`, `totp`, `passkeys`, `socialIdentities`, `groups`, and `projectConfig`. The helpers are `createTokenVerifier`, `verifyWebhook`, `reasonOf`, and `userName` and `sessionName`.
+
+<Snippet name="client" only="typescript" title="Create a client" />
+
+<Snippet name="create-flow" only="typescript" response="false" title="First call" />
+
+## Python
+
+```bash
+pip install emailauthn
+```
+
+Python 3.11 or later. With uv: `uv add emailauthn`. The SDK is built on Connect for Python (`connectrpc`) and `protobuf-py`.
+
+`emailauthn.Client` is synchronous and `emailauthn.AsyncClient` has the same shape with awaitable methods; both are context managers and take `timeout_ms`, `http_client`, `interceptors`, `max_retries`, and `max_retry_delay_ms`. The client's attributes are `flows`, `users`, `user_emails`, `sessions`, `passwords`, `totp`, `passkeys`, `social_identities`, `groups`, and `project_config`. Requests and responses are the generated messages in `emailauthn.v1`, such as `emailauthn.v1.flow_service_pb`; a message field that is unset reads as `None`. The token verifier is `emailauthn.TokenVerifier`, or `emailauthn.AsyncTokenVerifier` for async code.
+
+<Snippet name="client" only="python" title="Create a client" />
+
+<Snippet name="create-flow" only="python" response="false" title="First call" />
+
+## Kotlin
+
+Add it from Maven Central in `build.gradle.kts`:
+
+```kotlin
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation("com.emailauthn:emailauthn:0.1.0")
+}
+```
+
+Compiled for JVM 11, for server JVMs and Android; it is tested on the JVM and has not been run on Android. Verifying an access token signed with EdDSA needs Java 15 or later. Messages are `protobuf-java` classes with the `protobuf-kotlin` DSL (`createFlowRequest { }`), and calls go over the Connect protocol on OkHttp. Every method is a `suspend` function that returns a `ResponseMessage`: a `Success` with `message`, or a `Failure` with the `ConnectException` as `cause`; `getOrThrow()` unwraps it. The client's properties are `flows`, `users`, `userEmails`, `sessions`, `passwords`, `totp`, `passkeys`, `socialIdentities`, `groups`, and `projectConfig`. A third constructor argument takes your own `OkHttpClient`, and `maxRetries` and `maxRetryDelay` change the retries. The token verifier is `com.emailauthn.TokenVerifier`.
+
+<Snippet name="client" only="kotlin" title="Create a client" />
+
+<Snippet name="create-flow" only="kotlin" response="false" title="First call" />
+
+## Swift
+
+Add the package with Swift Package Manager:
+
+```swift
+dependencies: [
+    .package(url: "https://github.com/MicahParks/emailauthn-swift", from: "0.1.0"),
+],
+targets: [
+    .target(
+        name: "App",
+        dependencies: [
+            .product(name: "EmailAuthn", package: "emailauthn-swift"),
+        ]
+    ),
+]
+```
+
+Swift 6.2 or later, for iOS 13, macOS 10.15, tvOS 13, and watchOS 6 or later. Apple platforms only: the package is built on connect-swift, which does not compile on Linux without a patch, so the SDK's tests run there against a patched one. It has not been run on an Apple platform.
+
+Every method is `async` and returns a `ResponseMessage` instead of throwing: read `message` and `error`, or call `result.get()`. `import EmailAuthn` also re-exports `Connect` and `SwiftProtobuf`. The client's properties are `flows`, `users`, `userEmails`, `sessions`, `passwords`, `totp`, `passkeys`, `socialIdentities`, `groups`, and `projectConfig`; `maxRetries` and `maxRetryDelay`, in seconds, change the retries. An app ships a publishable key; a secret key stays on a server. The token verifier is the actor `TokenVerifier`.
+
+<Snippet name="client" only="swift" title="Create a client" />
+
+<Snippet name="create-flow" only="swift" response="false" title="First call" />
+
+## Dart
+
+```bash
+dart pub add emailauthn
+```
+
+Dart 3.11 or later, written for the Dart VM, Flutter, and the web; it is tested on the Dart VM and has not been run in Flutter or a browser. Calls speak the Connect protocol with binary Protobuf, over `dart:io` on the VM and in Flutter apps and over `fetch` on the web. Each method also takes `headers` and an abort `signal`, and `client.close()` releases idle connections.
+
+Enum values keep their Protobuf names, such as `FlowIntent.FLOW_INTENT_SIGN_IN`. Timestamp fields have `toDateTime()`. If `User`, `Session`, or `Event` collide with another import, import the package with a prefix. The client's properties are `flows`, `users`, `userEmails`, `sessions`, `passwords`, `totp`, `passkeys`, `socialIdentities`, `groups`, and `projectConfig`; `maxRetries` and `maxRetryDelay` change the retries. The token verifier is `TokenVerifier`.
+
+<Snippet name="client" only="dart" title="Create a client" />
+
+<Snippet name="create-flow" only="dart" response="false" title="First call" />
+
+## Rust
+
+```toml
+[dependencies]
+emailauthn = "0.1.0"
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+```
+
+Rust 1.88 or later. The clients are async and run on Tokio. The generated code is committed, so a build needs neither `buf` nor `protoc`.
+
+`Client::new(api_key, base_url)` returns a `Result`: it fails if the base URL is not an `http` or `https` URL, the key cannot be sent as a header, or the platform's TLS roots cannot be loaded. `Client::builder(api_key, base_url)` takes `max_retries` and `max_retry_delay`. The client's fields are `flows`, `users`, `user_emails`, `sessions`, `passwords`, `totp`, `passkeys`, `social_identities`, `groups`, and `project_config`. The messages and enums are in `emailauthn::v1`: build a request with its `with_…` setters, and read a response with `.into_owned()`, or borrow it with `.view()`. Scalar and enum fields are `Option`s. The token verifier is `emailauthn::TokenVerifier`.
+
+<Snippet name="client" only="rust" title="Create a client" />
+
+<Snippet name="create-flow" only="rust" response="false" title="First call" />
+
+## Without an SDK
+
+Every method is a `POST` with a JSON body, so any HTTP client can call the API. The [API overview](/docs/reference) covers the protocol, and the instance's [OpenAPI document](/api/openapi.json) describes every method for tools that generate code from one.
+
+<Snippet name="create-flow" only="curl" response="false" />

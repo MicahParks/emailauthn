@@ -1,0 +1,160 @@
+diff a/Libraries/Connect/Internal/Streaming/URLSessionStream.swift b/Libraries/Connect/Internal/Streaming/URLSessionStream.swift
+--- a/Libraries/Connect/Internal/Streaming/URLSessionStream.swift
++++ b/Libraries/Connect/Internal/Streaming/URLSessionStream.swift
+@@ -13,6 +13,9 @@
+ // limitations under the License.
+ 
+ import Foundation
++#if canImport(FoundationNetworking)
++import FoundationNetworking
++#endif
+ 
+ /// Stream implementation that wraps a `URLSession` stream.
+ ///
+@@ -45,11 +48,15 @@
+     ) {
+         var readStream: Foundation.InputStream!
+         var writeStream: Foundation.OutputStream!
++        #if canImport(Darwin)
+         Foundation.Stream.getBoundStreams(
+             withBufferSize: 2 * (1_024 * 1_024),
+             inputStream: &readStream,
+             outputStream: &writeStream
+         )
++        #else
++        fatalError("URLSession streams are unavailable in the Linux verification build")
++        #endif
+ 
+         self.responseCallbacks = responseCallbacks
+         self.readStream = readStream
+diff a/Libraries/Connect/Internal/Unary/UnaryAsyncWrapper.swift b/Libraries/Connect/Internal/Unary/UnaryAsyncWrapper.swift
+--- a/Libraries/Connect/Internal/Unary/UnaryAsyncWrapper.swift
++++ b/Libraries/Connect/Internal/Unary/UnaryAsyncWrapper.swift
+@@ -12,7 +12,9 @@
+ // See the License for the specific language governing permissions and
+ // limitations under the License.
+ 
++#if canImport(os)
+ import os.log
++#endif
+ import SwiftProtobuf
+ 
+ /// Internal actor used to wrap closure-based unary API calls in a way that allows them
+diff a/Libraries/Connect/Internal/Utilities/LinuxShims.swift b/Libraries/Connect/Internal/Utilities/LinuxShims.swift
+--- a/Libraries/Connect/Internal/Utilities/LinuxShims.swift
++++ b/Libraries/Connect/Internal/Utilities/LinuxShims.swift
+@@ -0,0 +1,7 @@
++#if !canImport(os)
++import Foundation
++
++enum LinuxLogType { case error, fault }
++
++func os_log(_ type: LinuxLogType, _ message: StaticString, _ arguments: Any...) {}
++#endif
+diff a/Libraries/Connect/Internal/Utilities/Lock.swift b/Libraries/Connect/Internal/Utilities/Lock.swift
+--- a/Libraries/Connect/Internal/Utilities/Lock.swift
++++ b/Libraries/Connect/Internal/Utilities/Lock.swift
+@@ -14,6 +14,7 @@
+ 
+ import Foundation
+ 
++#if canImport(os)
+ /// Internal implementation of a lock. Wraps usage of `os_unfair_lock`.
+ final class Lock: @unchecked Sendable {
+     private let underlyingLock: UnsafeMutablePointer<os_unfair_lock>
+@@ -41,3 +42,14 @@
+         return action()
+     }
+ }
++#else
++final class Lock: @unchecked Sendable {
++    private let underlyingLock = NSLock()
++
++    func perform<T>(action: @escaping () -> T) -> T {
++        self.underlyingLock.lock()
++        defer { self.underlyingLock.unlock() }
++        return action()
++    }
++}
++#endif
+diff a/Libraries/Connect/Public/Implementation/Clients/ProtocolClient.swift b/Libraries/Connect/Public/Implementation/Clients/ProtocolClient.swift
+--- a/Libraries/Connect/Public/Implementation/Clients/ProtocolClient.swift
++++ b/Libraries/Connect/Public/Implementation/Clients/ProtocolClient.swift
+@@ -13,7 +13,12 @@
+ // limitations under the License.
+ 
+ import Foundation
++#if canImport(FoundationNetworking)
++import FoundationNetworking
++#endif
++#if canImport(os)
+ import os.log
++#endif
+ import SwiftProtobuf
+ 
+ /// Concrete implementation of the `ProtocolClientInterface`.
+diff a/Libraries/Connect/Public/Implementation/Clients/URLSessionHTTPClient.swift b/Libraries/Connect/Public/Implementation/Clients/URLSessionHTTPClient.swift
+--- a/Libraries/Connect/Public/Implementation/Clients/URLSessionHTTPClient.swift
++++ b/Libraries/Connect/Public/Implementation/Clients/URLSessionHTTPClient.swift
+@@ -13,7 +13,12 @@
+ // limitations under the License.
+ 
+ import Foundation
++#if canImport(FoundationNetworking)
++import FoundationNetworking
++#endif
++#if canImport(os)
+ import os.log
++#endif
+ 
+ /// Concrete implementation of `HTTPClientInterface` backed by `URLSession`.
+ ///
+diff a/Libraries/Connect/Public/Interfaces/HTTPMetrics.swift b/Libraries/Connect/Public/Interfaces/HTTPMetrics.swift
+--- a/Libraries/Connect/Public/Interfaces/HTTPMetrics.swift
++++ b/Libraries/Connect/Public/Interfaces/HTTPMetrics.swift
+@@ -13,6 +13,9 @@
+ // limitations under the License.
+ 
+ import Foundation
++#if canImport(FoundationNetworking)
++import FoundationNetworking
++#endif
+ 
+ /// Contains metrics collected during the span of an HTTP request.
+ public struct HTTPMetrics: Sendable {
+diff a/Libraries/CZlibLinux/module.modulemap b/Libraries/CZlibLinux/module.modulemap
+--- a/Libraries/CZlibLinux/module.modulemap
++++ b/Libraries/CZlibLinux/module.modulemap
+@@ -0,0 +1,5 @@
++module zlib [system] {
++    header "shim.h"
++    link "z"
++    export *
++}
+diff a/Libraries/CZlibLinux/shim.h b/Libraries/CZlibLinux/shim.h
+--- a/Libraries/CZlibLinux/shim.h
++++ b/Libraries/CZlibLinux/shim.h
+@@ -0,0 +1 @@
++#include <zlib.h>
+diff a/Package.swift b/Package.swift
+--- a/Package.swift
++++ b/Package.swift
+@@ -69,6 +69,7 @@
+             name: "Connect",
+             dependencies: [
+                 .product(name: "SwiftProtobuf", package: "swift-protobuf"),
++                .target(name: "zlib", condition: .when(platforms: [.linux])),
+             ],
+             path: "Libraries/Connect",
+             exclude: [
+@@ -77,6 +78,10 @@
+                 "README.md",
+             ]
+         ),
++        .systemLibrary(
++            name: "zlib",
++            path: "Libraries/CZlibLinux"
++        ),
+         .executableTarget(
+             name: "ConnectConformanceClient",
+             dependencies: [

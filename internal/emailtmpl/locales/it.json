@@ -1,0 +1,179 @@
+{
+  "purposes": {
+    "sign_in": {
+      "subject": "Accedi a {product}",
+      "preheader": "Completa l'accesso a {product}.",
+      "heading": "Accedi a {product}",
+      "body": "Usa il codice qui sotto per completare l'accesso.",
+      "linkBody": "Usa il pulsante qui sotto per completare l'accesso.",
+      "codeCaption": "Il tuo codice di accesso",
+      "buttonLabel": "Accedi",
+      "linkCaption": "Oppure accedi con un clic:",
+      "linkFallback": "Se il pulsante non funziona, copia questo link nel browser:",
+      "expiryNote": "Scade tra {minutes} minuti e può essere usato una sola volta.",
+      "safetyNote": "Se non hai richiesto l'accesso, puoi ignorare questa email. Non condividerla e non inoltrarla mai."
+    },
+    "sign_up": {
+      "subject": "Ti diamo il benvenuto su {product}",
+      "preheader": "Conferma la tua email per completare la creazione del tuo account {product}.",
+      "heading": "Crea il tuo account {product}",
+      "body": "Usa il codice qui sotto per confermare il tuo indirizzo email e completare la registrazione.",
+      "linkBody": "Usa il pulsante qui sotto per confermare il tuo indirizzo email e completare la registrazione.",
+      "codeCaption": "Il tuo codice di conferma",
+      "buttonLabel": "Crea account",
+      "linkCaption": "Oppure completa con un clic:",
+      "linkFallback": "Se il pulsante non funziona, copia questo link nel browser:",
+      "expiryNote": "Scade tra {minutes} minuti e può essere usato una sola volta.",
+      "safetyNote": "Se non hai richiesto la registrazione a {product}, puoi ignorare questa email. Non condividerla e non inoltrarla mai."
+    },
+    "verify_email": {
+      "subject": "Verifica la tua email per {product}",
+      "preheader": "Conferma che questo indirizzo ti appartiene.",
+      "heading": "Verifica il tuo indirizzo email",
+      "body": "Usa il codice qui sotto per confermare che questo indirizzo ti appartiene.",
+      "linkBody": "Usa il pulsante qui sotto per confermare che questo indirizzo ti appartiene.",
+      "codeCaption": "Il tuo codice di verifica",
+      "buttonLabel": "Verifica email",
+      "linkCaption": "Oppure verifica con un clic:",
+      "linkFallback": "Se il pulsante non funziona, copia questo link nel browser:",
+      "expiryNote": "Scade tra {minutes} minuti e può essere usato una sola volta.",
+      "safetyNote": "Se non hai fatto tu questa richiesta, puoi ignorare questa email. Non condividerla e non inoltrarla mai."
+    },
+    "reset_password": {
+      "subject": "Reimposta la tua password di {product}",
+      "preheader": "Conferma la tua identità per scegliere una nuova password.",
+      "heading": "Reimposta la password",
+      "body": "Usa il codice qui sotto per confermare la tua identità, poi scegli una nuova password.",
+      "linkBody": "Usa il pulsante qui sotto per confermare la tua identità, poi scegli una nuova password.",
+      "codeCaption": "Il tuo codice di reimpostazione",
+      "buttonLabel": "Reimposta password",
+      "linkCaption": "Oppure continua con un clic:",
+      "linkFallback": "Se il pulsante non funziona, copia questo link nel browser:",
+      "expiryNote": "Scade tra {minutes} minuti e può essere usato una sola volta.",
+      "safetyNote": "Se non hai richiesto di reimpostare la password, puoi ignorare questa email e la password resterà invariata. Non condividere e non inoltrare mai questa email."
+    },
+    "reauthenticate": {
+      "subject": "Conferma la tua identità su {product}",
+      "preheader": "Ancora un passaggio per confermare la tua richiesta.",
+      "heading": "Conferma la tua identità",
+      "body": "Usa il codice qui sotto per confermare l'azione che hai appena avviato.",
+      "linkBody": "Usa il pulsante qui sotto per confermare l'azione che hai appena avviato.",
+      "codeCaption": "Il tuo codice di conferma",
+      "buttonLabel": "Conferma",
+      "linkCaption": "Oppure conferma con un clic:",
+      "linkFallback": "Se il pulsante non funziona, copia questo link nel browser:",
+      "expiryNote": "Scade tra {minutes} minuti e può essere usato una sola volta.",
+      "safetyNote": "Se non hai avviato tu questa azione, ignora questa email e non cambierà nulla. Non condividerla e non inoltrarla mai."
+    },
+    "confirm_link": {
+      "subject": "Conferma il tuo account {product}",
+      "preheader": "Conferma che questo account è tuo per completare l'accesso.",
+      "heading": "Conferma che questo account è tuo",
+      "body": "Esiste già un account {product} con questo indirizzo email. Usa il codice qui sotto per confermare che è tuo e collegare il metodo di accesso che hai appena usato.",
+      "codeCaption": "Il tuo codice di conferma",
+      "expiryNote": "Scade tra {minutes} minuti e può essere usato una sola volta.",
+      "safetyNote": "Se non hai appena provato ad accedere, ignora questa email e non verrà collegato nulla. Non condividerla e non inoltrarla mai."
+    },
+    "invitation": {
+      "subject": "Hai ricevuto un invito a {product}",
+      "preheader": "Accetta il tuo invito a {product}.",
+      "heading": "Hai ricevuto un invito a {product}",
+      "linkBody": "Hai ricevuto un invito a unirti a {product}. Usa il pulsante qui sotto per accedere e iniziare.",
+      "buttonLabel": "Accetta l'invito",
+      "linkFallback": "Se il pulsante non funziona, copia questo link nel browser:",
+      "safetyNote": "Se non aspettavi questo invito, puoi ignorare questa email."
+    }
+  },
+  "securityNotice": {
+    "reassurance": "Se eri tu, non devi fare altro.",
+    "warning": "Se non eri tu, qualcun altro potrebbe avere accesso al tuo account. Accedi a {product} e controlla subito i tuoi metodi di accesso.",
+    "warningSupport": "Se non eri tu, qualcun altro potrebbe avere accesso al tuo account. Contatta subito l'assistenza di {product}.",
+    "supportLabel": "Contatta l'assistenza",
+    "administrator": "Un amministratore di {product} ha apportato questa modifica.",
+    "administratorWarning": "Se non te lo aspettavi, accedi a {product} e controlla i tuoi metodi di accesso.",
+    "administratorSupport": "Se non te lo aspettavi, contatta l'assistenza di {product}.",
+    "when": "Data e ora",
+    "device": "Dispositivo",
+    "deviceOn": "{browser} su {os}",
+    "ipAddress": "Indirizzo IP",
+    "passkey": "Passkey",
+    "recoveryCodesLeft": "Codici rimasti",
+    "kinds": {
+      "password_changed": {
+        "subject": "La tua password di {product} è stata modificata",
+        "heading": "La tua password è stata modificata",
+        "body": "La password del tuo account {product} è stata appena modificata."
+      },
+      "password_removed": {
+        "subject": "La tua password di {product} è stata rimossa",
+        "heading": "La tua password è stata rimossa",
+        "body": "La password è stata rimossa dal tuo account {product}. Non puoi più accedere con una password."
+      },
+      "email_added": {
+        "subject": "Un indirizzo email è stato aggiunto al tuo account {product}",
+        "heading": "Un indirizzo email è stato aggiunto",
+        "body": "L'indirizzo {email} è stato aggiunto al tuo account {product} e ora può essere usato per accedere."
+      },
+      "email_removed": {
+        "subject": "Un indirizzo email è stato rimosso dal tuo account {product}",
+        "heading": "Un indirizzo email è stato rimosso",
+        "body": "L'indirizzo {email} è stato rimosso dal tuo account {product} e non può più essere usato per accedere."
+      },
+      "email_changed": {
+        "subject": "L'email del tuo account {product} è stata modificata",
+        "heading": "La tua email è stata modificata",
+        "body": "L'email del tuo account {product} ora è {email}. Questo indirizzo è stato rimosso dal tuo account e non può più essere usato per accedere."
+      },
+      "primary_email_changed": {
+        "subject": "L'email principale del tuo account {product} è stata modificata",
+        "heading": "La tua email principale è stata modificata",
+        "body": "L'email principale del tuo account {product} ora è {email}. Questo indirizzo resta nel tuo account e può ancora essere usato per accedere."
+      },
+      "totp_enrolled": {
+        "subject": "Un'app di autenticazione è stata aggiunta al tuo account {product}",
+        "heading": "Un'app di autenticazione è stata aggiunta",
+        "body": "È stata configurata un'app di autenticazione per il tuo account {product}. Quando accedi ti verrà chiesto un codice generato dall'app."
+      },
+      "totp_removed": {
+        "subject": "L'app di autenticazione è stata rimossa dal tuo account {product}",
+        "heading": "La tua app di autenticazione è stata rimossa",
+        "body": "L'app di autenticazione è stata rimossa dal tuo account {product}. Quando accedi non ti verrà più chiesto un codice generato dall'app."
+      },
+      "recovery_code_used": {
+        "subject": "Un codice di recupero è stato usato sul tuo account {product}",
+        "heading": "Un codice di recupero è stato usato",
+        "body": "Un codice di recupero è stato usato per accedere al tuo account {product}. Ogni codice di recupero funziona una sola volta."
+      },
+      "recovery_codes_regenerated": {
+        "subject": "Sono stati creati nuovi codici di recupero per il tuo account {product}",
+        "heading": "Sono stati creati nuovi codici di recupero",
+        "body": "Sono stati creati nuovi codici di recupero per il tuo account {product}. I vecchi codici non funzionano più."
+      },
+      "passkey_added": {
+        "subject": "Una passkey è stata aggiunta al tuo account {product}",
+        "heading": "Una passkey è stata aggiunta",
+        "body": "Una passkey è stata aggiunta al tuo account {product} e ora può essere usata per accedere."
+      },
+      "passkey_removed": {
+        "subject": "Una passkey è stata rimossa dal tuo account {product}",
+        "heading": "Una passkey è stata rimossa",
+        "body": "Una passkey è stata rimossa dal tuo account {product} e non può più essere usata per accedere."
+      },
+      "social_linked": {
+        "subject": "{provider} è stato collegato al tuo account {product}",
+        "heading": "{provider} è stato collegato",
+        "body": "{provider} è stato collegato al tuo account {product}. Ora puoi accedere con {provider}."
+      },
+      "social_unlinked": {
+        "subject": "{provider} è stato scollegato dal tuo account {product}",
+        "heading": "{provider} è stato scollegato",
+        "body": "{provider} è stato scollegato dal tuo account {product}. Non puoi più accedere con {provider}."
+      },
+      "new_device": {
+        "subject": "Nuovo accesso al tuo account {product}",
+        "heading": "Nuovo accesso al tuo account",
+        "body": "È stato appena effettuato un accesso al tuo account {product} da un dispositivo che non avevamo mai visto."
+      }
+    }
+  }
+}

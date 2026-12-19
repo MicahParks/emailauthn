@@ -1,0 +1,19 @@
+edition = "2024";
+
+package emailauthn.license.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// What a license key signs: emailauthn.com issues it, a self-hosted instance verifies it with no
+// network. It covers every instance its licensee runs, forever, and every version released before
+// its update end date.
+message License {
+  // UUIDv7.
+  string id = 1;
+  // The person or company the license names.
+  string licensee = 2;
+  google.protobuf.Timestamp issue_time = 3;
+  // 00:00 UTC on the date updates end: a build released on or after that day is not covered.
+  // Required: a key without it is not valid.
+  google.protobuf.Timestamp update_end_time = 4;
+}

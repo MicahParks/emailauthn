@@ -1,0 +1,39 @@
+app = "emailauthn-example"
+primary_region = "iad"
+
+[build]
+  image = "docker.io/micahparks/emailauthn:latest"
+
+[env]
+  EMAILAUTHN_PUBLIC_URL = "https://emailauthn-example.fly.dev"
+  EMAILAUTHN_ADMINS = "you@example.com"
+  EMAILAUTHN_LICENSE_FREE = ""
+  EMAILAUTHN_CLIENT_IP_HEADER = "Fly-Client-IP"
+  EMAILAUTHN_SYSTEM_EMAIL_KIND = "smtp"
+  EMAILAUTHN_SYSTEM_EMAIL_FROM_ADDRESS = "auth@example.com"
+  EMAILAUTHN_SYSTEM_EMAIL_SMTP_HOST = "smtp.example.com"
+  EMAILAUTHN_SYSTEM_EMAIL_SMTP_PORT = "587"
+  EMAILAUTHN_SYSTEM_EMAIL_SMTP_USERNAME = "auth@example.com"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [http_service.concurrency]
+    type = "requests"
+    soft_limit = 200
+    hard_limit = 250
+
+  [[http_service.checks]]
+    grace_period = "10s"
+    interval = "15s"
+    method = "GET"
+    path = "/api/readyz"
+    timeout = "5s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

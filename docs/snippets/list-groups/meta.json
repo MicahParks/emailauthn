@@ -1,0 +1,5 @@
+{
+  "title": "List groups",
+  "rpc": "GroupService.ListGroups",
+  "key": "secret"
+}

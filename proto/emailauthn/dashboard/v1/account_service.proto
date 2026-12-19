@@ -1,0 +1,84 @@
+edition = "2024";
+
+package emailauthn.dashboard.v1;
+
+import "emailauthn/dashboard/v1/account.proto";
+import "emailauthn/dashboard/v1/member.proto";
+import "emailauthn/v1/totp.proto";
+import "emailauthn/v1/user.proto";
+import "google/protobuf/field_mask.proto";
+
+// The signed-in account, an end user of the instance's own system project.
+service AccountService {
+  // The signed-in account. AIP-131.
+  rpc GetAccount(GetAccountRequest) returns (GetAccountResponse);
+  // AIP-134.
+  rpc UpdateAccount(UpdateAccountRequest) returns (UpdateAccountResponse);
+  // Deletes the account, its memberships, and its tokens, as the management API's DeleteAccount
+  // does: refused for the last instance admin and an address EMAILAUTHN_ADMINS names. AIP-135.
+  rpc DeleteAccount(DeleteAccountRequest) returns (DeleteAccountResponse);
+  // Removes the account's authenticator app, and its recovery codes, after a sign-in within the
+  // reauthentication window: how an account that signed in with a recovery code drops a lost app.
+  // AIP-135.
+  rpc DeleteTotpFactor(DeleteTotpFactorRequest) returns (DeleteTotpFactorResponse);
+  // Starts setting up an authenticator app for the account, replacing an enrollment still waiting
+  // for its code, after a sign-in within the reauthentication window. AIP-136.
+  rpc BeginTotpEnrollment(BeginTotpEnrollmentRequest) returns (BeginTotpEnrollmentResponse);
+  // Confirms the enrollment with a code from the app, replacing a confirmed app. The account's
+  // first second factor also returns its recovery codes. AIP-136.
+  rpc ConfirmTotpEnrollment(ConfirmTotpEnrollmentRequest) returns (ConfirmTotpEnrollmentResponse);
+  // Replaces the account's recovery codes, after a sign-in within the reauthentication window.
+  // AIP-136.
+  rpc RegenerateRecoveryCodes(RegenerateRecoveryCodesRequest) returns (RegenerateRecoveryCodesResponse);
+}
+
+message GetAccountRequest {}
+
+message GetAccountResponse {
+  Account account = 1;
+  // Invitations addressed to this account's email.
+  repeated Invitation invitations = 2;
+  // What the account signs in with: its authenticator app and the recovery codes it has left.
+  emailauthn.v1.UserCredentials credentials = 3;
+}
+
+message UpdateAccountRequest {
+  Account account = 1;
+  // Paths among `display_name`.
+  google.protobuf.FieldMask update_mask = 2;
+}
+
+message UpdateAccountResponse {
+  Account account = 1;
+}
+
+message DeleteAccountRequest {}
+
+message DeleteAccountResponse {}
+
+message DeleteTotpFactorRequest {}
+
+message DeleteTotpFactorResponse {}
+
+message BeginTotpEnrollmentRequest {}
+
+message BeginTotpEnrollmentResponse {
+  emailauthn.v1.TotpEnrollment enrollment = 1;
+}
+
+message ConfirmTotpEnrollmentRequest {
+  // Required. The app's current code.
+  string code = 1;
+}
+
+message ConfirmTotpEnrollmentResponse {
+  // Set when this is the account's first second factor. Shown once.
+  repeated string recovery_codes = 1;
+}
+
+message RegenerateRecoveryCodesRequest {}
+
+message RegenerateRecoveryCodesResponse {
+  // Ten codes, `xxxx-xxxx-xxxx-xxxx`. Shown once.
+  repeated string recovery_codes = 1;
+}

@@ -1,0 +1,16 @@
+request := emailauthnv1.AdvanceFlowRequest_builder{
+	Name:      proto.String("projects/01a1be04-5890-7fe1-9d57-c81c4dada859/flows/01a1be04-80c9-7dec-8bb4-f525f36710f9"),
+	FlowToken: proto.String("ea_ft_AaG-BIDJfey7tPUl82cQ-WQ3sTx0..."),
+	Input: emailauthnv1.FlowInput_builder{
+		EmailCode: proto.String("687020"),
+	}.Build(),
+	EndUserIpAddress: proto.String("203.0.113.7"),
+	EndUserAgent:     proto.String("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)"),
+}.Build()
+advanced, err := client.Flows.AdvanceFlow(ctx, request)
+if err != nil {
+	return err
+}
+result := advanced.GetResult()
+user := result.GetUser()
+accessToken, refreshToken := result.GetAccessToken(), result.GetRefreshToken()

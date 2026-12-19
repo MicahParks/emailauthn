@@ -1,0 +1,40 @@
+{
+  "title": "The base",
+  "files": [
+    {
+      "file": "kustomization.yaml",
+      "lang": "yaml",
+      "title": "kustomization.yaml",
+      "source": "selfhost/kubernetes/base/kustomization.yaml",
+      "publish": "selfhost/kubernetes/base/kustomization.yaml"
+    },
+    {
+      "file": "deployment.yaml",
+      "lang": "yaml",
+      "title": "deployment.yaml",
+      "source": "selfhost/kubernetes/base/deployment.yaml",
+      "publish": "selfhost/kubernetes/base/deployment.yaml"
+    },
+    {
+      "file": "service.yaml",
+      "lang": "yaml",
+      "title": "service.yaml",
+      "source": "selfhost/kubernetes/base/service.yaml",
+      "publish": "selfhost/kubernetes/base/service.yaml"
+    },
+    {
+      "file": "serviceaccount.yaml",
+      "lang": "yaml",
+      "title": "serviceaccount.yaml",
+      "source": "selfhost/kubernetes/base/serviceaccount.yaml",
+      "publish": "selfhost/kubernetes/base/serviceaccount.yaml"
+    },
+    {
+      "file": "poddisruptionbudget.yaml",
+      "lang": "yaml",
+      "title": "poddisruptionbudget.yaml",
+      "source": "selfhost/kubernetes/base/poddisruptionbudget.yaml",
+      "publish": "selfhost/kubernetes/base/poddisruptionbudget.yaml"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "title": "Get the project's sign-in configuration",
+  "rpc": "ProjectConfigService.GetProjectConfig",
+  "key": "publishable"
+}

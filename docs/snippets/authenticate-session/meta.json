@@ -1,0 +1,5 @@
+{
+  "title": "Authenticate an access token",
+  "rpc": "SessionService.AuthenticateSession",
+  "key": "secret"
+}

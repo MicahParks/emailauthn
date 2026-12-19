@@ -1,0 +1,5 @@
+{
+  "title": "Add an address",
+  "rpc": "UserEmailService.CreateUserEmail",
+  "key": "secret"
+}

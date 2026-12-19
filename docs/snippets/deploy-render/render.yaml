@@ -1,0 +1,46 @@
+services:
+  - type: web
+    name: emailauthn
+    runtime: image
+    image:
+      url: docker.io/micahparks/emailauthn:latest
+    plan: 0.5c-512mb
+    region: oregon
+    numInstances: 1
+    healthCheckPath: /api/readyz
+    envVars:
+      - key: EMAILAUTHN_PUBLIC_URL
+        sync: false
+      - key: EMAILAUTHN_ADMINS
+        sync: false
+      - key: EMAILAUTHN_LICENSE_FREE
+        sync: false
+      - key: EMAILAUTHN_DATABASE_URL
+        fromDatabase:
+          name: emailauthn-postgres
+          property: connectionString
+      - key: EMAILAUTHN_ENCRYPTION_KEYS
+        generateValue: true
+      - key: EMAILAUTHN_CLIENT_IP_HEADER
+        value: CF-Connecting-IP
+      - key: EMAILAUTHN_SYSTEM_EMAIL_KIND
+        value: smtp
+      - key: EMAILAUTHN_SYSTEM_EMAIL_FROM_ADDRESS
+        value: auth@example.com
+      - key: EMAILAUTHN_SYSTEM_EMAIL_SMTP_HOST
+        value: smtp.example.com
+      - key: EMAILAUTHN_SYSTEM_EMAIL_SMTP_PORT
+        value: "587"
+      - key: EMAILAUTHN_SYSTEM_EMAIL_SMTP_USERNAME
+        value: auth@example.com
+      - key: EMAILAUTHN_SYSTEM_EMAIL_SMTP_PASSWORD
+        sync: false
+databases:
+  - name: emailauthn-postgres
+    databaseName: emailauthn
+    user: emailauthn
+    plan: 0.5c-1g
+    diskSizeGB: 5
+    postgresMajorVersion: "18"
+    region: oregon
+    ipAllowList: []

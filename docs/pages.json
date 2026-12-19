@@ -1,0 +1,465 @@
+[
+  {
+    "group": "Get started",
+    "pages": [
+      {
+        "slug": "",
+        "title": "EmailAuthn",
+        "nav": "Overview",
+        "description": "An identity provider and OpenID Connect provider for apps that require user emails: what it does, who it is for, how a sign-in works, and self-hosting."
+      },
+      {
+        "slug": "quickstart",
+        "title": "Quickstart",
+        "description": "Run an instance with Docker Compose, add the drop-in sign-in component to a page, and verify its access token in your backend, in about five minutes."
+      },
+      {
+        "slug": "build-with-ai",
+        "title": "Build with AI",
+        "description": "Set up a coding agent to integrate EmailAuthn: the agent skill for Claude Code, Cursor, or Codex, the MCP server, llms.txt, and the docs as Markdown."
+      }
+    ]
+  },
+  {
+    "group": "Concepts",
+    "pages": [
+      {
+        "slug": "concepts/projects",
+        "title": "Projects",
+        "description": "Projects, what each one owns, its settings and their ranges, redirect URIs and allowed origins, developing without an email provider, staging, and identifiers."
+      },
+      {
+        "slug": "concepts/api-keys",
+        "title": "API keys",
+        "description": "Secret keys, publishable keys, and a user's own access token: what each may call, allowed origins, expiry, and rotation."
+      },
+      {
+        "slug": "concepts/users",
+        "title": "Users and addresses",
+        "description": "What a user is, whether they have one address or several, how users are created, the fields you may set, custom claims, blocking, and deletion."
+      },
+      {
+        "slug": "concepts/groups",
+        "title": "Groups",
+        "description": "Named sets of a project's users: managing them, joining at sign-up by domain, the groups claim in tokens, and limiting an OpenID Connect client to members."
+      },
+      {
+        "slug": "concepts/flows",
+        "title": "Sign-in flows",
+        "description": "The state machine behind every sign-in: intents, steps, factors, binding a flow to the browser or backend that started it, the inert flow, retries, and expiry."
+      },
+      {
+        "slug": "concepts/sessions",
+        "title": "Sessions",
+        "description": "Access tokens and rotating refresh tokens, the reuse-detection grace, what a session records, lifetimes, listing, and revocation."
+      },
+      {
+        "slug": "concepts/access-tokens",
+        "title": "Access tokens",
+        "description": "The access token JWT: its claims, verifying it against the JWKS, the issuer, the three algorithms, and signing key rotation."
+      }
+    ]
+  },
+  {
+    "group": "Self-hosting",
+    "pages": [
+      {
+        "slug": "self-hosting/quickstart",
+        "title": "Self-hosting quickstart",
+        "description": "Build a self-hosted instance's files with emailauthn setup, in your browser or with a coding agent, or try one on your machine with one Compose file."
+      },
+      {
+        "slug": "self-hosting/setup-mcp",
+        "title": "Setup MCP server",
+        "description": "Build a self-hosted instance's files with a coding agent: the MCP server emailauthn setup serves, what the agent does, its tools, and where secrets go."
+      },
+      {
+        "slug": "self-hosting/configuration",
+        "title": "Configuration",
+        "description": "Every setting of a self-hosted instance: its environment variable, default, and meaning, and how settings are read."
+      },
+      {
+        "slug": "self-hosting/encryption-keys",
+        "title": "Encryption keys",
+        "description": "The encryption keyring of a self-hosted instance: what it protects, how to generate a key, how to rotate, and what happens when a key is dropped."
+      },
+      {
+        "slug": "self-hosting/first-sign-in",
+        "title": "First sign-in",
+        "description": "Sign in to a new self-hosted instance: who may sign in, instance admins, the dashboard's own email, passwords and a second factor, and what to do next."
+      },
+      {
+        "slug": "self-hosting/bootstrap-token",
+        "title": "Bootstrap token",
+        "description": "Provision a new instance from a script or Terraform before anyone signs in: generate the bootstrap token, configure its digest, use it, and retire it."
+      },
+      {
+        "slug": "self-hosting/licenses",
+        "title": "Licenses",
+        "description": "Who needs a license, the free licenses (Community and Free Trial), buying, renewing, and installing a license key, and offline verification."
+      },
+      {
+        "slug": "self-hosting/upgrades-and-backups",
+        "title": "Upgrades and backups",
+        "description": "Upgrade a self-hosted instance by changing the image, how the schema migrates at boot, what to back up, and how to restore."
+      },
+      {
+        "slug": "self-hosting/reverse-proxy",
+        "title": "Reverse proxy",
+        "description": "Put a self-hosted instance behind Caddy, nginx, or Traefik: the paths to forward, and the client IP header abuse limits and the security log depend on."
+      },
+      {
+        "slug": "self-hosting/metrics",
+        "title": "Metrics and health",
+        "description": "Health and readiness endpoints, the container health check, Prometheus metrics, logs, and security events on standard output for a self-hosted instance."
+      },
+      {
+        "slug": "self-hosting/air-gapped",
+        "title": "Air-gapped",
+        "description": "Run a self-hosted instance with no internet access: what it never calls, the optional features that call out, and how to load the image and license offline."
+      }
+    ]
+  },
+  {
+    "group": "Deploy",
+    "pages": [
+      {
+        "slug": "deploy",
+        "title": "Deploy EmailAuthn",
+        "nav": "Choose a target",
+        "description": "Where to run a self-hosted instance: one server with Docker Compose or systemd, Kubernetes with Helm or Kustomize, or Render, Fly.io, or Google Cloud Run."
+      },
+      {
+        "slug": "deploy/docker-compose",
+        "title": "Deploy with Docker Compose",
+        "nav": "Docker Compose",
+        "description": "Run EmailAuthn and PostgreSQL 18 on one server with Docker Compose behind Caddy, nginx, or Traefik: the files, secrets, checks, and upgrades."
+      },
+      {
+        "slug": "deploy/linux",
+        "title": "Deploy on Linux with systemd",
+        "nav": "Linux with systemd",
+        "description": "Run the EmailAuthn binary as a hardened systemd service beside PostgreSQL 18, with secrets as systemd credentials."
+      },
+      {
+        "slug": "deploy/helm",
+        "title": "Deploy with Helm",
+        "nav": "Helm",
+        "description": "Install EmailAuthn on Kubernetes with its Helm chart: the values schema, secrets mounted as files, two replicas, Ingress or Gateway API, and helm test."
+      },
+      {
+        "slug": "deploy/kustomize",
+        "title": "Deploy with Kustomize",
+        "nav": "Kustomize",
+        "description": "Deploy EmailAuthn on Kubernetes from plain manifests: a base, a production overlay for GitOps, and a local overlay with its own PostgreSQL."
+      },
+      {
+        "slug": "deploy/render",
+        "title": "Deploy to Render",
+        "nav": "Render",
+        "description": "Deploy EmailAuthn to Render from a Blueprint that creates the service and a Render Postgres 18 database and generates the encryption key."
+      },
+      {
+        "slug": "deploy/fly",
+        "title": "Deploy to Fly.io",
+        "nav": "Fly.io",
+        "description": "Deploy EmailAuthn to Fly.io with a fly.toml and a Fly Managed Postgres 18 cluster, with secrets set by flyctl."
+      },
+      {
+        "slug": "deploy/cloud-run",
+        "title": "Deploy to Google Cloud Run",
+        "nav": "Google Cloud Run",
+        "description": "Deploy EmailAuthn to Cloud Run from a service file, with Cloud SQL for PostgreSQL 18 and secrets from Secret Manager mounted as files."
+      }
+    ]
+  },
+  {
+    "group": "Integrate",
+    "pages": [
+      {
+        "slug": "integrate/components",
+        "title": "Drop-in components",
+        "description": "The sign-in form, the user button, and the account profile as custom elements and React components: install, configure, place, and react to their events."
+      },
+      {
+        "slug": "integrate/theming",
+        "title": "Theming and languages",
+        "description": "Make the components look like your product: colors, fonts, and shapes through CSS, light and dark, the eight languages, and your own strings."
+      },
+      {
+        "slug": "integrate/custom-backend",
+        "title": "Components with your backend",
+        "description": "Call your own API with the user's access token, keep the refresh token in your backend's cookie, or run the sign-in component on endpoints of your own."
+      },
+      {
+        "slug": "integrate/verify-tokens",
+        "title": "Verify tokens in your backend",
+        "description": "Check an access token on every request, in Go, TypeScript, Python, Kotlin, Swift, Dart, Rust, or any JWT library, and when to ask the instance instead."
+      },
+      {
+        "slug": "integrate/product-api",
+        "title": "Sign in with the product API",
+        "description": "Drive a sign-in flow from your own server with a secret key, step by step, for every method the project offers, then keep and end the session."
+      },
+      {
+        "slug": "integrate/browser-and-mobile",
+        "title": "Browser and mobile apps",
+        "description": "Call the product API from a web page or native app, without the components: publishable keys, allowed origins, CAPTCHA, magic links, and token storage."
+      },
+      {
+        "slug": "integrate/openid-connect",
+        "title": "OpenID Connect",
+        "description": "Use a project as an OpenID Connect provider: clients, discovery, the authorization code flow, single sign-on, logout, revocation, and introspection."
+      },
+      {
+        "slug": "integrate/openid-connect/troubleshooting",
+        "title": "Troubleshoot OpenID Connect",
+        "nav": "Troubleshooting",
+        "description": "Every error code a project's OpenID Connect provider returns, with its cause and fix, then problems with no code: sign-outs, missing groups, key rotations."
+      },
+      {
+        "slug": "integrate/webhooks",
+        "title": "Webhooks",
+        "description": "Receive a project's security events as signed POST requests: endpoints, the payload, verifying the signature in each language, retries, and order."
+      },
+      {
+        "slug": "sdks",
+        "title": "SDKs",
+        "description": "The seven SDKs (Go, TypeScript, Python, Kotlin, Swift, Dart, Rust): what every one includes, how to install each, what it needs, and a first call."
+      }
+    ]
+  },
+  {
+    "group": "Sign-in methods",
+    "pages": [
+      {
+        "slug": "sign-in/policy",
+        "title": "Sign-in policy",
+        "description": "The setting that decides how a project's users sign in: methods, multi-factor, sign-ups, the reauthentication window, and notices, with their defaults."
+      },
+      {
+        "slug": "sign-in/email",
+        "title": "Email codes and links",
+        "description": "The default method: one-time codes and magic links, presets, redirect URIs, a link opened in another browser, resends, attempts, and expiry."
+      },
+      {
+        "slug": "sign-in/passwords",
+        "title": "Passwords",
+        "description": "Turn on passwords: the length and breach rules, resets, required changes, importing hashes from another system, and how wrong guesses are slowed down."
+      },
+      {
+        "slug": "sign-in/passkeys",
+        "title": "Passkeys",
+        "description": "Turn on passkeys: the relying party ID and its domains, related origins, passkeys as a first or second factor, the offer to add one, and managing them."
+      },
+      {
+        "slug": "sign-in/social",
+        "title": "Social sign-in",
+        "description": "Let users sign in with an account at another provider: the round trip, the callback URL, automatic linking, unverified addresses, and unlinking."
+      },
+      {
+        "slug": "sign-in/social/google",
+        "title": "Sign in with Google",
+        "nav": "Google",
+        "description": "Create a Google OAuth client for a project: the console steps, the callback URL to register, and the values to enter."
+      },
+      {
+        "slug": "sign-in/social/apple",
+        "title": "Sign in with Apple",
+        "nav": "Apple",
+        "description": "Create a Sign in with Apple service for a project: the App ID, the Services ID, the key, the callback URL, and private relay addresses."
+      },
+      {
+        "slug": "sign-in/social/github",
+        "title": "Sign in with GitHub",
+        "nav": "GitHub",
+        "description": "Create a GitHub OAuth app for a project: the callback URL, the values to enter, and which address GitHub vouches for."
+      },
+      {
+        "slug": "sign-in/social/microsoft",
+        "title": "Sign in with Microsoft",
+        "nav": "Microsoft",
+        "description": "Register a Microsoft Entra application for a project: the tenant, the redirect URI, the secret, and why some Microsoft addresses are confirmed by code."
+      },
+      {
+        "slug": "sign-in/social/gitlab",
+        "title": "Sign in with GitLab",
+        "nav": "GitLab",
+        "description": "Create a GitLab application for a project on GitLab.com or your own GitLab: the base URI, the callback URL, and the scopes."
+      },
+      {
+        "slug": "sign-in/social/discord",
+        "title": "Sign in with Discord",
+        "nav": "Discord",
+        "description": "Create a Discord application for a project: the redirect URI and the values to enter."
+      },
+      {
+        "slug": "sign-in/social/oidc",
+        "title": "Any OpenID Connect provider",
+        "nav": "Other OpenID Connect",
+        "description": "Connect any OpenID Connect provider to a project: the issuer, discovery, extra scopes, providers inside your network, and trusting unverified addresses."
+      },
+      {
+        "slug": "sign-in/mfa",
+        "title": "Multi-factor authentication",
+        "description": "Authenticator apps (TOTP), recovery codes, and passkeys as a second factor: the three MFA modes, enrollment, step-up, and assurance levels in tokens."
+      },
+      {
+        "slug": "sign-in/sign-ups",
+        "title": "Sign-ups",
+        "description": "Who can create an account in a project: open or closed sign-ups, providers that may create users, passwords at sign-up, invitations, imports, and groups."
+      }
+    ]
+  },
+  {
+    "group": "Manage",
+    "pages": [
+      {
+        "slug": "manage/dashboard",
+        "title": "The dashboard",
+        "description": "The dashboard every instance serves at /dashboard: who can sign in, instance admins, a project's pages, the account page, and analytics."
+      },
+      {
+        "slug": "manage/roles",
+        "title": "Roles and members",
+        "description": "The four project roles and what each may do, instance admins, invitations, and leaving a project."
+      },
+      {
+        "slug": "manage/email-providers",
+        "title": "Email providers",
+        "description": "Connect Resend, Amazon SES, Mailgun, SendGrid, Postmark, or SMTP to a project, with the credentials each needs, the delivery webhook, bounces, and suppressions."
+      },
+      {
+        "slug": "manage/sending-domain",
+        "title": "Sending domain",
+        "description": "The sending-domain health check: what it looks up for SPF, DKIM, DMARC, and MX, what each result means, and how to fix it."
+      },
+      {
+        "slug": "manage/email-design",
+        "title": "Email design",
+        "description": "Branding, exact logo dimensions and formats, the brand color contrast rule, locales, and editable copy for every email a project sends."
+      },
+      {
+        "slug": "manage/email-log",
+        "title": "Email log",
+        "description": "Every email a project sent or captured, with its status; reading a captured email's code and link while developing; and the dashboard's own email log."
+      },
+      {
+        "slug": "manage/management-api",
+        "title": "Management API",
+        "description": "Manage projects and everything in them from scripts and tools: personal access tokens, the bootstrap token, the services, idempotent creates, and its errors."
+      },
+      {
+        "slug": "manage/terraform",
+        "title": "Terraform and OpenTofu",
+        "nav": "Terraform",
+        "description": "Provision projects, keys, email providers, OpenID Connect clients, and webhooks as code with the EmailAuthn provider for Terraform and OpenTofu."
+      },
+      {
+        "slug": "manage/mcp",
+        "title": "MCP server",
+        "description": "Let a coding agent work in your dashboard: turning the MCP server on, connecting an agent, its read and write scopes, and every tool."
+      }
+    ]
+  },
+  {
+    "group": "Security",
+    "pages": [
+      {
+        "slug": "security/security-log",
+        "title": "Security log",
+        "description": "The log of every sign-in, credential change, and configuration change: what an event holds, what is never logged, every event type, and the Security page."
+      },
+      {
+        "slug": "security/export-and-streaming",
+        "title": "Export and stream events",
+        "description": "Get security events out of an instance: CSV and JSON lines exports, the instance webhook, the stdout stream, Splunk, Datadog, or Elastic, and retention."
+      },
+      {
+        "slug": "security/notices",
+        "title": "Security notices",
+        "description": "The emails that tell a user their account changed: the fifteen kinds, new-device notices, what each email shows, and the switches that turn them off."
+      },
+      {
+        "slug": "security/abuse-protection",
+        "title": "Abuse protection",
+        "description": "What stops abuse of a sign-in form: email domain rules, disposable domains, CAPTCHA, hourly email limits, lockouts, and the per-IP limit, with defaults."
+      },
+      {
+        "slug": "security/threat-model",
+        "title": "Threat model",
+        "description": "What an instance protects and how: how secrets are stored, what a publishable caller can learn, how sign-ins are bound to a browser, and what is left to you."
+      }
+    ]
+  },
+  {
+    "group": "API reference",
+    "pages": [
+      {
+        "slug": "reference",
+        "title": "API overview",
+        "description": "How to call the product API: the services, the base URL, Connect over HTTP and JSON, credentials, errors, resource names, pagination, and the OpenAPI document."
+      },
+      {
+        "slug": "reference/flow-service",
+        "title": "FlowService",
+        "description": "Signs users in, steps them up, verifies addresses, resets passwords, and links identities, one step at a time. Every method, its fields, and an example call."
+      },
+      {
+        "slug": "reference/user-service",
+        "title": "UserService",
+        "description": "Manages users. Every method, its fields, and an example call."
+      },
+      {
+        "slug": "reference/user-email-service",
+        "title": "UserEmailService",
+        "description": "A user's addresses. Every method, its fields, and an example call."
+      },
+      {
+        "slug": "reference/session-service",
+        "title": "SessionService",
+        "description": "Refreshes, inspects, and revokes sessions. Every method, its fields, and an example call."
+      },
+      {
+        "slug": "reference/password-service",
+        "title": "PasswordService",
+        "description": "Sets, changes, and removes passwords. A forgotten password is reset with a RESET_PASSWORD flow. Every method, its fields, and an example call."
+      },
+      {
+        "slug": "reference/totp-service",
+        "title": "TotpService",
+        "description": "Authenticator apps and recovery codes. A user's access token acts on its own user after a recent sign-in. Every method, its fields, and an example call."
+      },
+      {
+        "slug": "reference/passkey-service",
+        "title": "PasskeyService",
+        "description": "Registers and manages passkeys outside a sign-in. Secret key, or a user's access token for its own. Every method, its fields, and an example call."
+      },
+      {
+        "slug": "reference/social-identity-service",
+        "title": "SocialIdentityService",
+        "description": "Lists and unlinks social identities; a LINK_IDENTITY flow links one. Every method, its fields, and an example call."
+      },
+      {
+        "slug": "reference/group-service",
+        "title": "GroupService",
+        "description": "Groups and their group members. Secret key only. Group members are listed with ListUsers(group). Every method, its fields, and an example call."
+      },
+      {
+        "slug": "reference/project-config-service",
+        "title": "ProjectConfigService",
+        "description": "What a sign-in page renders for a project: its factors, branding, and CAPTCHA. Every method, its fields, and an example call."
+      },
+      {
+        "slug": "reference/errors",
+        "title": "Errors",
+        "description": "The shape of an API error, and every ErrorReason with its Connect code, HTTP status, and cause."
+      },
+      {
+        "slug": "reference/events",
+        "title": "Events",
+        "description": "Every event type and the Event payload a webhook delivery carries."
+      }
+    ]
+  }
+]

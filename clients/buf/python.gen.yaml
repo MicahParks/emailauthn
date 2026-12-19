@@ -1,0 +1,7 @@
+version: v2
+plugins:
+  - local: [uvx, --from, protoc-gen-py==0.7.0, protoc-gen-py]
+    out: .
+    opt: init_files=false
+  - local: [uvx, --from, protoc-gen-connectrpc==0.14.0, protoc-gen-connectrpc]
+    out: .

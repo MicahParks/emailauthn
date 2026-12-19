@@ -1,0 +1,5 @@
+{
+  "title": "Look up a user",
+  "rpc": "UserService.LookupUser",
+  "key": "secret"
+}

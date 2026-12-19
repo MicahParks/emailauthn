@@ -1,0 +1,60 @@
+edition = "2024";
+
+package emailauthn.dashboard.v1;
+
+import "emailauthn/dashboard/v1/connection.proto";
+
+// The MCP clients connected to the signed-in account, and the requests to connect one.
+service ConnectionService {
+  // An undecided request, for the consent page. AIP-131.
+  rpc GetAuthorization(GetAuthorizationRequest) returns (GetAuthorizationResponse);
+  // Connects the client, after a sign-in within the reauthentication window, and answers with
+  // where to send the browser. AIP-136.
+  rpc ApproveAuthorization(ApproveAuthorizationRequest) returns (ApproveAuthorizationResponse);
+  // Refuses the client and answers with where to send the browser. AIP-136.
+  rpc DenyAuthorization(DenyAuthorizationRequest) returns (DenyAuthorizationResponse);
+  // The account's connections, newest first. AIP-132.
+  rpc ListConnections(ListConnectionsRequest) returns (ListConnectionsResponse);
+  // Disconnects the client: its tokens stop working at once. AIP-135.
+  rpc DeleteConnection(DeleteConnectionRequest) returns (DeleteConnectionResponse);
+}
+
+message GetAuthorizationRequest {
+  string name = 1;
+}
+
+message GetAuthorizationResponse {
+  Authorization authorization = 1;
+}
+
+message ApproveAuthorizationRequest {
+  string name = 1;
+  // Among the scopes the client asked for. Read is granted whether listed or not.
+  repeated ConnectionScope scopes = 2;
+}
+
+message ApproveAuthorizationResponse {
+  // The client's redirect URI carrying the authorization code.
+  string redirect_uri = 1;
+}
+
+message DenyAuthorizationRequest {
+  string name = 1;
+}
+
+message DenyAuthorizationResponse {
+  // The client's redirect URI carrying `access_denied`.
+  string redirect_uri = 1;
+}
+
+message ListConnectionsRequest {}
+
+message ListConnectionsResponse {
+  repeated Connection connections = 1;
+}
+
+message DeleteConnectionRequest {
+  string name = 1;
+}
+
+message DeleteConnectionResponse {}

@@ -1,0 +1,19 @@
+edition = "2024";
+
+package emailauthn.dashboard.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// A person who signs in to the dashboard.
+message Account {
+  // `accounts/{account}`. Output only.
+  string name = 1;
+  // Output only.
+  string email = 2;
+  string display_name = 3;
+  // Output only.
+  google.protobuf.Timestamp create_time = 4;
+  // May administer the instance: owner of every project, creates projects. True for the
+  // addresses in EMAILAUTHN_ADMINS, read at start. Output only.
+  bool instance_admin = 5;
+}

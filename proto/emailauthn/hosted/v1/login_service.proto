@@ -1,0 +1,170 @@
+edition = "2024";
+
+package emailauthn.hosted.v1;
+
+import "emailauthn/v1/flow.proto";
+import "emailauthn/v1/flow_service.proto";
+import "emailauthn/v1/project_config.proto";
+import "emailauthn/v1/totp.proto";
+import "google/protobuf/timestamp.proto";
+
+// One authorization request on the hosted page.
+message Login {
+  // `logins/{login}`. Output only.
+  string name = 1;
+  // The OIDC client's display name and logo.
+  string client_name = 2;
+  string client_logo_uri = 3;
+  // The origin the user returns to, shown beneath the card.
+  string return_origin = 4;
+  emailauthn.v1.Flow flow = 5;
+  emailauthn.v1.ProjectConfig project_config = 6;
+  google.protobuf.Timestamp expire_time = 7;
+  // From `login_hint`, prefilled at IDENTIFY.
+  string login_hint = 8;
+  // The request asked for `aal2` or the client always reauthenticates.
+  bool step_up = 9;
+  // Set after DENY or an error that ends the request; the page shows it with a link back to the client.
+  string error_message = 10;
+  // The BCP 47 locale the sign-in runs in, one the instance has copy for: the first supported tag of `ui_locales`, then of `Accept-Language`, else `en`.
+  string locale = 11;
+  // Set when a public native client would be signed in by the browser session without a step: the
+  // address to confirm with ConfirmLogin before the code is issued.
+  string confirm_address = 12;
+  // Set while a flow approved from another browser waits for ContinueLogin with `confirmed`.
+  bool confirm_approval = 13;
+}
+
+// Where the browser goes once the login completes.
+message LoginCompletion {
+  // `response_mode=query`: navigate here.
+  string redirect_uri = 1;
+  // `response_mode=form_post`: build a form with these fields and POST it to `form_action`.
+  string form_action = 2;
+  repeated FormField form_fields = 3;
+}
+
+message FormField {
+  string name = 1;
+  string value = 2;
+}
+
+// An RP-initiated logout awaiting the user's word.
+message Logout {
+  // `logouts/{logout}`. Output only.
+  string name = 1;
+  // Empty when the request named no client.
+  string client_name = 2;
+  emailauthn.v1.ProjectConfig project_config = 3;
+  // The BCP 47 locale the page shows in, one the instance has copy for: the first supported tag of the request's `ui_locales`, then of `Accept-Language`, else `en`.
+  string locale = 4;
+}
+
+// Drives the hosted sign-in page an OpenID Connect authorization request lands on. Unauthenticated: the
+// login's name, carried in the page's URL, plus the binding cookie the authorization endpoint set, are
+// the credential.
+service LoginService {
+  // AIP-131.
+  rpc GetLogin(GetLoginRequest) returns (GetLoginResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  // Submits one input to the login's flow. AIP-136.
+  rpc AdvanceLogin(AdvanceLoginRequest) returns (AdvanceLoginResponse);
+  // The magic link's page. AIP-136.
+  rpc VerifyLoginLink(VerifyLoginLinkRequest) returns (VerifyLoginLinkResponse);
+  // Once the flow is DONE: issues the authorization code and answers where to send the browser. AIP-136.
+  rpc ContinueLogin(ContinueLoginRequest) returns (ContinueLoginResponse);
+  // Issues the code for `confirm_address` from the browser session. AIP-136.
+  rpc ConfirmLogin(ConfirmLoginRequest) returns (ConfirmLoginResponse);
+  // AIP-131.
+  rpc GetLogout(GetLogoutRequest) returns (GetLogoutResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  // Ends the browser session and its sessions, or declines. AIP-136.
+  rpc ConfirmLogout(ConfirmLogoutRequest) returns (ConfirmLogoutResponse);
+}
+
+message GetLoginRequest {
+  // `logins/{login}`. Required.
+  string name = 1;
+}
+
+message GetLoginResponse {
+  Login login = 1;
+}
+
+message AdvanceLoginRequest {
+  // Required.
+  string name = 1;
+  // Required. `send_email` options other than `preset` and `locale` are ignored; `start_social`'s `return_uri` is the login page.
+  emailauthn.v1.FlowInput input = 2;
+  string captcha_token = 3;
+}
+
+message AdvanceLoginResponse {
+  Login login = 1;
+  emailauthn.v1.TotpEnrollment totp_enrollment = 2;
+  repeated string recovery_codes = 3;
+  // `start_social`: the provider's authorization page. On completion with `response_mode=query`, the same as `completion.redirect_uri`.
+  string authorization_uri = 4;
+  // Set once the login completes: where to send the browser.
+  LoginCompletion completion = 5;
+}
+
+message VerifyLoginLinkRequest {
+  // Required.
+  string link_token = 1;
+  emailauthn.v1.LinkDecision decision = 2;
+}
+
+message VerifyLoginLinkResponse {
+  // Set when the link was this browser's.
+  Login login = 1;
+  emailauthn.v1.LinkApproval approval = 2;
+  bool decided = 3;
+  // For the approval page's branding.
+  emailauthn.v1.ProjectConfig project_config = 4;
+  // The BCP 47 locale of the sign-in the link belongs to, the one its email is written in. Set with `login` or `approval`.
+  string locale = 5;
+}
+
+message ContinueLoginRequest {
+  // Required.
+  string name = 1;
+  // Required while `confirm_approval` is set.
+  bool confirmed = 2;
+}
+
+message ContinueLoginResponse {
+  LoginCompletion completion = 1;
+}
+
+message ConfirmLoginRequest {
+  // Required.
+  string name = 1;
+}
+
+message ConfirmLoginResponse {
+  LoginCompletion completion = 1;
+}
+
+message GetLogoutRequest {
+  // Required.
+  string name = 1;
+}
+
+message GetLogoutResponse {
+  Logout logout = 1;
+}
+
+message ConfirmLogoutRequest {
+  // Required.
+  string name = 1;
+  // False declines: the browser session stays.
+  bool confirm = 2;
+}
+
+message ConfirmLogoutResponse {
+  // The registered post-logout redirect URI with `state`, or empty for the page's own signed-out view.
+  string redirect_uri = 1;
+}

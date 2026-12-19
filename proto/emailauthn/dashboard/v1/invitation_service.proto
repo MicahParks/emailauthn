@@ -1,0 +1,20 @@
+edition = "2024";
+
+package emailauthn.dashboard.v1;
+
+import "emailauthn/dashboard/v1/project.proto";
+
+// What the signed-in account does with an invitation addressed to it.
+service InvitationService {
+  // The signed-in account joins, when the invitation is addressed to its email. AIP-136.
+  rpc AcceptInvitation(AcceptInvitationRequest) returns (AcceptInvitationResponse);
+}
+
+message AcceptInvitationRequest {
+  // `projects/{project}/invitations/{invitation}`. Required.
+  string name = 1;
+}
+
+message AcceptInvitationResponse {
+  Project project = 1;
+}

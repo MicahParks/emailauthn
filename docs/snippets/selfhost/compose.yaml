@@ -1,0 +1,38 @@
+services:
+  emailauthn:
+    image: "micahparks/emailauthn:latest"
+    restart: "unless-stopped"
+    depends_on:
+      postgres:
+        condition: "service_healthy"
+    env_file:
+      - path: ".env"
+        required: false
+    environment:
+      EMAILAUTHN_MODE: "${EMAILAUTHN_MODE-local}"
+      EMAILAUTHN_PUBLIC_URL: "${EMAILAUTHN_PUBLIC_URL:-http://localhost:8080}"
+      EMAILAUTHN_DATABASE_URL: "postgres://emailauthn:${POSTGRES_PASSWORD:-emailauthn}@postgres:5432/emailauthn"
+    ports:
+      - "127.0.0.1:8080:8080"
+    read_only: true
+    cap_drop:
+      - "ALL"
+    security_opt:
+      - "no-new-privileges:true"
+  postgres:
+    image: "postgres:18"
+    restart: "unless-stopped"
+    attach: false
+    environment:
+      POSTGRES_USER: "emailauthn"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-${POSTGRES_PASSWORD+${POSTGRES_PASSWORD:?it is set and empty; give it a value, or remove it for the default}}emailauthn}"
+      POSTGRES_DB: "emailauthn"
+    volumes:
+      - "postgres:/var/lib/postgresql"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U emailauthn -d emailauthn"]
+      interval: "2s"
+      timeout: "3s"
+      retries: 30
+volumes:
+  postgres:

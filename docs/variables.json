@@ -1,0 +1,179 @@
+[
+  {
+    "name": "EMAILAUTHN_PUBLIC_URL",
+    "required": "always"
+  },
+  {
+    "name": "EMAILAUTHN_ADMINS",
+    "required": "outside local mode"
+  },
+  {
+    "name": "EMAILAUTHN_DATABASE_URL",
+    "secret": true,
+    "required": "always"
+  },
+  {
+    "name": "EMAILAUTHN_ENCRYPTION_KEYS",
+    "secret": true,
+    "required": "outside local mode"
+  },
+  {
+    "name": "EMAILAUTHN_MODE"
+  },
+  {
+    "name": "EMAILAUTHN_LICENSE_FREE"
+  },
+  {
+    "name": "EMAILAUTHN_LICENSE_TRIAL_START"
+  },
+  {
+    "name": "EMAILAUTHN_LICENSE_KEY",
+    "secret": true
+  },
+  {
+    "name": "EMAILAUTHN_SYSTEM_EMAIL_KIND"
+  },
+  {
+    "name": "EMAILAUTHN_SYSTEM_EMAIL_FROM_ADDRESS"
+  },
+  {
+    "name": "EMAILAUTHN_SYSTEM_EMAIL_FROM_NAME"
+  },
+  {
+    "name": "EMAILAUTHN_SYSTEM_EMAIL_REPLY_TO"
+  },
+  {
+    "name": "EMAILAUTHN_SYSTEM_EMAIL_SMTP_HOST"
+  },
+  {
+    "name": "EMAILAUTHN_SYSTEM_EMAIL_SMTP_PORT"
+  },
+  {
+    "name": "EMAILAUTHN_SYSTEM_EMAIL_SMTP_USERNAME"
+  },
+  {
+    "name": "EMAILAUTHN_SYSTEM_EMAIL_SMTP_PASSWORD",
+    "secret": true
+  },
+  {
+    "name": "EMAILAUTHN_SYSTEM_EMAIL_SMTP_SECURITY",
+    "default": "starttls"
+  },
+  {
+    "name": "EMAILAUTHN_SYSTEM_EMAIL_RESEND_API_KEY",
+    "secret": true
+  },
+  {
+    "name": "EMAILAUTHN_SYSTEM_EMAIL_SES_REGION"
+  },
+  {
+    "name": "EMAILAUTHN_SYSTEM_EMAIL_SES_ACCESS_KEY_ID"
+  },
+  {
+    "name": "EMAILAUTHN_SYSTEM_EMAIL_SES_SECRET_ACCESS_KEY",
+    "secret": true
+  },
+  {
+    "name": "EMAILAUTHN_SYSTEM_EMAIL_SES_CONFIGURATION_SET"
+  },
+  {
+    "name": "EMAILAUTHN_SYSTEM_EMAIL_MAILGUN_API_KEY",
+    "secret": true
+  },
+  {
+    "name": "EMAILAUTHN_SYSTEM_EMAIL_MAILGUN_DOMAIN"
+  },
+  {
+    "name": "EMAILAUTHN_SYSTEM_EMAIL_MAILGUN_REGION",
+    "default": "us"
+  },
+  {
+    "name": "EMAILAUTHN_SYSTEM_EMAIL_SENDGRID_API_KEY",
+    "secret": true
+  },
+  {
+    "name": "EMAILAUTHN_SYSTEM_EMAIL_POSTMARK_SERVER_TOKEN",
+    "secret": true
+  },
+  {
+    "name": "EMAILAUTHN_SYSTEM_EMAIL_POSTMARK_MESSAGE_STREAM",
+    "default": "outbound"
+  },
+  {
+    "name": "EMAILAUTHN_CAPTCHA_PROVIDER",
+    "default": "none"
+  },
+  {
+    "name": "EMAILAUTHN_CAPTCHA_SITE_KEY"
+  },
+  {
+    "name": "EMAILAUTHN_CAPTCHA_SECRET",
+    "secret": true
+  },
+  {
+    "name": "EMAILAUTHN_CLIENT_IP_HEADER"
+  },
+  {
+    "name": "EMAILAUTHN_METRICS_TOKEN",
+    "secret": true
+  },
+  {
+    "name": "EMAILAUTHN_BOOTSTRAP_TOKEN_SHA256"
+  },
+  {
+    "name": "EMAILAUTHN_MCP_ENABLED",
+    "default": "false"
+  },
+  {
+    "name": "EMAILAUTHN_MCP_ALLOW_PRIVATE_CLIENTS",
+    "default": "false"
+  },
+  {
+    "name": "EMAILAUTHN_ADMIN_MFA",
+    "default": "optional"
+  },
+  {
+    "name": "EMAILAUTHN_ADMIN_PASSWORD",
+    "default": "false"
+  },
+  {
+    "name": "EMAILAUTHN_SOCIAL_ALLOW_PRIVATE_ISSUERS",
+    "default": "false"
+  },
+  {
+    "name": "EMAILAUTHN_SECURITY_EVENTS_WEBHOOK_URL",
+    "secret": true
+  },
+  {
+    "name": "EMAILAUTHN_SECURITY_EVENTS_WEBHOOK_SECRET",
+    "secret": true
+  },
+  {
+    "name": "EMAILAUTHN_SECURITY_EVENTS_STDOUT",
+    "default": "false"
+  },
+  {
+    "name": "EMAILAUTHN_SECURITY_EVENT_RETENTION_DAYS",
+    "default": "365"
+  },
+  {
+    "name": "EMAILAUTHN_LISTEN",
+    "default": ":8080"
+  },
+  {
+    "name": "EMAILAUTHN_LOG_LEVEL",
+    "default": "info"
+  },
+  {
+    "name": "EMAILAUTHN_LOG_FORMAT",
+    "default": "json"
+  },
+  {
+    "name": "EMAILAUTHN_DATABASE_MAX_CONNS",
+    "default": "20"
+  },
+  {
+    "name": "EMAILAUTHN_SHUTDOWN_GRACE",
+    "default": "20s"
+  }
+]

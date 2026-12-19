@@ -1,0 +1,8 @@
+version: v2
+plugins:
+  - local: protoc-gen-buffa
+    out: buffa
+    opt:
+      - file_per_package=true
+      - json=true
+      - views=true

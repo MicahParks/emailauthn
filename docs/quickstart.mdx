@@ -1,0 +1,158 @@
+This page runs EmailAuthn on your machine, puts its sign-in form on a page of yours, and verifies the signed-in user's access token in your backend. It takes about five minutes and needs no email provider: the instance runs in local mode, where every email is written to its log instead of sent.
+
+You need Docker with the Compose plugin, and Node.js for the page.
+
+<Note>
+  Working with a coding agent? Install the EmailAuthn skill and let the agent
+  do these steps: see [Build with AI](/docs/build-with-ai).
+</Note>
+
+## 1. Start an instance
+
+`emailauthn setup` builds the two files that run it:
+
+```bash
+docker run --rm -p 127.0.0.1:8080:8080 micahparks/emailauthn setup
+```
+
+1. Open the link it prints, choose the license you run under, then **Local mode**, and download the files.
+2. Stop setup with Ctrl+C, since the instance uses the same port.
+3. Put `compose.yaml` and `.env` from the download in an empty directory, and start them there:
+
+```bash
+docker compose up
+```
+
+This starts EmailAuthn and PostgreSQL in local mode and prints the server's log. When the log says `server listening`, open `http://localhost:8080`.
+
+1. The sign-in page has the instance admin's address filled in, `admin@example.com`. Select **Get a code**.
+2. Read the code in the terminal, where the server wrote the email, and enter it.
+
+<Screenshot name="sign-in" alt="The dashboard's sign-in page in local mode: a note that the code is written to the server's log, and the address admin@example.com filled in above Get a code." />
+
+To skip setup, save the Compose file alone with `curl -O https://emailauthn.com/selfhost/compose.yaml`: with no `.env` beside it, `docker compose up` starts the same local mode. [Self-hosting quickstart](/docs/self-hosting/quickstart) explains local mode and what setup builds for an instance you keep.
+
+## 2. Create a project
+
+On the dashboard's first page, select **Create the Example project**. It creates a project named Example with two keys:
+
+- a **secret key**, `ea_sk_…`, shown once, for your server;
+- a **publishable key**, `ea_pk_…`, for the page.
+
+<Screenshot name="example-project" alt="The Example project card on the Projects page: the secret key with a note that it is shown once, the publishable key, and a curl command that starts a sign-in." />
+
+Copy both, then select **Open the project** and go to **API keys**:
+
+1. Under **Allowed origins**, add `http://localhost:5173`, where your page will run. A publishable key works only from the origins listed here.
+2. Copy the **Token issuer**, `http://localhost:8080/api/projects/<project>`. Your backend checks tokens against it.
+
+<Screenshot name="allowed-origins" alt="The Allowed origins section of the API keys page, listing http://localhost:5173 above the field to add another origin." />
+
+A new project offers email codes and links and lets anyone sign up. [Sign-in policy](/docs/sign-in/policy) turns on passwords, passkeys, social providers, and a second factor; the form below follows it with no change to your code.
+
+## 3. Add the sign-in form to a page
+
+Pick plain HTML or React. Both use Vite's dev server on port 5173.
+
+### Plain HTML
+
+```bash
+mkdir my-app && cd my-app
+npm init -y
+npm install vite @micahparks/emailauthn-web
+```
+
+Create two files, putting your publishable key in `main.js`:
+
+```html title="index.html"
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>My app</title>
+    <script type="module" src="/main.js"></script>
+  </head>
+  <body>
+    <emailauthn-user-button show-email></emailauthn-user-button>
+    <emailauthn-sign-in></emailauthn-sign-in>
+  </body>
+</html>
+```
+
+```js title="main.js"
+import { configure } from "@micahparks/emailauthn-web";
+
+const auth = configure({
+  baseUrl: "http://localhost:8080/api",
+  publishableKey: "ea_pk_...",
+});
+
+document.addEventListener("emailauthn-sign-in", async () => {
+  const response = await auth.session.fetch("/api/me");
+  console.log(response.status);
+});
+```
+
+Then run `npx vite`.
+
+### React
+
+```bash
+npm create vite@latest my-app -- --template react-ts
+cd my-app
+npm install @micahparks/emailauthn-react @micahparks/emailauthn-web
+```
+
+Replace `src/App.tsx`, putting your publishable key in it:
+
+```tsx title="src/App.tsx"
+import { EmailauthnProvider, SignIn, SignedIn, SignedOut, UserButton } from "@micahparks/emailauthn-react";
+
+export default function App() {
+  return (
+    <EmailauthnProvider baseUrl="http://localhost:8080/api" publishableKey="ea_pk_...">
+      <SignedIn>
+        <UserButton showEmail />
+      </SignedIn>
+      <SignedOut>
+        <SignIn />
+      </SignedOut>
+    </EmailauthnProvider>
+  );
+}
+```
+
+Then run `npm run dev`.
+
+## 4. Sign in
+
+Open `http://localhost:5173` and enter any address, such as `ada@example.com`. The form says a code is on its way. Read it in the instance's terminal, or on the Example project's **Email log** page in the dashboard, and type it in. The address has no user yet, so this sign-in creates one.
+
+<Screenshot name="sample-code" alt="The sign-in form on the sample page at its code step: a code is on its way to ada@example.com, six boxes for it, and when it expires." />
+
+<Screenshot name="email-log" alt="The Example project's Email log with the email to ada@example.com open: its code, and the email as it renders." />
+
+The email carries only a code until the project has a redirect URI for magic links to land on: [Email codes and links](/docs/sign-in/email) covers adding one.
+
+Once signed in, the user button shows the address and a menu that signs out. The session lasts across reloads: the access token lives in memory and the refresh token in `localStorage`, and the component refreshes them before they expire.
+
+<Screenshot name="sample-signed-in" alt="The sample page signed in: the user button shows ada@example.com, its menu is open on Sign out, and the form says you are signed in." />
+
+## 5. Verify the token in your backend
+
+`auth.session.fetch` sends the user's access token in the `Authorization: Bearer` header; in React, `useSession().fetch` does the same. The plain HTML page above calls `/api/me` after a sign-in. Your backend verifies the token on every request. The SDKs check its signature against the project's public keys, its issuer, and its expiry, with no call to the instance per request. Use the **Token issuer** you copied:
+
+<Snippet name="verify-access-token" />
+
+`sub` is the user's ID and `sid` the session's. A token verified this way stays valid until it expires, even if the session was revoked. Where that matters, ask the instance instead, with your secret key:
+
+<Snippet name="authenticate-session" />
+
+[Verify tokens in your backend](/docs/integrate/verify-tokens) covers both ways and every claim.
+
+## Next
+
+- [Drop-in components](/docs/integrate/components): the profile, events, redirect URIs, and keeping the refresh token in your backend's cookie.
+- [Sign-in policy](/docs/sign-in/policy): passwords, passkeys, social sign-in, and multi-factor authentication.
+- [Sign in with the product API](/docs/integrate/product-api) to run sign-in from your own server, or [OpenID Connect](/docs/integrate/openid-connect) for software you did not write.
+- Before you go live: connect an [email provider](/docs/manage/email-providers), check your [sending domain](/docs/manage/sending-domain), and [deploy](/docs/deploy) an instance you keep.

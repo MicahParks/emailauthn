@@ -1,0 +1,55 @@
+suite: routing
+templates:
+  - ingress.yaml
+  - httproute.yaml
+  - poddisruptionbudget.yaml
+  - servicemonitor.yaml
+  - tests/readyz.yaml
+values:
+  - ../ci/production-values.yaml
+tests:
+  - it: serves publicUrl's host from the Ingress
+    template: ingress.yaml
+    asserts:
+      - equal:
+          path: spec.rules[0].host
+          value: auth.example.com
+      - equal:
+          path: spec.tls[0].secretName
+          value: auth-example-com-tls
+  - it: serves publicUrl's host from the HTTPRoute
+    template: httproute.yaml
+    asserts:
+      - equal:
+          path: spec.hostnames[0]
+          value: auth.example.com
+      - equal:
+          path: spec.rules[0].backendRefs[0].port
+          value: 8080
+  - it: drops the PodDisruptionBudget for one replica
+    template: poddisruptionbudget.yaml
+    set:
+      replicaCount: 1
+    asserts:
+      - hasDocuments:
+          count: 0
+  - it: scrapes metrics with the token from the Secret
+    template: servicemonitor.yaml
+    asserts:
+      - equal:
+          path: spec.endpoints[0].authorization.credentials
+          value:
+            name: emailauthn
+            key: metrics-token
+      - equal:
+          path: spec.endpoints[0].path
+          value: /api/metrics
+  - it: tests readiness through the Service with the server's own binary
+    template: tests/readyz.yaml
+    asserts:
+      - equal:
+          path: spec.containers[0].args
+          value:
+            - healthcheck
+            - -url
+            - http://RELEASE-NAME-emailauthn:8080/api/readyz

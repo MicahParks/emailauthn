@@ -1,0 +1,14 @@
+from emailauthn.v1.group_pb import Group, GroupAutoJoin
+from emailauthn.v1.group_service_pb import CreateGroupRequest
+
+created = client.groups.create_group(
+    CreateGroupRequest(
+        group=Group(
+            display_name="Staff",
+            description="Everyone at Example.",
+            auto_join=GroupAutoJoin.DOMAINS,
+            auto_join_domains=["example.com"],
+        )
+    )
+)
+print(created.group.name)

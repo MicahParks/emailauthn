@@ -1,0 +1,5 @@
+{
+  "title": "Unlink a social identity",
+  "rpc": "SocialIdentityService.DeleteSocialIdentity",
+  "key": "secret"
+}

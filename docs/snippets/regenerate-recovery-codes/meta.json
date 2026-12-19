@@ -1,0 +1,5 @@
+{
+  "title": "Replace the recovery codes",
+  "rpc": "TotpService.RegenerateRecoveryCodes",
+  "key": "secret"
+}

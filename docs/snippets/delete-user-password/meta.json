@@ -1,0 +1,5 @@
+{
+  "title": "Remove a user's password",
+  "rpc": "PasswordService.DeleteUserPassword",
+  "key": "secret"
+}

@@ -1,0 +1,148 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "./preflight.css" layer(base);
+@import "./motion.css" layer(components);
+@import "tailwindcss/utilities.css" layer(utilities);
+@source "../../docs";
+@import "@fortawesome/fontawesome-svg-core/styles.css" layer(base);
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --spacing: 0.25rem;
+  --font-sans: var(--wa-font-family-body);
+  --font-mono: var(--wa-font-family-code);
+  --color-ink: var(--wa-color-neutral-05);
+  --color-paper: var(--wa-color-neutral-95);
+  --color-key: var(--logo-key);
+  --color-surface: var(--wa-color-surface-default);
+  --color-raised: var(--wa-color-surface-raised);
+  --color-lowered: var(--wa-color-surface-lowered);
+  --color-line: var(--wa-color-surface-border);
+  --color-body: var(--wa-color-text-normal);
+  --color-quiet: var(--wa-color-text-quiet);
+  --color-brand: var(--wa-color-brand-fill-loud);
+  --color-brand-quiet: var(--wa-color-brand-fill-quiet);
+  --color-brand-text: var(--wa-color-brand-on-quiet);
+  --color-success: var(--wa-color-success-fill-loud);
+  --color-warning: var(--wa-color-warning-fill-loud);
+  --color-warning-quiet: var(--wa-color-warning-fill-quiet);
+  --color-success-text: var(--wa-color-success-on-quiet);
+  --color-warning-text: var(--wa-color-warning-on-quiet);
+  --color-danger-text: var(--wa-color-danger-on-quiet);
+  --shadow-hard-s: var(--wa-shadow-s);
+  --default-transition-duration: var(--wa-transition-fast);
+  --default-transition-timing-function: var(--wa-transition-easing);
+}
+
+@utility line {
+  border: var(--wa-border-width-s) var(--wa-border-style) var(--wa-color-surface-border);
+}
+
+@utility line-t {
+  border-top: var(--wa-border-width-s) var(--wa-border-style) var(--wa-color-surface-border);
+}
+
+@utility line-b {
+  border-bottom: var(--wa-border-width-s) var(--wa-border-style) var(--wa-color-surface-border);
+}
+
+@utility line-l {
+  border-left: var(--wa-border-width-s) var(--wa-border-style) var(--wa-color-surface-border);
+}
+
+@utility line-r {
+  border-right: var(--wa-border-width-s) var(--wa-border-style) var(--wa-color-surface-border);
+}
+
+@utility line-y {
+  border-block: var(--wa-border-width-s) var(--wa-border-style) var(--wa-color-surface-border);
+}
+
+@utility well {
+  border-inline-start: var(--wa-border-width-m) var(--wa-border-style)
+    var(--wa-color-surface-border);
+  background-color: var(--wa-color-surface-lowered);
+}
+
+@layer components {
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5em;
+    min-height: var(--wa-form-control-height);
+    padding-inline: var(--wa-form-control-padding-inline);
+    border: var(--wa-border-width-s) var(--wa-border-style) var(--wa-color-neutral-border-loud);
+    background-color: var(--wa-color-surface-default);
+    color: var(--wa-color-text-normal);
+    font-weight: var(--wa-font-weight-action);
+    line-height: var(--wa-line-height-condensed);
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .button,
+  .lift {
+    box-shadow: var(--wa-shadow-s);
+    transition:
+      translate var(--wa-transition-fast) var(--wa-transition-easing),
+      box-shadow var(--wa-transition-fast) var(--wa-transition-easing),
+      border-color var(--wa-transition-fast) var(--wa-transition-easing);
+  }
+
+  @media (hover: hover) {
+    :is(.button, .lift):hover {
+      translate: var(--lift) var(--lift);
+      box-shadow: var(--wa-shadow-m);
+    }
+  }
+
+  :is(.button, .lift):active {
+    translate: var(--wa-shadow-offset-x-s) var(--wa-shadow-offset-y-s);
+    box-shadow: none;
+  }
+
+  .button-brand {
+    border-color: transparent;
+    background-color: var(--wa-color-brand-fill-loud);
+    color: var(--wa-color-brand-on-loud);
+  }
+
+  .button-s {
+    font-size: var(--wa-font-size-s);
+  }
+}
+
+html {
+  background: var(--wa-color-surface-default);
+  color: var(--wa-color-text-normal);
+  font-family: var(--wa-font-family-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--wa-font-family-heading);
+}
+
+body {
+  min-height: 100dvh;
+}
+
+:focus-visible {
+  outline: 2px solid var(--wa-color-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

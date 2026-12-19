@@ -1,0 +1,12 @@
+{
+  "title": "The app's configuration",
+  "files": [
+    {
+      "file": "fly.toml",
+      "lang": "toml",
+      "title": "fly.toml",
+      "source": "selfhost/fly/fly.toml",
+      "publish": "selfhost/fly/fly.toml"
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+edition = "2024";
+
+package emailauthn.v1;
+
+import "emailauthn/v1/group.proto";
+import "google/protobuf/field_mask.proto";
+
+// Groups and their group members. Secret key only. Group members are listed with `ListUsers(group)`.
+service GroupService {
+  // AIP-133.
+  rpc CreateGroup(CreateGroupRequest) returns (CreateGroupResponse);
+  // AIP-131.
+  rpc GetGroup(GetGroupRequest) returns (GetGroupResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  // Ordered by display name. AIP-132.
+  rpc ListGroups(ListGroupsRequest) returns (ListGroupsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  // AIP-134.
+  rpc UpdateGroup(UpdateGroupRequest) returns (UpdateGroupResponse);
+  // Refused while an OIDC client admits only listed groups and this is one of them. AIP-135.
+  rpc DeleteGroup(DeleteGroupRequest) returns (DeleteGroupResponse);
+  // Adds up to 100 users; already a group member is not an error. AIP-136.
+  rpc AddGroupMembers(AddGroupMembersRequest) returns (AddGroupMembersResponse);
+  // Removes up to 100 users; not a group member is not an error. AIP-136.
+  rpc RemoveGroupMembers(RemoveGroupMembersRequest) returns (RemoveGroupMembersResponse);
+}
+
+message CreateGroupRequest {
+  // Required.
+  Group group = 1;
+  // AIP-155.
+  string request_id = 2;
+}
+
+message CreateGroupResponse {
+  Group group = 1;
+}
+
+message GetGroupRequest {
+  // `projects/{project}/groups/{group}`. Required.
+  string name = 1;
+}
+
+message GetGroupResponse {
+  Group group = 1;
+}
+
+message ListGroupsRequest {
+  // At most 200. Defaults to 50.
+  int32 page_size = 1;
+  string page_token = 2;
+}
+
+message ListGroupsResponse {
+  repeated Group groups = 1;
+  string next_page_token = 2;
+}
+
+message UpdateGroupRequest {
+  // Required.
+  Group group = 1;
+  // Paths among `display_name`, `description`, `auto_join`, `auto_join_domains`. Required.
+  google.protobuf.FieldMask update_mask = 2;
+}
+
+message UpdateGroupResponse {
+  Group group = 1;
+}
+
+message DeleteGroupRequest {
+  // `projects/{project}/groups/{group}`. Required.
+  string name = 1;
+}
+
+message DeleteGroupResponse {}
+
+message AddGroupMembersRequest {
+  // `projects/{project}/groups/{group}`. Required.
+  string group = 1;
+  // `projects/{project}/users/{user}`, 1 to 100. Required.
+  repeated string users = 2;
+}
+
+message AddGroupMembersResponse {
+  Group group = 1;
+}
+
+message RemoveGroupMembersRequest {
+  // `projects/{project}/groups/{group}`. Required.
+  string group = 1;
+  // `projects/{project}/users/{user}`, 1 to 100. Required.
+  repeated string users = 2;
+}
+
+message RemoveGroupMembersResponse {
+  Group group = 1;
+}

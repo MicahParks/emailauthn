@@ -1,0 +1,12 @@
+{
+  "title": "The service",
+  "files": [
+    {
+      "file": "service.yaml",
+      "lang": "yaml",
+      "title": "service.yaml",
+      "source": "selfhost/cloudrun/service.yaml",
+      "publish": "selfhost/cloudrun/service.yaml"
+    }
+  ]
+}

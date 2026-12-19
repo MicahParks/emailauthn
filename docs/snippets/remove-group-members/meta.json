@@ -1,0 +1,5 @@
+{
+  "title": "Remove members from a group",
+  "rpc": "GroupService.RemoveGroupMembers",
+  "key": "secret"
+}

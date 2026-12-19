@@ -1,0 +1,7 @@
+{
+  "enrollment": {
+    "secret": "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP",
+    "otpauthUri": "otpauth://totp/Example:ada%40example.com?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=Example&algorithm=SHA1&digits=6&period=30",
+    "expireTime": "2026-11-10T09:22:03.118204Z"
+  }
+}

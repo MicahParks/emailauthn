@@ -1,0 +1,73 @@
+{
+  "flow": {
+    "name": "projects/01a1be04-5890-7fe1-9d57-c81c4dada859/flows/01a1be04-80c9-7dec-8bb4-f525f36710f9",
+    "intent": "FLOW_INTENT_SIGN_IN",
+    "state": "FLOW_STATE_COMPLETED",
+    "step": "FLOW_STEP_DONE",
+    "createTime": "2026-11-09T01:55:28.585907Z",
+    "expireTime": "2026-11-09T02:25:28.585907Z",
+    "email": "ada@example.com",
+    "requiredAal": 1,
+    "amr": [
+      "email"
+    ],
+    "remainingAttempts": 10,
+    "skippable": false,
+    "captchaRequired": false,
+    "approvedElsewhere": false
+  },
+  "result": {
+    "user": {
+      "name": "projects/01a1be04-5890-7fe1-9d57-c81c4dada859/users/01a1be04-8115-74e4-ba7b-cc8079db2e6e",
+      "email": "ada@example.com",
+      "emailVerifyTime": "2026-11-09T01:55:41.660963Z",
+      "externalId": "",
+      "metadata": {},
+      "customClaims": {},
+      "blocked": false,
+      "createTime": "2026-11-09T01:55:41.660963Z",
+      "updateTime": "2026-11-09T01:55:41.660963Z",
+      "lastSignInTime": "2026-11-09T01:55:41.660963Z",
+      "displayName": "",
+      "emails": [
+        {
+          "name": "projects/01a1be04-5890-7fe1-9d57-c81c4dada859/users/01a1be04-8115-74e4-ba7b-cc8079db2e6e/emails/01a1be04-8115-74e4-ba7b-cc8079db2e6f",
+          "address": "ada@example.com",
+          "verifyTime": "2026-11-09T01:55:41.660963Z",
+          "primary": true,
+          "createTime": "2026-11-09T01:55:41.660963Z",
+          "source": "USER_EMAIL_SOURCE_SIGN_IN"
+        }
+      ],
+      "groups": [
+        "projects/01a1be04-5890-7fe1-9d57-c81c4dada859/groups/01a1be06-3c1d-7b2e-8f4a-5d6e7f8a9b0c"
+      ],
+      "credentials": {
+        "passwordSet": false,
+        "passwordChangeRequired": false,
+        "totpEnrolled": false,
+        "passkeyCount": 0,
+        "recoveryCodesRemaining": 0,
+        "mfaEnrolled": false
+      }
+    },
+    "userCreated": true,
+    "session": {
+      "name": "projects/01a1be04-5890-7fe1-9d57-c81c4dada859/users/01a1be04-8115-74e4-ba7b-cc8079db2e6e/sessions/01a1be04-8116-7166-bfd2-b8a8f80b6405",
+      "createTime": "2026-11-09T01:55:41.660963Z",
+      "lastRefreshTime": "2026-11-09T01:55:41.660963Z",
+      "expireTime": "2026-12-09T01:55:41.662087Z",
+      "ipAddress": "203.0.113.7",
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)",
+      "amr": [
+        "email"
+      ],
+      "aal": 1,
+      "authTime": "2026-11-09T01:55:41.660963Z",
+      "oidcClientId": ""
+    },
+    "accessToken": "eyJhbGciOiJSUzI1NiIsImtpZCI6IjAxYTFiZTA0LTU4OTEtNzE5Ny05OWQ5LTE0MDgyMDdlZDI5YyIsInR5cCI6ImF0K2p3dCJ9...",
+    "accessTokenExpireTime": "2026-11-09T02:05:41.663519581Z",
+    "refreshToken": "ea_rt_AaG-BIEWcWa_0rio-AAAAAAx3k..."
+  }
+}

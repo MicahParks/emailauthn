@@ -1,0 +1,84 @@
+{
+  "users": [
+    {
+      "name": "projects/01a1be04-5890-7fe1-9d57-c81c4dada859/users/01a1be05-2298-765a-a7ce-4262890a73bb",
+      "email": "linus@example.com",
+      "emailVerifyTime": "2026-11-09T01:56:10.008280Z",
+      "externalId": "usr_1042",
+      "metadata": {
+        "plan": "pro"
+      },
+      "customClaims": {
+        "role": "admin"
+      },
+      "blocked": false,
+      "createTime": "2026-11-09T01:56:10.008305Z",
+      "updateTime": "2026-11-09T01:56:10.008305Z",
+      "displayName": "",
+      "emails": [
+        {
+          "name": "projects/01a1be04-5890-7fe1-9d57-c81c4dada859/users/01a1be05-2298-765a-a7ce-4262890a73bb/emails/01a1be05-2298-765a-a7ce-4262890a73bc",
+          "address": "linus@example.com",
+          "verifyTime": "2026-11-09T01:56:10.008280Z",
+          "primary": true,
+          "createTime": "2026-11-09T01:56:10.008305Z",
+          "source": "USER_EMAIL_SOURCE_API"
+        }
+      ],
+      "groups": [
+        "projects/01a1be04-5890-7fe1-9d57-c81c4dada859/groups/01a1be06-3c1d-7b2e-8f4a-5d6e7f8a9b0c"
+      ],
+      "credentials": {
+        "passwordSet": false,
+        "passwordChangeRequired": false,
+        "totpEnrolled": false,
+        "passkeyCount": 0,
+        "recoveryCodesRemaining": 0,
+        "mfaEnrolled": false
+      }
+    },
+    {
+      "name": "projects/01a1be04-5890-7fe1-9d57-c81c4dada859/users/01a1be04-8115-74e4-ba7b-cc8079db2e6e",
+      "email": "ada@example.com",
+      "emailVerifyTime": "2026-11-09T01:55:41.660963Z",
+      "externalId": "",
+      "metadata": {},
+      "customClaims": {},
+      "blocked": false,
+      "createTime": "2026-11-09T01:55:41.660963Z",
+      "updateTime": "2026-11-09T01:55:41.660963Z",
+      "lastSignInTime": "2026-11-09T01:55:41.660963Z",
+      "displayName": "",
+      "emails": [
+        {
+          "name": "projects/01a1be04-5890-7fe1-9d57-c81c4dada859/users/01a1be04-8115-74e4-ba7b-cc8079db2e6e/emails/01a1be04-8115-74e4-ba7b-cc8079db2e6f",
+          "address": "ada@example.com",
+          "verifyTime": "2026-11-09T01:55:41.660963Z",
+          "primary": true,
+          "createTime": "2026-11-09T01:55:41.660963Z",
+          "source": "USER_EMAIL_SOURCE_SIGN_IN"
+        },
+        {
+          "name": "projects/01a1be04-5890-7fe1-9d57-c81c4dada859/users/01a1be04-8115-74e4-ba7b-cc8079db2e6e/emails/01a1be09-6f4a-7e5b-9c7d-8a9b0c1d2e3f",
+          "address": "ada@work.example",
+          "verifyTime": "2026-11-09T01:55:41.660963Z",
+          "primary": false,
+          "createTime": "2026-11-09T01:55:41.660963Z",
+          "source": "USER_EMAIL_SOURCE_SELF"
+        }
+      ],
+      "groups": [
+        "projects/01a1be04-5890-7fe1-9d57-c81c4dada859/groups/01a1be06-3c1d-7b2e-8f4a-5d6e7f8a9b0c"
+      ],
+      "credentials": {
+        "passwordSet": false,
+        "passwordChangeRequired": false,
+        "totpEnrolled": false,
+        "passkeyCount": 0,
+        "recoveryCodesRemaining": 0,
+        "mfaEnrolled": false
+      }
+    }
+  ],
+  "nextPageToken": "AaG-BIEVdOS6e8yAedsubg"
+}

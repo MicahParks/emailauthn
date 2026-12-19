@@ -1,0 +1,5 @@
+{
+  "title": "Add members to a group",
+  "rpc": "GroupService.AddGroupMembers",
+  "key": "secret"
+}

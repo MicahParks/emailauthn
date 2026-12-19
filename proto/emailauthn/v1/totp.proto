@@ -1,0 +1,25 @@
+edition = "2024";
+
+package emailauthn.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// A user's confirmed authenticator app. One per user.
+message TotpFactor {
+  // `projects/{project}/users/{user}/totpFactor`. Output only.
+  string name = 1;
+  // Output only.
+  google.protobuf.Timestamp confirm_time = 2;
+  // Output only.
+  google.protobuf.Timestamp last_use_time = 3;
+}
+
+// An enrollment awaiting its first code. Ten minutes.
+message TotpEnrollment {
+  // Base32 without padding, for manual entry.
+  string secret = 1;
+  // `otpauth://totp/{issuer}:{email}?secret=…&issuer={issuer}&algorithm=SHA1&digits=6&period=30`, the
+  // issuer being the project's product name. Render as a QR code.
+  string otpauth_uri = 2;
+  google.protobuf.Timestamp expire_time = 3;
+}

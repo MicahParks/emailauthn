@@ -1,0 +1,5 @@
+{
+  "title": "Remove an address",
+  "rpc": "UserEmailService.DeleteUserEmail",
+  "key": "secret"
+}

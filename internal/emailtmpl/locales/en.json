@@ -1,0 +1,179 @@
+{
+  "purposes": {
+    "sign_in": {
+      "subject": "Sign in to {product}",
+      "preheader": "Finish signing in to {product}.",
+      "heading": "Sign in to {product}",
+      "body": "Use the code below to finish signing in.",
+      "linkBody": "Use the button below to finish signing in.",
+      "codeCaption": "Your sign-in code",
+      "buttonLabel": "Sign in",
+      "linkCaption": "Or sign in with one click:",
+      "linkFallback": "If the button doesn't work, copy this link into your browser:",
+      "expiryNote": "This expires in {minutes} minutes and works once.",
+      "safetyNote": "If you didn't ask to sign in, you can ignore this email. Never share or forward it."
+    },
+    "sign_up": {
+      "subject": "Welcome to {product}",
+      "preheader": "Confirm your email to finish creating your {product} account.",
+      "heading": "Create your {product} account",
+      "body": "Use the code below to confirm your email address and finish signing up.",
+      "linkBody": "Use the button below to confirm your email address and finish signing up.",
+      "codeCaption": "Your confirmation code",
+      "buttonLabel": "Create account",
+      "linkCaption": "Or finish with one click:",
+      "linkFallback": "If the button doesn't work, copy this link into your browser:",
+      "expiryNote": "This expires in {minutes} minutes and works once.",
+      "safetyNote": "If you didn't sign up for {product}, you can ignore this email. Never share or forward it."
+    },
+    "verify_email": {
+      "subject": "Verify your email for {product}",
+      "preheader": "Confirm this address belongs to you.",
+      "heading": "Verify your email address",
+      "body": "Use the code below to confirm this address belongs to you.",
+      "linkBody": "Use the button below to confirm this address belongs to you.",
+      "codeCaption": "Your verification code",
+      "buttonLabel": "Verify email",
+      "linkCaption": "Or verify with one click:",
+      "linkFallback": "If the button doesn't work, copy this link into your browser:",
+      "expiryNote": "This expires in {minutes} minutes and works once.",
+      "safetyNote": "If you didn't request this, you can ignore this email. Never share or forward it."
+    },
+    "reset_password": {
+      "subject": "Reset your {product} password",
+      "preheader": "Confirm it's you to choose a new password.",
+      "heading": "Reset your password",
+      "body": "Use the code below to confirm it's you, then choose a new password.",
+      "linkBody": "Use the button below to confirm it's you, then choose a new password.",
+      "codeCaption": "Your reset code",
+      "buttonLabel": "Reset password",
+      "linkCaption": "Or continue with one click:",
+      "linkFallback": "If the button doesn't work, copy this link into your browser:",
+      "expiryNote": "This expires in {minutes} minutes and works once.",
+      "safetyNote": "If you didn't ask to reset your password, you can ignore this email and your password stays the same. Never share or forward this email."
+    },
+    "reauthenticate": {
+      "subject": "Confirm it's you on {product}",
+      "preheader": "One more step to confirm your request.",
+      "heading": "Confirm it's you",
+      "body": "Use the code below to confirm the action you just started.",
+      "linkBody": "Use the button below to confirm the action you just started.",
+      "codeCaption": "Your confirmation code",
+      "buttonLabel": "Confirm",
+      "linkCaption": "Or confirm with one click:",
+      "linkFallback": "If the button doesn't work, copy this link into your browser:",
+      "expiryNote": "This expires in {minutes} minutes and works once.",
+      "safetyNote": "If you didn't start this, ignore this email and nothing will change. Never share or forward it."
+    },
+    "confirm_link": {
+      "subject": "Confirm your {product} account",
+      "preheader": "Confirm this account is yours to finish signing in.",
+      "heading": "Confirm this account is yours",
+      "body": "This email address already has an account with {product}. Use the code below to confirm the account is yours and connect the sign-in method you just used.",
+      "codeCaption": "Your confirmation code",
+      "expiryNote": "This expires in {minutes} minutes and works once.",
+      "safetyNote": "If you didn't just try to sign in, ignore this email and nothing will be connected. Never share or forward it."
+    },
+    "invitation": {
+      "subject": "You're invited to {product}",
+      "preheader": "Accept your invitation to {product}.",
+      "heading": "You're invited to {product}",
+      "linkBody": "You've been invited to join {product}. Use the button below to sign in and get started.",
+      "buttonLabel": "Accept invitation",
+      "linkFallback": "If the button doesn't work, copy this link into your browser:",
+      "safetyNote": "If you weren't expecting this invitation, you can ignore this email."
+    }
+  },
+  "securityNotice": {
+    "reassurance": "If this was you, there's nothing more to do.",
+    "warning": "If this wasn't you, someone else may be able to get into your account. Sign in to {product} and review your sign-in methods right away.",
+    "warningSupport": "If this wasn't you, someone else may be able to get into your account. Contact {product} support right away.",
+    "supportLabel": "Contact support",
+    "administrator": "An administrator of {product} made this change.",
+    "administratorWarning": "If you didn't expect it, sign in to {product} and review your sign-in methods.",
+    "administratorSupport": "If you didn't expect it, contact {product} support.",
+    "when": "When",
+    "device": "Device",
+    "deviceOn": "{browser} on {os}",
+    "ipAddress": "IP address",
+    "passkey": "Passkey",
+    "recoveryCodesLeft": "Recovery codes left",
+    "kinds": {
+      "password_changed": {
+        "subject": "Your {product} password was changed",
+        "heading": "Your password was changed",
+        "body": "The password for your {product} account was just changed."
+      },
+      "password_removed": {
+        "subject": "Your {product} password was removed",
+        "heading": "Your password was removed",
+        "body": "The password was removed from your {product} account. You can no longer sign in with a password."
+      },
+      "email_added": {
+        "subject": "An email address was added to your {product} account",
+        "heading": "An email address was added",
+        "body": "{email} was added to your {product} account and can now be used to sign in."
+      },
+      "email_removed": {
+        "subject": "An email address was removed from your {product} account",
+        "heading": "An email address was removed",
+        "body": "{email} was removed from your {product} account and can no longer be used to sign in."
+      },
+      "email_changed": {
+        "subject": "The email for your {product} account was changed",
+        "heading": "Your email was changed",
+        "body": "The email for your {product} account is now {email}. This address was removed from your account and can no longer be used to sign in."
+      },
+      "primary_email_changed": {
+        "subject": "The primary email for your {product} account was changed",
+        "heading": "Your primary email was changed",
+        "body": "The primary email for your {product} account is now {email}. This address is still on your account and can still be used to sign in."
+      },
+      "totp_enrolled": {
+        "subject": "An authenticator app was added to your {product} account",
+        "heading": "An authenticator app was added",
+        "body": "An authenticator app was set up for your {product} account. You'll be asked for a code from it when you sign in."
+      },
+      "totp_removed": {
+        "subject": "The authenticator app was removed from your {product} account",
+        "heading": "Your authenticator app was removed",
+        "body": "The authenticator app was removed from your {product} account. Signing in no longer asks for a code from it."
+      },
+      "recovery_code_used": {
+        "subject": "A recovery code was used on your {product} account",
+        "heading": "A recovery code was used",
+        "body": "A recovery code was used to sign in to your {product} account. Each recovery code works once."
+      },
+      "recovery_codes_regenerated": {
+        "subject": "New recovery codes were created for your {product} account",
+        "heading": "New recovery codes were created",
+        "body": "New recovery codes were created for your {product} account. The old codes no longer work."
+      },
+      "passkey_added": {
+        "subject": "A passkey was added to your {product} account",
+        "heading": "A passkey was added",
+        "body": "A passkey was added to your {product} account and can now be used to sign in."
+      },
+      "passkey_removed": {
+        "subject": "A passkey was removed from your {product} account",
+        "heading": "A passkey was removed",
+        "body": "A passkey was removed from your {product} account and can no longer be used to sign in."
+      },
+      "social_linked": {
+        "subject": "{provider} was connected to your {product} account",
+        "heading": "{provider} was connected",
+        "body": "{provider} was connected to your {product} account. You can now sign in with {provider}."
+      },
+      "social_unlinked": {
+        "subject": "{provider} was disconnected from your {product} account",
+        "heading": "{provider} was disconnected",
+        "body": "{provider} was disconnected from your {product} account. You can no longer sign in with {provider}."
+      },
+      "new_device": {
+        "subject": "New sign-in to your {product} account",
+        "heading": "New sign-in to your account",
+        "body": "There was a new sign-in to your {product} account from a device we haven't seen before."
+      }
+    }
+  }
+}

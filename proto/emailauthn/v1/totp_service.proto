@@ -1,0 +1,56 @@
+edition = "2024";
+
+package emailauthn.v1;
+
+import "emailauthn/v1/totp.proto";
+
+// Authenticator apps and recovery codes. A user's access token acts on its own user after a recent sign-in.
+service TotpService {
+  // Replaces any pending enrollment. Secret key or user. AIP-136.
+  rpc BeginTotpEnrollment(BeginTotpEnrollmentRequest) returns (BeginTotpEnrollmentResponse);
+  // Confirms with a code; replaces a confirmed factor. Secret key or user. AIP-136.
+  rpc ConfirmTotpEnrollment(ConfirmTotpEnrollmentRequest) returns (ConfirmTotpEnrollmentResponse);
+  // Secret key or user (assurance 2). AIP-135.
+  rpc DeleteTotpFactor(DeleteTotpFactorRequest) returns (DeleteTotpFactorResponse);
+  // Replaces all ten codes. Secret key or user (assurance 2). AIP-136.
+  rpc RegenerateRecoveryCodes(RegenerateRecoveryCodesRequest) returns (RegenerateRecoveryCodesResponse);
+}
+
+message BeginTotpEnrollmentRequest {
+  // `projects/{project}/users/{user}`. Required.
+  string parent = 1;
+}
+
+message BeginTotpEnrollmentResponse {
+  TotpEnrollment enrollment = 1;
+}
+
+message ConfirmTotpEnrollmentRequest {
+  // `projects/{project}/users/{user}`. Required.
+  string parent = 1;
+  // Required.
+  string code = 2;
+}
+
+message ConfirmTotpEnrollmentResponse {
+  TotpFactor totp_factor = 1;
+  // Set when this is the user's first second factor. Shown once.
+  repeated string recovery_codes = 2;
+}
+
+message DeleteTotpFactorRequest {
+  // `projects/{project}/users/{user}/totpFactor`. Required.
+  string name = 1;
+}
+
+message DeleteTotpFactorResponse {}
+
+message RegenerateRecoveryCodesRequest {
+  // `projects/{project}/users/{user}`. Required.
+  string parent = 1;
+}
+
+message RegenerateRecoveryCodesResponse {
+  // Ten codes, `xxxx-xxxx-xxxx-xxxx`. Shown once.
+  repeated string recovery_codes = 1;
+}

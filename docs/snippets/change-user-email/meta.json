@@ -1,0 +1,5 @@
+{
+  "title": "Change a user's address",
+  "rpc": "UserEmailService.ChangeUserEmail",
+  "key": "secret"
+}

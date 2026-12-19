@@ -1,0 +1,179 @@
+{
+  "purposes": {
+    "sign_in": {
+      "subject": "Faça login em {product}",
+      "preheader": "Conclua seu login em {product}.",
+      "heading": "Faça login em {product}",
+      "body": "Use o código abaixo para concluir o login.",
+      "linkBody": "Use o botão abaixo para concluir o login.",
+      "codeCaption": "Seu código de login",
+      "buttonLabel": "Entrar",
+      "linkCaption": "Ou entre com um clique:",
+      "linkFallback": "Se o botão não funcionar, copie e cole este link no seu navegador:",
+      "expiryNote": "Expira em {minutes} minutos e só pode ser usado uma vez.",
+      "safetyNote": "Se você não solicitou o login, pode ignorar este e-mail. Nunca compartilhe nem encaminhe esta mensagem."
+    },
+    "sign_up": {
+      "subject": "Boas-vindas a {product}",
+      "preheader": "Confirme seu e-mail para concluir a criação da sua conta em {product}.",
+      "heading": "Crie sua conta em {product}",
+      "body": "Use o código abaixo para confirmar seu endereço de e-mail e concluir o cadastro.",
+      "linkBody": "Use o botão abaixo para confirmar seu endereço de e-mail e concluir o cadastro.",
+      "codeCaption": "Seu código de confirmação",
+      "buttonLabel": "Criar conta",
+      "linkCaption": "Ou conclua com um clique:",
+      "linkFallback": "Se o botão não funcionar, copie e cole este link no seu navegador:",
+      "expiryNote": "Expira em {minutes} minutos e só pode ser usado uma vez.",
+      "safetyNote": "Se você não se cadastrou em {product}, pode ignorar este e-mail. Nunca compartilhe nem encaminhe esta mensagem."
+    },
+    "verify_email": {
+      "subject": "Verifique seu e-mail em {product}",
+      "preheader": "Confirme que este endereço pertence a você.",
+      "heading": "Verifique seu endereço de e-mail",
+      "body": "Use o código abaixo para confirmar que este endereço pertence a você.",
+      "linkBody": "Use o botão abaixo para confirmar que este endereço pertence a você.",
+      "codeCaption": "Seu código de verificação",
+      "buttonLabel": "Verificar e-mail",
+      "linkCaption": "Ou verifique com um clique:",
+      "linkFallback": "Se o botão não funcionar, copie e cole este link no seu navegador:",
+      "expiryNote": "Expira em {minutes} minutos e só pode ser usado uma vez.",
+      "safetyNote": "Se você não fez essa solicitação, pode ignorar este e-mail. Nunca compartilhe nem encaminhe esta mensagem."
+    },
+    "reset_password": {
+      "subject": "Redefina sua senha em {product}",
+      "preheader": "Confirme que é você para escolher uma nova senha.",
+      "heading": "Redefina sua senha",
+      "body": "Use o código abaixo para confirmar que é você e, em seguida, escolha uma nova senha.",
+      "linkBody": "Use o botão abaixo para confirmar que é você e, em seguida, escolha uma nova senha.",
+      "codeCaption": "Seu código de redefinição",
+      "buttonLabel": "Redefinir senha",
+      "linkCaption": "Ou continue com um clique:",
+      "linkFallback": "Se o botão não funcionar, copie e cole este link no seu navegador:",
+      "expiryNote": "Expira em {minutes} minutos e só pode ser usado uma vez.",
+      "safetyNote": "Se você não pediu para redefinir sua senha, pode ignorar este e-mail e ela continuará a mesma. Nunca compartilhe nem encaminhe esta mensagem."
+    },
+    "reauthenticate": {
+      "subject": "Confirme que é você em {product}",
+      "preheader": "Falta só uma etapa para confirmar sua solicitação.",
+      "heading": "Confirme que é você",
+      "body": "Use o código abaixo para confirmar a ação que você acabou de iniciar.",
+      "linkBody": "Use o botão abaixo para confirmar a ação que você acabou de iniciar.",
+      "codeCaption": "Seu código de confirmação",
+      "buttonLabel": "Confirmar",
+      "linkCaption": "Ou confirme com um clique:",
+      "linkFallback": "Se o botão não funcionar, copie e cole este link no seu navegador:",
+      "expiryNote": "Expira em {minutes} minutos e só pode ser usado uma vez.",
+      "safetyNote": "Se não foi você quem iniciou esta ação, ignore este e-mail e nada será alterado. Nunca compartilhe nem encaminhe esta mensagem."
+    },
+    "confirm_link": {
+      "subject": "Confirme sua conta em {product}",
+      "preheader": "Confirme que esta conta é sua para concluir o login.",
+      "heading": "Confirme que esta conta é sua",
+      "body": "Já existe uma conta em {product} com este endereço de e-mail. Use o código abaixo para confirmar que ela é sua e conectar o método de login que você acabou de usar.",
+      "codeCaption": "Seu código de confirmação",
+      "expiryNote": "Expira em {minutes} minutos e só pode ser usado uma vez.",
+      "safetyNote": "Se você não acabou de tentar fazer login, ignore este e-mail e nada será conectado. Nunca compartilhe nem encaminhe esta mensagem."
+    },
+    "invitation": {
+      "subject": "Você recebeu um convite para {product}",
+      "preheader": "Aceite seu convite para {product}.",
+      "heading": "Você recebeu um convite para {product}",
+      "linkBody": "Você recebeu um convite para participar de {product}. Use o botão abaixo para fazer login e começar.",
+      "buttonLabel": "Aceitar convite",
+      "linkFallback": "Se o botão não funcionar, copie e cole este link no seu navegador:",
+      "safetyNote": "Se você não esperava este convite, pode ignorar este e-mail."
+    }
+  },
+  "securityNotice": {
+    "reassurance": "Se foi você, não é preciso fazer mais nada.",
+    "warning": "Se não foi você, outra pessoa pode ter acesso à sua conta. Faça login em {product} e revise seus métodos de login imediatamente.",
+    "warningSupport": "Se não foi você, outra pessoa pode ter acesso à sua conta. Entre em contato com o suporte de {product} imediatamente.",
+    "supportLabel": "Falar com o suporte",
+    "administrator": "Um administrador de {product} fez esta alteração.",
+    "administratorWarning": "Se você não esperava por isso, faça login em {product} e revise seus métodos de login.",
+    "administratorSupport": "Se você não esperava por isso, entre em contato com o suporte de {product}.",
+    "when": "Data e hora",
+    "device": "Dispositivo",
+    "deviceOn": "{browser} no {os}",
+    "ipAddress": "Endereço IP",
+    "passkey": "Chave de acesso",
+    "recoveryCodesLeft": "Códigos restantes",
+    "kinds": {
+      "password_changed": {
+        "subject": "Sua senha de {product} foi alterada",
+        "heading": "Sua senha foi alterada",
+        "body": "A senha da sua conta em {product} acabou de ser alterada."
+      },
+      "password_removed": {
+        "subject": "Sua senha de {product} foi removida",
+        "heading": "Sua senha foi removida",
+        "body": "A senha foi removida da sua conta em {product}. Você não pode mais fazer login com senha."
+      },
+      "email_added": {
+        "subject": "Um endereço de e-mail foi adicionado à sua conta em {product}",
+        "heading": "Um endereço de e-mail foi adicionado",
+        "body": "O endereço {email} foi adicionado à sua conta em {product} e já pode ser usado para fazer login."
+      },
+      "email_removed": {
+        "subject": "Um endereço de e-mail foi removido da sua conta em {product}",
+        "heading": "Um endereço de e-mail foi removido",
+        "body": "O endereço {email} foi removido da sua conta em {product} e não pode mais ser usado para fazer login."
+      },
+      "email_changed": {
+        "subject": "O e-mail da sua conta em {product} foi alterado",
+        "heading": "Seu e-mail foi alterado",
+        "body": "O e-mail da sua conta em {product} agora é {email}. Este endereço foi removido da sua conta e não pode mais ser usado para fazer login."
+      },
+      "primary_email_changed": {
+        "subject": "O e-mail principal da sua conta em {product} foi alterado",
+        "heading": "Seu e-mail principal foi alterado",
+        "body": "O e-mail principal da sua conta em {product} agora é {email}. Este endereço continua na sua conta e ainda pode ser usado para fazer login."
+      },
+      "totp_enrolled": {
+        "subject": "Um app autenticador foi adicionado à sua conta em {product}",
+        "heading": "Um app autenticador foi adicionado",
+        "body": "Um app autenticador foi configurado para sua conta em {product}. Ao fazer login, você precisará informar um código desse app."
+      },
+      "totp_removed": {
+        "subject": "O app autenticador foi removido da sua conta em {product}",
+        "heading": "Seu app autenticador foi removido",
+        "body": "O app autenticador foi removido da sua conta em {product}. O login não pedirá mais um código desse app."
+      },
+      "recovery_code_used": {
+        "subject": "Um código de recuperação foi usado na sua conta em {product}",
+        "heading": "Um código de recuperação foi usado",
+        "body": "Um código de recuperação foi usado para fazer login na sua conta em {product}. Cada código de recuperação funciona uma única vez."
+      },
+      "recovery_codes_regenerated": {
+        "subject": "Novos códigos de recuperação foram criados para sua conta em {product}",
+        "heading": "Novos códigos de recuperação foram criados",
+        "body": "Novos códigos de recuperação foram criados para sua conta em {product}. Os códigos antigos não funcionam mais."
+      },
+      "passkey_added": {
+        "subject": "Uma chave de acesso foi adicionada à sua conta em {product}",
+        "heading": "Uma chave de acesso foi adicionada",
+        "body": "Uma chave de acesso foi adicionada à sua conta em {product} e já pode ser usada para fazer login."
+      },
+      "passkey_removed": {
+        "subject": "Uma chave de acesso foi removida da sua conta em {product}",
+        "heading": "Uma chave de acesso foi removida",
+        "body": "Uma chave de acesso foi removida da sua conta em {product} e não pode mais ser usada para fazer login."
+      },
+      "social_linked": {
+        "subject": "{provider} foi conectado à sua conta em {product}",
+        "heading": "{provider} foi conectado",
+        "body": "{provider} foi conectado à sua conta em {product}. Agora você pode fazer login com {provider}."
+      },
+      "social_unlinked": {
+        "subject": "{provider} foi desconectado da sua conta em {product}",
+        "heading": "{provider} foi desconectado",
+        "body": "{provider} foi desconectado da sua conta em {product}. Você não pode mais fazer login com {provider}."
+      },
+      "new_device": {
+        "subject": "Novo login na sua conta em {product}",
+        "heading": "Novo login na sua conta",
+        "body": "Sua conta em {product} acabou de receber um login de um dispositivo que ainda não tínhamos visto."
+      }
+    }
+  }
+}

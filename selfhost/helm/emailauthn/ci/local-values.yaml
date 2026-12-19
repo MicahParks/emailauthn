@@ -1,0 +1,15 @@
+publicUrl: http://localhost:8080
+admins:
+  - admin@example.com
+license:
+  free: community
+env:
+  EMAILAUTHN_MODE: local
+secret:
+  data:
+    encryption-keys: 7sJ0n0bAZbBexkd9w2V1wqWJgvJK4hG8nUa9o0Wb3yE=
+postgresql:
+  enabled: true
+  password: ci-only-password
+  storage:
+    size: 1Gi

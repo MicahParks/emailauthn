@@ -1,0 +1,92 @@
+Deploy EmailAuthn on Kubernetes 1.30 or later from plain manifests with Kustomize, for Argo CD, Flux, or `kubectl apply -k`. A base holds what every install shares; the production overlay adds your settings and an Ingress or an HTTPRoute, and a local overlay runs local mode with its own PostgreSQL, to try it.
+
+## Files
+
+Fetch the base and the production overlay into the repository your cluster deploys from:
+
+```bash
+mkdir -p emailauthn/base emailauthn/overlays/production && cd emailauthn
+for f in kustomization.yaml serviceaccount.yaml deployment.yaml service.yaml poddisruptionbudget.yaml; do
+  curl -fsSL "https://emailauthn.com/selfhost/kubernetes/base/$f" -o "base/$f"
+done
+for f in kustomization.yaml emailauthn.env ingress.yaml httproute.yaml; do
+  curl -fsSL "https://emailauthn.com/selfhost/kubernetes/overlays/production/$f" -o "overlays/production/$f"
+done
+```
+
+<Snippet name="deploy-kustomize-production" />
+
+Edit `emailauthn.env` and the host in `ingress.yaml` (or `httproute.yaml`); the base needs no change. Kustomize turns `emailauthn.env` into a ConfigMap whose name carries a hash of its contents, so a change to a setting rolls the Deployment.
+
+<Snippet name="deploy-kustomize-base" />
+
+The base runs two replicas spread across nodes, with a PodDisruptionBudget, a non-root user, a read-only root filesystem, no capabilities, and probes on the health endpoints. It is the same Deployment the [Helm chart](/docs/deploy/helm) renders.
+
+## Database
+
+Point the server at PostgreSQL 18 outside these manifests: a managed service (Amazon RDS, Cloud SQL, Azure Database for PostgreSQL), or an operator such as CloudNativePG. Give EmailAuthn a database of its own; its URL goes in the Secret below.
+
+## Secrets
+
+The Deployment mounts the Secret `emailauthn` at `/run/secrets/emailauthn` and reads `database-url` and `encryption-keys` from it through `_FILE` variables. Create it before the first apply, outside the overlay so no secret lands in git:
+
+```bash
+kubectl create namespace emailauthn
+kubectl -n emailauthn create secret generic emailauthn \
+  --from-literal=database-url='postgres://emailauthn:PASSWORD@db.example.internal:5432/emailauthn' \
+  --from-literal=encryption-keys="$(openssl rand -base64 32)" \
+  --from-literal=smtp-password='SMTP PASSWORD'
+```
+
+Keep a copy of the encryption key outside the cluster: a backup of the database is useless without it. External Secrets or Sealed Secrets can create the same Secret from your secrets manager. For another secret, such as a license key, add its key to the Secret and its `_FILE` line to `emailauthn.env`, as `smtp-password` is. The security event webhook's URL and secret are two more:
+
+```dotenv title="overlays/production/emailauthn.env"
+EMAILAUTHN_SECURITY_EVENTS_WEBHOOK_URL_FILE=/run/secrets/emailauthn/security-events-webhook-url
+EMAILAUTHN_SECURITY_EVENTS_WEBHOOK_SECRET_FILE=/run/secrets/emailauthn/security-events-webhook-secret
+```
+
+Settings that are not secret, such as `EMAILAUTHN_SECURITY_EVENTS_STDOUT=true` or `EMAILAUTHN_BOOTSTRAP_TOKEN_SHA256` while a job provisions the instance, are plain lines in `emailauthn.env`. [Deploy](/docs/deploy#what-a-deployment-may-add) lists them.
+
+## Deploy
+
+```bash
+kubectl apply -k overlays/production
+kubectl -n emailauthn rollout status deployment/emailauthn
+```
+
+With Argo CD or Flux, point an Application or a Kustomization at `overlays/production` instead.
+
+## Check it
+
+```bash
+kubectl -n emailauthn run readyz --rm -i --restart=Never --image=micahparks/emailauthn \
+  -- healthcheck -url http://emailauthn:8080/api/readyz
+kubectl -n emailauthn logs deployment/emailauthn
+```
+
+The first exits `0` once the Service answers ready. A pod without a valid configuration exits, and its log names every problem.
+
+To try the manifests without a database of your own, the local overlay adds a single PostgreSQL 18 pod and puts the server in local mode on `http://localhost:8080`, with every email written to its log. Generate its key into a file named `encryption-keys`, put your address in `EMAILAUTHN_ADMINS` in its `emailauthn.env` (local mode needs no license), and apply it to a namespace of its own:
+
+<Snippet name="deploy-kustomize-local" />
+
+```bash
+mkdir -p overlays/local
+for f in kustomization.yaml emailauthn.env postgres.yaml; do
+  curl -fsSL "https://emailauthn.com/selfhost/kubernetes/overlays/local/$f" -o "overlays/local/$f"
+done
+openssl rand -base64 32 > overlays/local/encryption-keys
+kubectl create namespace emailauthn-local
+kubectl -n emailauthn-local apply -k overlays/local
+kubectl -n emailauthn-local port-forward service/emailauthn 8080:8080
+```
+
+## TLS and client IP
+
+`ingress.yaml` serves the public URL's host through your ingress controller, with the certificate in the Secret it names; with Gateway API, swap it for `httproute.yaml` in the overlay's `resources` and name your Gateway in it.
+
+`EMAILAUTHN_CLIENT_IP_HEADER` names the header your ingress controller or gateway writes the client's address into. The server takes its rightmost address, so `X-Forwarded-For` is right when that proxy appends the address it saw and sees the client's own address. A cloud load balancer in front of the controller must pass the client's address through (PROXY protocol, or `externalTrafficPolicy: Local`), or every request appears to come from the load balancer.
+
+## Upgrades
+
+Back up the database, then change `newTag` in the overlay's `images` to the new version and apply it. The first new pod migrates the schema at start while the old ones keep serving, and a server refuses a database a newer one has migrated, so rolling back means restoring the backup. A change to the Secret needs `kubectl -n emailauthn rollout restart deployment/emailauthn`, since the server reads its configuration once.

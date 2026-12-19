@@ -1,0 +1,5 @@
+{
+  "title": "Get a flow",
+  "rpc": "FlowService.GetFlow",
+  "key": "publishable"
+}

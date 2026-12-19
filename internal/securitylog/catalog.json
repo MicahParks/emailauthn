@@ -1,0 +1,360 @@
+{
+  "sign_in.succeeded": [
+    "factors",
+    "amr",
+    "aal",
+    "intent",
+    "user_created",
+    "new_device",
+    "provider"
+  ],
+  "sign_in.failed": [
+    "factor",
+    "intent",
+    "provider",
+    "reason"
+  ],
+  "sign_in.blocked": [
+    "factor"
+  ],
+  "sign_in.locked": [
+    "factor",
+    "failures",
+    "locked_until"
+  ],
+  "challenge.created": [
+    "preset",
+    "purpose"
+  ],
+  "challenge.verified": [
+    "by",
+    "time_to_verify_ms"
+  ],
+  "challenge.failed": [],
+  "email.sent": [
+    "status",
+    "detail"
+  ],
+  "email.delivered": [
+    "status",
+    "detail"
+  ],
+  "email.bounced": [
+    "status",
+    "detail"
+  ],
+  "email.complained": [
+    "status",
+    "detail"
+  ],
+  "email.failed": [
+    "status",
+    "detail"
+  ],
+  "user.created": [
+    "source"
+  ],
+  "user.updated": [
+    "fields"
+  ],
+  "user.deleted": [],
+  "user.blocked": [],
+  "user.unblocked": [],
+  "user.events_redacted": [
+    "events"
+  ],
+  "user.email_added": [
+    "source"
+  ],
+  "user.email_verified": [],
+  "user.email_removed": [
+    "reason"
+  ],
+  "user.primary_email_changed": [
+    "previous"
+  ],
+  "password.set": [
+    "cause",
+    "algorithm",
+    "change_required"
+  ],
+  "password.changed": [
+    "cause",
+    "algorithm",
+    "change_required"
+  ],
+  "password.reset": [
+    "cause",
+    "algorithm",
+    "change_required"
+  ],
+  "password.removed": [
+    "forced",
+    "cause"
+  ],
+  "password.change_required": [
+    "cause"
+  ],
+  "mfa.totp_enrolled": [
+    "replaced"
+  ],
+  "mfa.totp_removed": [
+    "recovery_codes_deleted",
+    "cause"
+  ],
+  "mfa.recovery_codes_generated": [
+    "count"
+  ],
+  "mfa.recovery_code_used": [
+    "remaining"
+  ],
+  "passkey.registered": [
+    "backup_eligible",
+    "user_verified",
+    "aaguid"
+  ],
+  "passkey.removed": [
+    "force",
+    "recovery_codes_deleted",
+    "cause"
+  ],
+  "passkey.sign_count_regressed": [
+    "stored",
+    "presented"
+  ],
+  "social.linked": [
+    "provider",
+    "auto"
+  ],
+  "social.unlinked": [
+    "provider",
+    "force",
+    "cause"
+  ],
+  "session.created": [
+    "kind",
+    "amr",
+    "aal"
+  ],
+  "session.revoked": [
+    "cause",
+    "count",
+    "browser_sessions"
+  ],
+  "session.reuse_detected": [],
+  "session.reauthenticated": [
+    "amr",
+    "aal"
+  ],
+  "group.created": [],
+  "group.updated": [
+    "fields"
+  ],
+  "group.deleted": [],
+  "group.member_added": [
+    "users"
+  ],
+  "group.member_removed": [
+    "users"
+  ],
+  "oidc.authorize_failed": [],
+  "oidc.token_failed": [
+    "error",
+    "endpoint",
+    "grant_type"
+  ],
+  "oidc.access_denied": [],
+  "oidc.logout": [
+    "via",
+    "browser_sessions",
+    "sessions"
+  ],
+  "project.created": [
+    "fields"
+  ],
+  "project.updated": [
+    "fields"
+  ],
+  "project.deleted": [],
+  "member.added": [
+    "role"
+  ],
+  "member.updated": [
+    "from",
+    "role"
+  ],
+  "member.removed": [
+    "role",
+    "left"
+  ],
+  "invitation.created": [
+    "role"
+  ],
+  "invitation.deleted": [
+    "cause",
+    "role"
+  ],
+  "invitation.accepted": [
+    "role"
+  ],
+  "api_key.created": [
+    "kind",
+    "prefix"
+  ],
+  "api_key.revoked": [
+    "kind",
+    "prefix"
+  ],
+  "email_provider.updated": [
+    "kind",
+    "from_address",
+    "fields",
+    "change"
+  ],
+  "email_provider.deleted": [],
+  "email_provider.tested": [
+    "kind",
+    "test",
+    "domain"
+  ],
+  "branding.updated": [
+    "fields",
+    "change",
+    "logos_removed",
+    "logo",
+    "width",
+    "height",
+    "locale",
+    "purpose"
+  ],
+  "sign_in_policy.updated": [
+    "change",
+    "email_enabled",
+    "email_preset",
+    "password_enabled",
+    "password_min_length",
+    "password_breach_check",
+    "password_at_sign_up",
+    "passkey_enabled",
+    "passkey_rp_id",
+    "passkey_satisfies_mfa",
+    "passkey_enrollment_prompt",
+    "mfa",
+    "mfa_totp",
+    "mfa_passkey",
+    "sign_ups_enabled",
+    "auto_link_social",
+    "reauthentication_window",
+    "security_notices",
+    "new_device_notices",
+    "one_email_per_user"
+  ],
+  "abuse_rules.updated": [
+    "fields",
+    "change"
+  ],
+  "social_provider.created": [
+    "kind"
+  ],
+  "social_provider.updated": [
+    "fields"
+  ],
+  "social_provider.deleted": [
+    "deleted_identity_count"
+  ],
+  "oidc_client.created": [
+    "kind"
+  ],
+  "oidc_client.updated": [
+    "fields",
+    "logo",
+    "width",
+    "height"
+  ],
+  "oidc_client.deleted": [
+    "kind"
+  ],
+  "oidc_client.secret_created": [
+    "secret"
+  ],
+  "oidc_client.secret_deleted": [
+    "secret"
+  ],
+  "webhook_endpoint.created": [],
+  "webhook_endpoint.updated": [
+    "fields",
+    "change",
+    "delivery"
+  ],
+  "webhook_endpoint.deleted": [],
+  "webhook_endpoint.secret_rotated": [],
+  "signing_key.rotated": [
+    "algorithm"
+  ],
+  "suppression.created": [
+    "reason"
+  ],
+  "suppression.deleted": [],
+  "users.exported": [
+    "format",
+    "rows"
+  ],
+  "email_message.viewed": [],
+  "security_events.exported": [
+    "format",
+    "parent"
+  ],
+  "account.created": [
+    "instance_admin"
+  ],
+  "account.updated": [
+    "fields",
+    "instance_admin"
+  ],
+  "account.deleted": [],
+  "personal_token.created": [
+    "prefix",
+    "read_only"
+  ],
+  "personal_token.revoked": [
+    "prefix"
+  ],
+  "mcp_connection.approved": [
+    "client_id",
+    "scope"
+  ],
+  "mcp_connection.deleted": [],
+  "instance.started": [
+    "version",
+    "previous_version"
+  ],
+  "instance.config_changed": [
+    "variables"
+  ],
+  "license.changed": [
+    "license",
+    "previous_license",
+    "license_id"
+  ],
+  "encryption_key.forgotten": [
+    "key_id",
+    "sessions_deleted",
+    "agent_connections_deleted",
+    "email_providers_deleted",
+    "captcha_secrets_cleared",
+    "webhook_secrets_replaced",
+    "signing_keys_deleted",
+    "signing_keys_replaced",
+    "passwords_deleted",
+    "totp_factors_deleted",
+    "social_provider_secrets_cleared"
+  ],
+  "mfa.recovery_codes_removed": [
+    "count",
+    "cause"
+  ],
+  "api_key.updated": [
+    "fields",
+    "prefix"
+  ]
+}

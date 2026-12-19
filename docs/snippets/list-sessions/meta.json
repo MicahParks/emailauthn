@@ -1,0 +1,5 @@
+{
+  "title": "List a user's sessions",
+  "rpc": "SessionService.ListSessions",
+  "key": "secret"
+}

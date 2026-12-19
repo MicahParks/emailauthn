@@ -1,0 +1,26 @@
+{
+  "title": "The systemd files",
+  "files": [
+    {
+      "file": "emailauthn.service",
+      "lang": "ini",
+      "title": "emailauthn.service",
+      "source": "selfhost/systemd/emailauthn.service",
+      "publish": "selfhost/systemd/emailauthn.service"
+    },
+    {
+      "file": "emailauthn.env",
+      "lang": "dotenv",
+      "title": "emailauthn.env",
+      "source": "selfhost/systemd/emailauthn.env",
+      "publish": "selfhost/systemd/emailauthn.env"
+    },
+    {
+      "file": "credentials.conf",
+      "lang": "ini",
+      "title": "credentials.conf",
+      "source": "selfhost/systemd/credentials.conf",
+      "publish": "selfhost/systemd/credentials.conf"
+    }
+  ]
+}

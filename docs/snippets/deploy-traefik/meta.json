@@ -1,0 +1,12 @@
+{
+  "title": "The Traefik overlay",
+  "files": [
+    {
+      "file": "compose.traefik.yaml",
+      "lang": "yaml",
+      "title": "compose.traefik.yaml",
+      "source": "selfhost/proxy/compose.traefik.yaml",
+      "publish": "selfhost/proxy/compose.traefik.yaml"
+    }
+  ]
+}

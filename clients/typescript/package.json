@@ -1,0 +1,59 @@
+{
+  "name": "emailauthn",
+  "version": "0.1.0",
+  "description": "TypeScript and JavaScript SDK for EmailAuthn: email codes and links, passwords, passkeys, social sign-in, authenticator apps, users, sessions, and groups.",
+  "keywords": [
+    "emailauthn",
+    "authentication",
+    "magic-link",
+    "passkeys",
+    "sign-in"
+  ],
+  "homepage": "https://emailauthn.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MicahParks/emailauthn-js.git"
+  },
+  "bugs": {
+    "url": "https://github.com/MicahParks/emailauthn-js/issues"
+  },
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "typecheck": "tsc",
+    "test": "vitest run",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "@bufbuild/protobuf": "^2.17.0",
+    "@connectrpc/connect": "^2.4.1",
+    "@connectrpc/connect-web": "^2.4.1",
+    "jose": "^6.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "prettier": "^3.10.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

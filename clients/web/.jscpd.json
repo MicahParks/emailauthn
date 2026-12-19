@@ -1,0 +1,7 @@
+{
+  "minTokens": 90,
+  "path": ["src", "playground", "scripts"],
+  "ignore": ["**/i18n/**"],
+  "reporters": ["console"],
+  "gitignore": true
+}

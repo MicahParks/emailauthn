@@ -1,0 +1,179 @@
+{
+  "purposes": {
+    "sign_in": {
+      "subject": "Inicie sesión en {product}",
+      "preheader": "Termine de iniciar sesión en {product}.",
+      "heading": "Inicie sesión en {product}",
+      "body": "Use el código siguiente para terminar de iniciar sesión.",
+      "linkBody": "Use el botón siguiente para terminar de iniciar sesión.",
+      "codeCaption": "Su código de inicio de sesión",
+      "buttonLabel": "Iniciar sesión",
+      "linkCaption": "O inicie sesión con un solo clic:",
+      "linkFallback": "Si el botón no funciona, copie este enlace en su navegador:",
+      "expiryNote": "Caduca en {minutes} minutos y solo se puede usar una vez.",
+      "safetyNote": "Si no ha solicitado iniciar sesión, puede ignorar este correo. Nunca lo comparta ni lo reenvíe."
+    },
+    "sign_up": {
+      "subject": "Le damos la bienvenida a {product}",
+      "preheader": "Confirme su correo electrónico para terminar de crear su cuenta de {product}.",
+      "heading": "Cree su cuenta de {product}",
+      "body": "Use el código siguiente para confirmar su dirección de correo electrónico y completar el registro.",
+      "linkBody": "Use el botón siguiente para confirmar su dirección de correo electrónico y completar el registro.",
+      "codeCaption": "Su código de confirmación",
+      "buttonLabel": "Crear cuenta",
+      "linkCaption": "O termine con un solo clic:",
+      "linkFallback": "Si el botón no funciona, copie este enlace en su navegador:",
+      "expiryNote": "Caduca en {minutes} minutos y solo se puede usar una vez.",
+      "safetyNote": "Si no se ha registrado en {product}, puede ignorar este correo. Nunca lo comparta ni lo reenvíe."
+    },
+    "verify_email": {
+      "subject": "Verifique su correo electrónico para {product}",
+      "preheader": "Confirme que esta dirección le pertenece.",
+      "heading": "Verifique su dirección de correo electrónico",
+      "body": "Use el código siguiente para confirmar que esta dirección le pertenece.",
+      "linkBody": "Use el botón siguiente para confirmar que esta dirección le pertenece.",
+      "codeCaption": "Su código de verificación",
+      "buttonLabel": "Verificar correo",
+      "linkCaption": "O verifique con un solo clic:",
+      "linkFallback": "Si el botón no funciona, copie este enlace en su navegador:",
+      "expiryNote": "Caduca en {minutes} minutos y solo se puede usar una vez.",
+      "safetyNote": "Si no ha solicitado esta verificación, puede ignorar este correo. Nunca lo comparta ni lo reenvíe."
+    },
+    "reset_password": {
+      "subject": "Restablezca su contraseña de {product}",
+      "preheader": "Confirme su identidad para elegir una contraseña nueva.",
+      "heading": "Restablezca su contraseña",
+      "body": "Use el código siguiente para confirmar su identidad y, a continuación, elija una contraseña nueva.",
+      "linkBody": "Use el botón siguiente para confirmar su identidad y, a continuación, elija una contraseña nueva.",
+      "codeCaption": "Su código de restablecimiento",
+      "buttonLabel": "Restablecer contraseña",
+      "linkCaption": "O continúe con un solo clic:",
+      "linkFallback": "Si el botón no funciona, copie este enlace en su navegador:",
+      "expiryNote": "Caduca en {minutes} minutos y solo se puede usar una vez.",
+      "safetyNote": "Si no ha solicitado restablecer su contraseña, puede ignorar este correo y su contraseña no cambiará. Nunca comparta ni reenvíe este correo."
+    },
+    "reauthenticate": {
+      "subject": "Confirme su identidad en {product}",
+      "preheader": "Solo falta un paso para confirmar su solicitud.",
+      "heading": "Confirme su identidad",
+      "body": "Use el código siguiente para confirmar la acción que acaba de iniciar.",
+      "linkBody": "Use el botón siguiente para confirmar la acción que acaba de iniciar.",
+      "codeCaption": "Su código de confirmación",
+      "buttonLabel": "Confirmar",
+      "linkCaption": "O confirme con un solo clic:",
+      "linkFallback": "Si el botón no funciona, copie este enlace en su navegador:",
+      "expiryNote": "Caduca en {minutes} minutos y solo se puede usar una vez.",
+      "safetyNote": "Si no ha iniciado esta acción, ignore este correo y no cambiará nada. Nunca lo comparta ni lo reenvíe."
+    },
+    "confirm_link": {
+      "subject": "Confirme su cuenta de {product}",
+      "preheader": "Confirme que esta cuenta es suya para terminar de iniciar sesión.",
+      "heading": "Confirme que esta cuenta es suya",
+      "body": "Ya existe una cuenta de {product} con esta dirección de correo. Use el código siguiente para confirmar que es suya y conectar el método de inicio de sesión que acaba de usar.",
+      "codeCaption": "Su código de confirmación",
+      "expiryNote": "Caduca en {minutes} minutos y solo se puede usar una vez.",
+      "safetyNote": "Si no acaba de intentar iniciar sesión, ignore este correo y no se conectará nada. Nunca lo comparta ni lo reenvíe."
+    },
+    "invitation": {
+      "subject": "Le han invitado a {product}",
+      "preheader": "Acepte su invitación a {product}.",
+      "heading": "Le han invitado a {product}",
+      "linkBody": "Le han invitado a unirse a {product}. Use el botón siguiente para iniciar sesión y empezar.",
+      "buttonLabel": "Aceptar invitación",
+      "linkFallback": "Si el botón no funciona, copie este enlace en su navegador:",
+      "safetyNote": "Si no esperaba esta invitación, puede ignorar este correo."
+    }
+  },
+  "securityNotice": {
+    "reassurance": "Si ha sido usted, no tiene que hacer nada más.",
+    "warning": "Si no ha sido usted, es posible que otra persona pueda acceder a su cuenta. Inicie sesión en {product} y revise sus métodos de inicio de sesión de inmediato.",
+    "warningSupport": "Si no ha sido usted, es posible que otra persona pueda acceder a su cuenta. Póngase en contacto con el soporte de {product} de inmediato.",
+    "supportLabel": "Contactar con soporte",
+    "administrator": "Un administrador de {product} ha hecho este cambio.",
+    "administratorWarning": "Si no lo esperaba, inicie sesión en {product} y revise sus métodos de inicio de sesión.",
+    "administratorSupport": "Si no lo esperaba, póngase en contacto con el soporte de {product}.",
+    "when": "Fecha y hora",
+    "device": "Dispositivo",
+    "deviceOn": "{browser} en {os}",
+    "ipAddress": "Dirección IP",
+    "passkey": "Llave de acceso",
+    "recoveryCodesLeft": "Códigos restantes",
+    "kinds": {
+      "password_changed": {
+        "subject": "Se ha cambiado su contraseña de {product}",
+        "heading": "Se ha cambiado su contraseña",
+        "body": "Se acaba de cambiar la contraseña de su cuenta de {product}."
+      },
+      "password_removed": {
+        "subject": "Se ha eliminado su contraseña de {product}",
+        "heading": "Se ha eliminado su contraseña",
+        "body": "Se ha eliminado la contraseña de su cuenta de {product}. Ya no puede iniciar sesión con contraseña."
+      },
+      "email_added": {
+        "subject": "Se ha añadido una dirección de correo a su cuenta de {product}",
+        "heading": "Se ha añadido una dirección de correo",
+        "body": "Se ha añadido {email} a su cuenta de {product} y ya se puede usar para iniciar sesión."
+      },
+      "email_removed": {
+        "subject": "Se ha eliminado una dirección de correo de su cuenta de {product}",
+        "heading": "Se ha eliminado una dirección de correo",
+        "body": "Se ha eliminado {email} de su cuenta de {product} y ya no se puede usar para iniciar sesión."
+      },
+      "email_changed": {
+        "subject": "Se ha cambiado el correo de su cuenta de {product}",
+        "heading": "Se ha cambiado su correo",
+        "body": "El correo de su cuenta de {product} es ahora {email}. Esta dirección se ha eliminado de su cuenta y ya no se puede usar para iniciar sesión."
+      },
+      "primary_email_changed": {
+        "subject": "Se ha cambiado el correo principal de su cuenta de {product}",
+        "heading": "Se ha cambiado su correo principal",
+        "body": "El correo principal de su cuenta de {product} es ahora {email}. Esta dirección sigue en su cuenta y aún se puede usar para iniciar sesión."
+      },
+      "totp_enrolled": {
+        "subject": "Se ha añadido una aplicación de autenticación a su cuenta de {product}",
+        "heading": "Se ha añadido una aplicación de autenticación",
+        "body": "Se ha configurado una aplicación de autenticación para su cuenta de {product}. Al iniciar sesión se le pedirá un código de esa aplicación."
+      },
+      "totp_removed": {
+        "subject": "Se ha eliminado la aplicación de autenticación de su cuenta de {product}",
+        "heading": "Se ha eliminado su aplicación de autenticación",
+        "body": "Se ha eliminado la aplicación de autenticación de su cuenta de {product}. Al iniciar sesión ya no se le pedirá un código de esa aplicación."
+      },
+      "recovery_code_used": {
+        "subject": "Se ha usado un código de recuperación en su cuenta de {product}",
+        "heading": "Se ha usado un código de recuperación",
+        "body": "Se ha usado un código de recuperación para iniciar sesión en su cuenta de {product}. Cada código de recuperación solo funciona una vez."
+      },
+      "recovery_codes_regenerated": {
+        "subject": "Se han creado nuevos códigos de recuperación para su cuenta de {product}",
+        "heading": "Se han creado nuevos códigos de recuperación",
+        "body": "Se han creado nuevos códigos de recuperación para su cuenta de {product}. Los códigos anteriores ya no funcionan."
+      },
+      "passkey_added": {
+        "subject": "Se ha añadido una llave de acceso a su cuenta de {product}",
+        "heading": "Se ha añadido una llave de acceso",
+        "body": "Se ha añadido una llave de acceso a su cuenta de {product} y ya se puede usar para iniciar sesión."
+      },
+      "passkey_removed": {
+        "subject": "Se ha eliminado una llave de acceso de su cuenta de {product}",
+        "heading": "Se ha eliminado una llave de acceso",
+        "body": "Se ha eliminado una llave de acceso de su cuenta de {product} y ya no se puede usar para iniciar sesión."
+      },
+      "social_linked": {
+        "subject": "{provider} se ha conectado a su cuenta de {product}",
+        "heading": "{provider} se ha conectado",
+        "body": "{provider} se ha conectado a su cuenta de {product}. Ya puede iniciar sesión con {provider}."
+      },
+      "social_unlinked": {
+        "subject": "{provider} se ha desconectado de su cuenta de {product}",
+        "heading": "{provider} se ha desconectado",
+        "body": "{provider} se ha desconectado de su cuenta de {product}. Ya no puede iniciar sesión con {provider}."
+      },
+      "new_device": {
+        "subject": "Nuevo inicio de sesión en su cuenta de {product}",
+        "heading": "Nuevo inicio de sesión en su cuenta",
+        "body": "Se acaba de iniciar sesión en su cuenta de {product} desde un dispositivo que no habíamos visto antes."
+      }
+    }
+  }
+}

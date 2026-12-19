@@ -1,0 +1,9 @@
+request := emailauthnv1.GetFlowRequest_builder{
+	Name:      proto.String("projects/01a1be04-5890-7fe1-9d57-c81c4dada859/flows/01a1be04-80c9-7dec-8bb4-f525f36710f9"),
+	FlowToken: proto.String("ea_ft_AaG-BIDJfey7tPUl82cQ-WQ3sTx0..."),
+}.Build()
+response, err := client.Flows.GetFlow(ctx, request)
+if err != nil {
+	return err
+}
+state, step := response.GetFlow().GetState(), response.GetFlow().GetStep()

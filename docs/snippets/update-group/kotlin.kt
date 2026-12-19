@@ -1,0 +1,14 @@
+import com.emailauthn.v1.group
+import com.emailauthn.v1.updateGroupRequest
+import com.google.protobuf.fieldMask
+
+val updated = emailAuthn.groups.updateGroup(
+    updateGroupRequest {
+        group = group {
+            name = "projects/01a1be04-5890-7fe1-9d57-c81c4dada859/groups/01a1be06-3c1d-7b2e-8f4a-5d6e7f8a9b0c"
+            description = "Everyone employed by Example."
+        }
+        updateMask = fieldMask { paths += "description" }
+    },
+).getOrThrow()
+println(updated.group.description)

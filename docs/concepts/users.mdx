@@ -1,0 +1,229 @@
+A user is one person in one project. A user has a primary email address, up to nine more, and the credentials they sign in with. EmailAuthn creates a user the first time a sign-in proves an address no user has, or when your backend calls `CreateUser`. The same address in two projects is two unrelated users.
+
+In the dashboard, a project's users are on its **Users** page. Each user's page has the sections **Details**, **Email addresses**, **Credentials**, **Groups**, **Profile and app data**, **Sessions**, **Recent events**, and **Delete user**.
+
+<Screenshot name="users" alt="The Users page listing ada@example.com, with the external ID cus_1815, grace@example.com, alan@example.com, katherine@example.com, and margaret@example.com, blocked, with each user's status, number of groups, creation, and last sign-in." />
+
+<Screenshot name="user" alt="Ada's user page: ada@example.com, verified, with its user ID; Details with when it was created and last signed in and the external ID cus_1815; Email addresses with ada@example.com, the primary; and Credentials, all none." />
+
+## The user
+
+<Snippet name="get-user" response="false" />
+
+| Field | Meaning |
+| --- | --- |
+| `name` | `projects/{project}/users/{user}`. The user ID is a UUID that never changes. It is the `sub` claim of the user's tokens. |
+| `email` | The primary address, lowercased: the `email` claim. Change it with `UserEmailService`. |
+| `emailVerifyTime` | When the primary address was last proven. Empty until it has been. |
+| `emails` | Every address, the primary first. See [Addresses](#addresses). |
+| `displayName` | The person's name, up to 200 characters. The `name` claim of an ID token with the `profile` scope. |
+| `externalId` | Your own identifier for the user, up to 255 characters, unique in the project when set. The `external_id` claim. |
+| `metadata` | Free-form JSON for your backend, up to 8 KiB. Returned to a secret key only. |
+| `customClaims` | JSON copied into every access token under `claims`, and to the top level of an ID token. Up to 2 KiB. |
+| `blocked` | A blocked user cannot complete a flow or refresh a session. See [Blocking](#blocking). |
+| `groups` | The user's groups, as `projects/{project}/groups/{group}`. Change them with [groups](/docs/concepts/groups). |
+| `credentials` | What the user can sign in with. See [Credentials](#credentials). |
+| `createTime`, `updateTime`, `lastSignInTime` | Set by EmailAuthn. `lastSignInTime` moves when a sign-in or a reset completes. |
+
+<Note>
+  `metadata` never reaches a publishable key or a user's own access token. A
+  flow that completes in a browser or an app returns the user without it, and
+  so does `GetUser` called with the user's token. `customClaims` are visible to
+  the user, since they travel inside the access token.
+</Note>
+
+### Credentials
+
+`credentials` summarizes how the user can sign in. It never holds a secret.
+
+| Field | Meaning |
+| --- | --- |
+| `passwordSet` | The user has a password. |
+| `passwordChangeRequired` | The password must change at the next sign-in. |
+| `totpEnrolled` | The user has an authenticator app. |
+| `passkeyCount` | How many passkeys the user has. |
+| `recoveryCodesRemaining` | Recovery codes not yet used. |
+| `socialProviders` | The IDs of the linked social providers, such as `google`. |
+| `mfaEnrolled` | The user holds a second factor that the project's policy counts now: an authenticator app or a passkey, with multi-factor authentication on. |
+
+Every response that returns a user carries their addresses, groups, and credentials. Only the user in a [webhook](/docs/integrate/webhooks) event carries none of the three.
+
+## Addresses
+
+A user signs in with any address they have, and the primary one is the address their tokens carry.
+
+- **One per project.** An address belongs to at most one user in the project.
+- **Primary.** Exactly one per user. It is the `email` claim and `User.email`.
+- **Proven before it is stored.** Only a primary address may be unproven, on a user your backend created or imported without `emailVerified`. Any other address joins the user once someone has proved it, so a change nobody finished leaves nothing behind. The first emailed proof of such a user [removes what was registered before it](#until-the-address-is-proven).
+
+### One address or several
+
+A new project holds each user to one address. `oneEmailPerUser` in the [sign-in policy](/docs/sign-in/policy#sign-ups-and-accounts) decides, shown as **One email per user** on the **Sign-in methods** page.
+
+| | On (the default) | Off |
+| --- | --- | --- |
+| Addresses per user | 1 | Up to 10; an 11th fails with `LIMIT_REACHED` |
+| [Change the address](#change-an-address) | Yes | Yes, for the primary |
+| [Add another](#add-an-address) | `ONE_EMAIL_PER_USER` | Yes |
+| A linked social account's address | Never added | Added, when the provider verified it and no user has it |
+| An imported user with several | That user fails with `ONE_EMAIL_PER_USER` | Yes |
+
+Turning it on while a user has several addresses fails with `ONE_EMAIL_PER_USER`, and the error's `users` metadata counts them. No address is removed for you: list those users with **More than one address** on the dashboard's **Users** page, or with `multipleEmails` on the management API's `ListProjectUsers`, and remove the extra ones on each user's page, or with `DeleteProjectUserEmail` or `DeleteUserEmail`.
+
+<Snippet name="list-user-emails" />
+
+| Field | Meaning |
+| --- | --- |
+| `name` | `projects/{project}/users/{user}/emails/{email}`. |
+| `address` | Lowercased. It never changes; a change of address is a new one in its place. |
+| `verifyTime` | When it was proven. Empty only on a primary address the user has not proven yet. |
+| `primary` | Whether it is the primary address. |
+| `createTime` | When it was added. |
+| `source` | How it was added: `USER_EMAIL_SOURCE_SIGN_IN` (the sign-in that created the user), `USER_EMAIL_SOURCE_API` (your backend or your team), `USER_EMAIL_SOURCE_IMPORT`, `USER_EMAIL_SOURCE_SELF` (the user, through a `VERIFY_EMAIL` or `CHANGE_EMAIL` flow), or `USER_EMAIL_SOURCE_SOCIAL` (verified by a social provider). |
+
+### Change an address
+
+A change replaces the user's primary address: the new one takes its place, and the old one is removed and free for someone else. It works whether the project allows one address or several.
+
+**The user proves the new address.** Start a [`FLOW_INTENT_CHANGE_EMAIL` flow](/docs/concepts/flows#intents) with `email`, with the user's own access token after a recent sign-in, or with a secret key and `user`. EmailAuthn emails a code or link to the new address, and the user keeps the old one until it is proven. A user has one change open at a time: starting another cancels the first, so a mistyped address is fixed by asking again.
+
+**Your backend already knows it is theirs.** `ChangeUserEmail` makes the change at once, with a secret key. Send only an address you proved yourself.
+
+<Snippet name="change-user-email" />
+
+**A member of your team makes the change.** **Change**, on the user's page in the dashboard, or `ChangeProjectUserEmail` in the [management API](/docs/manage/management-api), for a user who lost their mailbox. It takes a project developer or above. The user is not asked to prove the new address, so confirm who they are first.
+
+In each case, when the project sends [security notices](/docs/security/notices), the old address gets one that says what it was replaced with, masked. Sessions stay signed in, and tokens carry the new address from the next refresh.
+
+### Add an address
+
+With `oneEmailPerUser` off, a user may have more than one. To have them prove it, start a [`FLOW_INTENT_VERIFY_EMAIL` flow](/docs/concepts/flows#intents) with `email`, the way a change starts. A user holds at most 3 open `VERIFY_EMAIL` flows.
+
+From your backend, `CreateUserEmail` adds an address you proved yourself, with a secret key. `primary` also makes it the primary address.
+
+<Snippet name="create-user-email" />
+
+### An address another user has
+
+A change or an addition fails with `EMAIL_ALREADY_IN_USE` for a secret key. For a user's own token, the flow is [inert](/docs/concepts/flows#addresses-that-cannot-sign-in): it looks the same, but sends nothing and never completes, so a user cannot learn which addresses other users have.
+
+### Make an address primary
+
+`SetPrimaryUserEmail` makes one of a user's other addresses primary. The old primary stays with the user, unless they never proved it: then it is removed. New tokens carry the new address from the next sign-in or refresh. When the project sends security notices, the old address is told.
+
+<Snippet name="set-primary-user-email" />
+
+### Remove an address
+
+`DeleteUserEmail`, or **Remove** on the user's page in the dashboard, removes any address but the primary, which fails with `PRIMARY_EMAIL_REQUIRED`: [change it](#change-an-address), or make another address primary first. The user is told at their primary address, when the project sends security notices.
+
+<Snippet name="delete-user-email" />
+
+## Create a user
+
+**By signing in.** A `SIGN_IN` flow that proves an address no user has creates the user and sets `userCreated` in the result. The proven address is the primary, verified. With sign-ups off on the project's **Sign-in methods** page, only existing users sign in; see [Sign-ups](/docs/sign-in/sign-ups).
+
+**From your backend.** `CreateUser` adds a user without a sign-in, with a secret key. Use it to create an account before the person's first visit. The new user signs in with `email` like any other. To give them a password too, read [Until the address is proven](#until-the-address-is-proven) first.
+
+<Snippet name="create-user" />
+
+| Field | Meaning |
+| --- | --- |
+| `user` | `displayName`, `externalId`, `metadata`, `customClaims`, and `blocked`. Other fields are ignored. |
+| `email` | Required. The primary address. |
+| `emailVerified` | Marks the address verified now. Set it only when you verified it yourself. Without it the address is primary but unproven until the user signs in with an emailed code or link. That first proof [removes credentials set before it](#until-the-address-is-proven). |
+| `groups` | Groups to add the user to, beside the groups that [auto-join](/docs/concepts/groups#auto-join) adds. |
+| `sendInvitation`, `invitationUri` | Emails the user an invitation that links to `invitationUri`. |
+
+An address another user already has fails with `EMAIL_ALREADY_IN_USE`, and an `externalId` another user has with `ALREADY_EXISTS`.
+
+### Until the address is proven
+
+Until someone proves an address of the user, nothing shows that whoever set the account up reads its mail. So the first emailed code or link that proves one removes everything registered before it: the password, the sessions and hosted-page sign-ins, the authenticator app and its recovery codes, the passkeys, the linked social accounts, and the flows left open. What the proving flow itself sets stays, such as the new password of a reset or the social account it links.
+
+Nothing is removed when:
+
+- the user already has a verified address,
+- the flow that proves the address also created the user, so a password chosen at sign-up stays,
+- the person proving it is signed in as the user: the flow was started from their session, or they are on the hosted page in a browser signed in as them.
+
+A `VERIFY_EMAIL` or `CHANGE_EMAIL` flow started with a secret key counts as signed in only when it names the user's `session`. If your backend sets a password for a user it creates, set it after the address is proven, or pass `emailVerified` when you verified the address yourself.
+
+Each removal writes its usual event, with `address_proven` as `detail.cause`, and sends its usual [security notice](/docs/security/notices).
+
+### Invitations
+
+With `sendInvitation`, EmailAuthn emails the new user a link to `invitationUri`, with `login_hint` set to their address. The link does not sign them in: it opens your app, which starts its own sign-in for that address. `invitationUri` is required, and its origin must be the origin of one of the project's redirect URIs or allowed origins, or of an OpenID Connect client's redirect URI; otherwise the call fails with `INVITATION_URI_NOT_ALLOWED` and creates no user.
+
+An address on the project's [suppression list](/docs/manage/email-providers) fails with `EMAIL_SUPPRESSED` and creates no user. If the email provider refuses the invitation, the call fails with `EMAIL_SEND_FAILED`, and the user has been created.
+
+## Find users
+
+Look one up by any of their addresses, or by your own ID:
+
+<Snippet name="lookup-user" />
+
+`ListUsers` lists users newest first, 50 to a page by default and up to 200 with `pageSize`. `emailContains` keeps users with an address that contains the text, ignoring case. `group` keeps the users in one group. Pass `nextPageToken` back as `pageToken` for the next page; an empty token means there are no more.
+
+<Snippet name="list-users" />
+
+## Update a user
+
+`UpdateUser` changes only the paths named in `updateMask`: `displayName`, `externalId`, `metadata`, `customClaims`, `blocked`. It needs a secret key, except that a user's own access token may change its own `displayName`; any other path from that token fails with `SECRET_KEY_REQUIRED`.
+
+<Snippet name="update-user" />
+
+- `metadata` and `customClaims` are replaced whole, not merged.
+- An `externalId` another user has fails with `ALREADY_EXISTS`.
+- New `customClaims` appear in the next access token the session is issued, at its next refresh.
+- The address is not a field here; see [Addresses](#addresses).
+
+## Blocking
+
+Set `blocked` to lock a user out. Blocking revokes every session the user has and every sign-in they hold on the hosted page, and cancels the flows they left open. While blocked:
+
+- No flow completes for them. A secret key's `CreateFlow` fails with `USER_BLOCKED`; any other caller gets an [inert flow](/docs/concepts/flows#addresses-that-cannot-sign-in), so it cannot tell.
+- `RefreshSession`, `AuthenticateSession`, and every call made with one of their access tokens fail with `SESSION_REVOKED`.
+
+An access token issued before the block still verifies in your backend until it expires, 10 minutes by default. Call `AuthenticateSession` where that window matters; see [Verify tokens in your backend](/docs/integrate/verify-tokens). Setting `blocked` back to false lets the user sign in again; their old sessions stay revoked.
+
+## Delete a user
+
+`DeleteUser` removes the user with their addresses, credentials, sessions, flows, and email records. It cannot be undone. If the address signs in again, it becomes a new user with a new ID. The project's [security log](/docs/security/security-log) keeps the user's events, and records `user.deleted`. With `redactEvents`, the user's addresses, IP addresses, and user agents are taken out of those events.
+
+<Snippet name="delete-user" />
+
+## Self-service
+
+A user's own access token, sent as the bearer credential from your app, may read and change some of the user's own account. It reaches only that user: a name of another user fails with `NOT_FOUND`.
+
+| The user may | With |
+| --- | --- |
+| Read their account, without `metadata` | `GetUser` |
+| Change their display name | `UpdateUser` with `displayName` |
+| List their addresses | `ListUserEmails` |
+| Change their address | A `CHANGE_EMAIL` flow, after a recent sign-in |
+| Add an address, where the project allows several | A `VERIFY_EMAIL` flow, after a recent sign-in |
+| Make an address primary, or remove one | `SetPrimaryUserEmail`, `DeleteUserEmail`, after a recent sign-in |
+| See and sign out their sessions | `ListSessions`, `RevokeSession`, `RevokeUserSessions`; see [Sessions](/docs/concepts/sessions) |
+| Manage their password, authenticator app, passkeys, and social accounts | See [Passwords](/docs/sign-in/passwords), [Multi-factor authentication](/docs/sign-in/mfa), [Passkeys](/docs/sign-in/passkeys), [Social sign-in](/docs/sign-in/social) |
+
+"After a recent sign-in" means within the project's reauthentication window, 10 minutes by default, and with a second factor when the user holds one. Otherwise the call fails with `REAUTHENTICATION_REQUIRED`: run a `REAUTHENTICATE` flow and retry. See [Sign-in policy](/docs/sign-in/policy). [API keys](/docs/concepts/api-keys) lists everything a user's token may call.
+
+## Events
+
+Each change writes an event to the [security log](/docs/security/security-log) and to [webhooks](/docs/integrate/webhooks): `user.created`, `user.updated`, `user.blocked`, `user.unblocked`, `user.deleted`, `user.email_added`, `user.email_removed`, `user.email_verified`, and `user.primary_email_changed`.
+
+## Errors
+
+| Reason | Cause |
+| --- | --- |
+| `EMAIL_ALREADY_IN_USE` | An address another user has, adding one the user already has, or changing to the one they have. |
+| `ONE_EMAIL_PER_USER` | A second address in a project that allows one per user, or turning that on while users have several. |
+| `ALREADY_EXISTS` | An `externalId` another user has. |
+| `PRIMARY_EMAIL_REQUIRED` | Removing the primary address. |
+| `LIMIT_REACHED` | An 11th address, or a fourth open `VERIFY_EMAIL` flow. |
+| `INVITATION_URI_NOT_ALLOWED` | `invitationUri` shares no origin with the project's redirect URIs or allowed origins, or its OpenID Connect clients' redirect URIs. |
+| `SECRET_KEY_REQUIRED` | A user's token called a secret-key method, or changed a field other than `displayName`. |
+| `REAUTHENTICATION_REQUIRED` | A user's token is not recent enough for the change. |
+| `NOT_FOUND` | No such user or address in the project. |

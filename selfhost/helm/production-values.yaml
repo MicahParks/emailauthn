@@ -1,0 +1,30 @@
+publicUrl: https://auth.example.com
+admins:
+  - you@example.com
+
+# community, or free-trial with trialStart; or a license key in the Secret,
+# with EMAILAUTHN_LICENSE_KEY: license-key under secret.files.
+license:
+  free: ""
+
+# The header your ingress controller or gateway writes the client's address
+# into; the server takes the rightmost address in it.
+clientIpHeader: X-Forwarded-For
+
+env:
+  EMAILAUTHN_SYSTEM_EMAIL_KIND: smtp
+  EMAILAUTHN_SYSTEM_EMAIL_FROM_ADDRESS: auth@example.com
+  EMAILAUTHN_SYSTEM_EMAIL_FROM_NAME: Example
+  EMAILAUTHN_SYSTEM_EMAIL_SMTP_HOST: smtp.example.com
+  EMAILAUTHN_SYSTEM_EMAIL_SMTP_PORT: "587"
+  EMAILAUTHN_SYSTEM_EMAIL_SMTP_USERNAME: auth@example.com
+
+secret:
+  existingSecret: emailauthn
+  files:
+    EMAILAUTHN_SYSTEM_EMAIL_SMTP_PASSWORD: smtp-password
+
+ingress:
+  enabled: true
+  className: nginx
+  tlsSecretName: auth-example-com-tls

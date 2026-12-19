@@ -1,0 +1,45 @@
+edition = "2024";
+
+package emailauthn.dashboard.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// What a connection may do, inside what its account's role allows. The OAuth scope is the value's name without its prefix, lowercased.
+enum ConnectionScope {
+  CONNECTION_SCOPE_UNSPECIFIED = 0;
+  // Read what the account can read. Every connection has it.
+  CONNECTION_SCOPE_READ = 1;
+  // Make changes, such as creating an API key or sending a test email.
+  CONNECTION_SCOPE_WRITE = 2;
+}
+
+// An MCP client the account allowed to act for it.
+message Connection {
+  // `connections/{connection}`. Output only.
+  string name = 1;
+  // The URL of the client's metadata document, which is its identity. Output only.
+  string client_id = 2;
+  // What the client calls itself. Output only.
+  string client_name = 3;
+  // Output only.
+  repeated ConnectionScope scopes = 4;
+  // Output only.
+  google.protobuf.Timestamp create_time = 5;
+  // Unset until the client's first call. Output only.
+  google.protobuf.Timestamp last_use_time = 6;
+  // Moves forward each time the client refreshes its token. Output only.
+  google.protobuf.Timestamp expire_time = 7;
+}
+
+// One request from an MCP client to be connected, waiting for the account's decision.
+message Authorization {
+  // `authorizations/{authorization}`.
+  string name = 1;
+  string client_id = 2;
+  string client_name = 3;
+  // Where the browser is sent once the request is decided.
+  string redirect_uri = 4;
+  // What the client asked for.
+  repeated ConnectionScope scopes = 5;
+  google.protobuf.Timestamp expire_time = 6;
+}

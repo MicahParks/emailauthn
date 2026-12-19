@@ -1,0 +1,30 @@
+version: "2"
+
+linters:
+  default: standard
+  settings:
+    errcheck:
+      exclude-functions:
+        - (io.ReadCloser).Close
+        - (github.com/jackc/pgx/v5.Tx).Rollback
+        - (*github.com/jackc/pgx/v5.Conn).Close
+        - io.WriteString
+        - fmt.Fprintln
+        - fmt.Fprintf
+        - (net/http.ResponseWriter).Write
+        - (hash.Hash).Write
+  exclusions:
+    generated: strict
+    paths:
+      - ^gen/
+    rules:
+      - linters: [staticcheck]
+        text: ST1005
+
+formatters:
+  enable:
+    - gofmt
+  exclusions:
+    generated: strict
+    paths:
+      - ^gen/

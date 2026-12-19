@@ -1,0 +1,8 @@
+{
+  "name": "realsoftware-openid-client",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "openid-client": "6.9.1"
+  }
+}

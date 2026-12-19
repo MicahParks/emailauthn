@@ -1,0 +1,28 @@
+EmailAuthn {{ .Chart.AppVersion }} is starting as {{ include "emailauthn.fullname" . }} in {{ .Release.Namespace }}.
+
+  Public URL: {{ .Values.publicUrl }}
+  Admins:     {{ join ", " .Values.admins }}
+
+Watch it become ready, then check it:
+
+  kubectl -n {{ .Release.Namespace }} rollout status deployment/{{ include "emailauthn.fullname" . }}
+  helm test -n {{ .Release.Namespace }} {{ .Release.Name }}
+
+A pod that does not start says why in its log:
+
+  kubectl -n {{ .Release.Namespace }} logs deployment/{{ include "emailauthn.fullname" . }}
+{{- if not (or .Values.ingress.enabled .Values.httpRoute.enabled) }}
+
+Nothing routes {{ .Values.publicUrl }} to the Service yet. Enable ingress or
+httpRoute, or route it yourself to {{ include "emailauthn.fullname" . }}:{{ .Values.service.port }}.
+{{- end }}
+{{- if .Values.postgresql.enabled }}
+
+The bundled PostgreSQL is for a trial only: one pod, no backups. Use a managed
+PostgreSQL 18 or an operator such as CloudNativePG for an instance you keep.
+{{- end }}
+{{- if not .Values.secret.existingSecret }}
+
+The chart created the Secret {{ include "emailauthn.fullname" . }} from secret.data, so its values
+are in the release's history. Keep a copy of the encryption key off the cluster.
+{{- end }}

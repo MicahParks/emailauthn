@@ -1,0 +1,23 @@
+edition = "2024";
+
+package emailauthn.dashboard.v1;
+
+import "emailauthn/admin/v1/account.proto";
+
+// Creates management API tokens. Browser only, after a recent sign-in: a token cannot mint tokens.
+service PersonalAccessTokenService {
+  // Needs a sign-in within 10 minutes. AIP-133.
+  rpc CreatePersonalAccessToken(CreatePersonalAccessTokenRequest) returns (CreatePersonalAccessTokenResponse);
+}
+
+message CreatePersonalAccessTokenRequest {
+  // `accounts/{account}`: the signed-in account. Required.
+  string parent = 1;
+  // Required.
+  emailauthn.admin.v1.PersonalAccessToken personal_access_token = 2;
+}
+
+message CreatePersonalAccessTokenResponse {
+  // Carries `secret`, shown once.
+  emailauthn.admin.v1.PersonalAccessToken personal_access_token = 1;
+}

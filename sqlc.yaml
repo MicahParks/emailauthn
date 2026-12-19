@@ -1,0 +1,54 @@
+version: "2"
+sql:
+  - engine: "postgresql"
+    schema: "schema.sql"
+    queries: "queries"
+    gen:
+      go:
+        package: "sqlc"
+        out: "gen/sqlc"
+        sql_package: "pgx/v5"
+        emit_pointers_for_null_types: true
+        rename:
+          end_user: EndUserRow
+          end_user_with_email: EndUser
+        overrides:
+          - db_type: "uuid"
+            go_type:
+              import: "uuid"
+              type: "UUID"
+          - db_type: "uuid"
+            nullable: true
+            go_type:
+              import: "uuid"
+              type: "UUID"
+              pointer: true
+          - db_type: "timestamptz"
+            go_type: "time.Time"
+          - db_type: "timestamptz"
+            nullable: true
+            go_type:
+              import: "time"
+              type: "Time"
+              pointer: true
+          - db_type: "pg_catalog.interval"
+            go_type: "time.Duration"
+          - db_type: "pg_catalog.interval"
+            nullable: true
+            go_type:
+              import: "time"
+              type: "Duration"
+              pointer: true
+          - db_type: "inet"
+            go_type:
+              import: "net/netip"
+              type: "Addr"
+          - db_type: "inet"
+            nullable: true
+            go_type:
+              import: "net/netip"
+              type: "Addr"
+              pointer: true
+          - db_type: "jsonb"
+            go_type:
+              type: "[]byte"

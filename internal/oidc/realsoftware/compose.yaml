@@ -1,0 +1,193 @@
+name: "emailauthn-realsoftware"
+
+x-product: &product
+  network_mode: "host"
+  restart: "no"
+
+services:
+  postgres:
+    image: "postgres:18"
+    environment:
+      POSTGRES_PASSWORD: "password"
+      POSTGRES_DB: "emailauthn"
+    ports:
+      - "127.0.0.1:3669:5432"
+    tmpfs:
+      - "/var/lib/postgresql"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d emailauthn"]
+      interval: "1s"
+      timeout: "3s"
+      retries: 30
+
+  grafana:
+    <<: *product
+    image: "grafana/grafana:13.4.0"
+    profiles: ["grafana"]
+    tmpfs:
+      - "/var/lib/grafana:uid=472,gid=0"
+    environment:
+      GF_SERVER_HTTP_ADDR: "127.0.0.1"
+      GF_SERVER_HTTP_PORT: "3661"
+      GF_SERVER_ROOT_URL: "http://localhost:3661/"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_AUTH_GENERIC_OAUTH_ENABLED: "true"
+      GF_AUTH_GENERIC_OAUTH_NAME: "Example sign-in"
+      GF_AUTH_GENERIC_OAUTH_CLIENT_ID: "${GRAFANA_CLIENT_ID:-}"
+      GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET: "${GRAFANA_CLIENT_SECRET:-}"
+      GF_AUTH_GENERIC_OAUTH_SCOPES: "openid email profile groups offline_access"
+      GF_AUTH_GENERIC_OAUTH_AUTH_URL: "${ISSUER:-}/authorize"
+      GF_AUTH_GENERIC_OAUTH_TOKEN_URL: "${ISSUER:-}/token"
+      GF_AUTH_GENERIC_OAUTH_API_URL: "${ISSUER:-}/userinfo"
+      GF_AUTH_GENERIC_OAUTH_USE_PKCE: "true"
+      GF_AUTH_GENERIC_OAUTH_USE_REFRESH_TOKEN: "true"
+      GF_AUTH_GENERIC_OAUTH_ALLOW_SIGN_UP: "true"
+      GF_AUTH_GENERIC_OAUTH_GROUPS_ATTRIBUTE_PATH: "groups"
+      GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_PATH: "contains(groups[*], '${ADMINS_GROUP:-}') && 'Admin' || 'Viewer'"
+      GF_AUTH_SIGNOUT_REDIRECT_URL: "${ISSUER:-}/logout?client_id=${GRAFANA_CLIENT_ID:-}&post_logout_redirect_uri=http%3A%2F%2Flocalhost%3A3661%2Flogin"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3661/api/health"]
+      interval: "2s"
+      timeout: "3s"
+      retries: 60
+
+  gitea:
+    <<: *product
+    image: "gitea/gitea:28.4.0"
+    profiles: ["gitea"]
+    tmpfs:
+      - "/data"
+    environment:
+      USER_UID: "1000"
+      USER_GID: "1000"
+      GITEA__database__DB_TYPE: "sqlite3"
+      GITEA__security__INSTALL_LOCK: "true"
+      GITEA__server__HTTP_ADDR: "127.0.0.1"
+      GITEA__server__HTTP_PORT: "3662"
+      GITEA__server__ROOT_URL: "http://localhost:3662/"
+      GITEA__server__DISABLE_SSH: "true"
+      GITEA__server__START_SSH_SERVER: "false"
+      GITEA__service__DISABLE_REGISTRATION: "false"
+      GITEA__service__ALLOW_ONLY_EXTERNAL_REGISTRATION: "true"
+      GITEA__oauth2_client__ENABLE_AUTO_REGISTRATION: "true"
+      GITEA__oauth2_client__USERNAME: "email"
+      GITEA__oauth2_client__ACCOUNT_LINKING: "auto"
+      GITEA__openid__ENABLE_OPENID_SIGNIN: "false"
+      GITEA__openid__ENABLE_OPENID_SIGNUP: "false"
+      GITEA__log__LEVEL: "Info"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3662/api/healthz"]
+      interval: "2s"
+      timeout: "3s"
+      retries: 60
+
+  oauth2-proxy:
+    <<: *product
+    image: "quay.io/oauth2-proxy/oauth2-proxy:v7.15.6"
+    profiles: ["oauth2-proxy"]
+    depends_on:
+      upstream:
+        condition: "service_healthy"
+    command:
+      - "--provider=oidc"
+      - "--oidc-issuer-url=${ISSUER:-}"
+      - "--client-id=${OAUTH2_PROXY_CLIENT_ID:-}"
+      - "--client-secret=${OAUTH2_PROXY_CLIENT_SECRET:-}"
+      - "--redirect-url=http://localhost:3663/oauth2/callback"
+      - "--http-address=127.0.0.1:3663"
+      - "--upstream=http://127.0.0.1:3664/"
+      - "--email-domain=*"
+      - "--scope=openid email profile groups"
+      - "--code-challenge-method=S256"
+      - "--allowed-group=${ADMINS_GROUP:-}"
+      - "--cookie-secret=${OAUTH2_PROXY_COOKIE_SECRET:-}"
+      - "--skip-provider-button=true"
+      - "--backend-logout-url=${ISSUER:-}/logout?id_token_hint={id_token}"
+      - "--reverse-proxy=false"
+    healthcheck:
+      test: ["CMD", "/bin/oauth2-proxy", "--version"]
+      interval: "2s"
+      timeout: "3s"
+      retries: 30
+
+  upstream:
+    <<: *product
+    image: "nginx:1.30-alpine"
+    profiles: ["oauth2-proxy"]
+    entrypoint: []
+    command: ["nginx", "-c", "/etc/nginx/upstream.conf", "-g", "daemon off;"]
+    volumes:
+      - "./oauth2-proxy/upstream.conf:/etc/nginx/upstream.conf:ro"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3664/healthz"]
+      interval: "1s"
+      timeout: "3s"
+      retries: 30
+
+  openid-client:
+    <<: *product
+    build: "./openid-client"
+    image: "emailauthn-realsoftware-openid-client"
+    profiles: ["openid-client"]
+    environment:
+      ISSUER: "${ISSUER:-}"
+      CLIENT_ID: "${OPENID_CLIENT_CLIENT_ID:-}"
+      CLIENT_SECRET: "${OPENID_CLIENT_CLIENT_SECRET:-}"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3665/healthz"]
+      interval: "1s"
+      timeout: "3s"
+      retries: 30
+
+  authjs:
+    <<: *product
+    build: "./authjs"
+    image: "emailauthn-realsoftware-authjs"
+    profiles: ["authjs"]
+    environment:
+      ISSUER: "${ISSUER:-}"
+      CLIENT_ID: "${AUTHJS_CLIENT_ID:-}"
+      CLIENT_SECRET: "${AUTHJS_CLIENT_SECRET:-}"
+      AUTH_SECRET: "${AUTHJS_SECRET:-}"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3666/healthz"]
+      interval: "1s"
+      timeout: "3s"
+      retries: 30
+
+  spring:
+    <<: *product
+    build: "./spring"
+    image: "emailauthn-realsoftware-spring"
+    profiles: ["spring"]
+    environment:
+      ISSUER: "${ISSUER:-}"
+      CLIENT_ID: "${SPRING_CLIENT_ID:-}"
+      CLIENT_SECRET: "${SPRING_CLIENT_SECRET:-}"
+      ADMINS_GROUP: "${ADMINS_GROUP:-}"
+      LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_SECURITY: "DEBUG"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3667/healthz"]
+      interval: "1s"
+      timeout: "3s"
+      retries: 90
+
+  aspnet:
+    <<: *product
+    build: "./aspnet"
+    image: "emailauthn-realsoftware-aspnet"
+    profiles: ["aspnet"]
+    environment:
+      ISSUER: "${ISSUER:-}"
+      CLIENT_ID: "${ASPNET_CLIENT_ID:-}"
+      CLIENT_SECRET: "${ASPNET_CLIENT_SECRET:-}"
+      ADMINS_GROUP: "${ADMINS_GROUP:-}"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3668/healthz"]
+      interval: "1s"
+      timeout: "3s"
+      retries: 60

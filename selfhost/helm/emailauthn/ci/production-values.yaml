@@ -1,0 +1,35 @@
+publicUrl: https://auth.example.com
+admins:
+  - alice@example.com
+  - bob@example.com
+license:
+  free: free-trial
+  trialStart: "2026-12-01"
+clientIpHeader: X-Forwarded-For
+env:
+  EMAILAUTHN_SYSTEM_EMAIL_KIND: smtp
+  EMAILAUTHN_SYSTEM_EMAIL_FROM_ADDRESS: auth@example.com
+  EMAILAUTHN_SYSTEM_EMAIL_SMTP_HOST: smtp.example.com
+  EMAILAUTHN_SYSTEM_EMAIL_SMTP_PORT: 587
+  EMAILAUTHN_SYSTEM_EMAIL_SMTP_USERNAME: auth@example.com
+secret:
+  existingSecret: emailauthn
+  files:
+    EMAILAUTHN_SYSTEM_EMAIL_SMTP_PASSWORD: smtp-password
+    EMAILAUTHN_METRICS_TOKEN: metrics-token
+replicaCount: 3
+image:
+  digest: sha256:0000000000000000000000000000000000000000000000000000000000000000
+ingress:
+  enabled: true
+  className: nginx
+  tlsSecretName: auth-example-com-tls
+httpRoute:
+  enabled: true
+  parentRefs:
+    - name: gateway
+      namespace: gateway-system
+      sectionName: https
+metrics:
+  serviceMonitor:
+    enabled: true

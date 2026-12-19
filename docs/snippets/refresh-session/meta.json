@@ -1,0 +1,5 @@
+{
+  "title": "Refresh a session",
+  "rpc": "SessionService.RefreshSession",
+  "key": "publishable"
+}
