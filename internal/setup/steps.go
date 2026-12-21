@@ -86,6 +86,10 @@ func (p *plan) unitCommands(dir string) []string {
 	return commands
 }
 
+func (p *plan) linuxBinary() string {
+	return fmt.Sprintf("the EmailAuthn binary of version %[1]s, from its Linux archive at https://github.com/MicahParks/emailauthn/releases/tag/v%[1]s", p.s.version)
+}
+
 func (p *plan) hostProxyStep(dir string) Step {
 	step := p.proxyStep()
 	if p.caddy() {
@@ -146,7 +150,7 @@ func (p *plan) steps() []Step {
 		return append([]Step{
 			{
 				Title:    "Install the binary and the files",
-				Text:     fmt.Sprintf("Copy these files to the server beside the EmailAuthn binary of version %s, from its Linux archive, and run this there. The files under credentials/ hold secrets.", p.s.version),
+				Text:     "Copy these files to the server beside " + p.linuxBinary() + ", and run this there. The files under credentials/ hold secrets.",
 				Commands: append(p.unitCommands(""), "sudo install -m 0600 credentials/* "+credentialsDir+"/"),
 			},
 			p.hostProxyStep(""),
@@ -199,7 +203,7 @@ func (p *plan) targetStep(kind TargetKind) Step {
 	case TargetSystemd:
 		step := Step{
 			Title:    "systemd",
-			Text:     fmt.Sprintf("systemd/ holds the unit, its settings, and the drop-in that names each secret's credential file. Run this beside the EmailAuthn binary of version %s, from its Linux archive. Before you start the service, write one file per secret into %s from your secrets manager, mode 0600: %s.", p.s.version, credentialsDir, p.secretNames()),
+			Text:     fmt.Sprintf("systemd/ holds the unit, its settings, and the drop-in that names each secret's credential file. Run this beside %s. Before you start the service, write one file per secret into %s from your secrets manager, mode 0600: %s.", p.linuxBinary(), credentialsDir, p.secretNames()),
 			Commands: append(p.unitCommands("systemd/"), "sudo systemctl daemon-reload", "sudo systemctl enable --now emailauthn"),
 		}
 		if p.caddy() {

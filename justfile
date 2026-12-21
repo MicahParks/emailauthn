@@ -218,12 +218,12 @@ lint: lint-public lint-version lint-backend lint-frontend lint-evals lint-ui-sdk
 lint-public:
     @! git grep -nIE "[.]claude/|C[L]AUDE(\.local)?\.md|a[i]work|\bthe [o]perator(, [0-9]{4}|'s )|(^|[( ])(emailauthn(\.com)?:)?[WDUI][0-9]{1,3}([),.:;]| |$)" -- . ':!go.sum' ':!*package-lock.json' ':!gen/' ':!frontend/app/gen/' ':!docs/build-with-ai.mdx' ':!internal/mcpserver/docs/build-with-ai.md' ':!skills/evals/agent.go'
 
-# Fail when the Helm chart, its docs, or the README name another version than VERSION.
+# Fail when the Helm chart, its docs, the Linux binaries' docs, or the README name another version than VERSION.
 lint-version:
     #!/usr/bin/env bash
     set -euo pipefail
-    named="$(sed -nE 's/^(version|appVersion): "?([^"]+)"?$/Chart.yaml \2/p' selfhost/helm/emailauthn/Chart.yaml; grep -oE -- '--version [^ ]+' docs/deploy/helm.mdx | sed 's/--version/docs\/deploy\/helm.mdx/'; grep -oE 'emailauthn:[0-9][^`]*' README.md | sed 's/emailauthn:/README.md /')"
-    test "$(wc -l <<<"$named")" -ge 5
+    named="$(sed -nE 's/^(version|appVersion): "?([^"]+)"?$/Chart.yaml \2/p' selfhost/helm/emailauthn/Chart.yaml; grep -oE -- '--version [^ ]+' docs/deploy/helm.mdx | sed 's/--version/docs\/deploy\/helm.mdx/'; grep -oE 'emailauthn:[0-9][^`]*' README.md | sed 's/emailauthn:/README.md /'; grep -oE 'releases/download/v[^/]+' docs/deploy/linux.mdx | sed 's/releases\/download\/v/docs\/deploy\/linux.mdx /')"
+    test "$(wc -l <<<"$named")" -ge 7
     ! grep -vxE '.* {{replace(version, ".", "[.]")}}' <<<"$named" || { echo "lint-version: VERSION is {{version}}" >&2; exit 1; }
 
 # golangci-lint, then deadcode, which exits 0 on findings, so any output fails.
@@ -301,7 +301,7 @@ publish-chart: (publishable chart_registry + "/emailauthn-chart:" + version)
 publish-sdk language *flags:
     clients/publish.sh {{language}} {{flags}}
 
-# Build the Linux binaries for amd64 and arm64, the SPA embedded, into dist/: a tarball each with the systemd files, and SHA256SUMS.
+# Build the Linux binaries for amd64 and arm64, the SPA embedded, into dist/: a tarball each with the systemd files and the licenses, and SHA256SUMS.
 binaries:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -311,11 +311,35 @@ binaries:
     for platform in linux_amd64 linux_arm64; do
         mkdir "emailauthn_$platform"
         mv "$platform/emailauthn" "emailauthn_$platform/"
-        cp ../LICENSE.md ../selfhost/systemd/emailauthn.service ../selfhost/systemd/emailauthn.env ../selfhost/systemd/credentials.conf "emailauthn_$platform/"
+        cp -r ../LICENSE.md ../LICENSES ../selfhost/systemd/emailauthn.service ../selfhost/systemd/emailauthn.env ../selfhost/systemd/credentials.conf "emailauthn_$platform/"
         tar --sort=name --owner=0 --group=0 --numeric-owner -czf "emailauthn_$platform.tar.gz" "emailauthn_$platform"
         rm -r "$platform" "emailauthn_$platform"
     done
     sha256sum emailauthn_*.tar.gz > SHA256SUMS
+
+# Refuse a dirty tree, a commit that is not the version's pushed tag, and a version whose GitHub release exists.
+releasable:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    refuse() { echo "publish: $*" >&2; exit 1; }
+    test -z "$(git status --porcelain)" || refuse "the tree has uncommitted changes"
+    tagged="$(git ls-remote origin 'refs/tags/v{{version}}^{}' | cut -f1)"
+    test "$tagged" = "$(git rev-parse HEAD)" || refuse "this commit is not v{{version}} on origin"
+    if answer="$(gh release view 'v{{version}}' 2>&1)"; then refuse "v{{version}} is already released"; fi
+    grep -q 'release not found' <<<"$answer" || refuse "GitHub did not say whether v{{version}} is released: $answer"
+
+# Build the Linux binaries and publish them as the version's GitHub release, on its tag.
+publish-binaries: releasable binaries
+    #!/usr/bin/env bash
+    set -euo pipefail
+    prerelease=()
+    if [[ "{{version}}" == *-* ]]; then prerelease=(--prerelease); fi
+    gh release create 'v{{version}}' --verify-tag "${prerelease[@]}" --title 'EmailAuthn {{version}}' --notes-file - \
+        dist/emailauthn_linux_amd64.tar.gz dist/emailauthn_linux_arm64.tar.gz dist/SHA256SUMS <<'NOTES'
+    The Linux binaries for amd64 and arm64, each with a systemd unit and its settings. [Linux with systemd](https://emailauthn.com/docs/deploy/linux) covers installing one, and [Deploy](https://emailauthn.com/docs/deploy) every other way to run EmailAuthn. The Docker image is [`micahparks/emailauthn:{{version}}`](https://hub.docker.com/r/micahparks/emailauthn).
+
+    These builds are licensed under the [Hypoxia Builds License 1.0.0](https://github.com/MicahParks/emailauthn/blob/v{{version}}/LICENSES/LicenseRef-Hypoxia-Builds-1.0.0.md), on top of [the license you use](https://emailauthn.com/docs/self-hosting/licenses).
+    NOTES
 
 # Check every deployment file in selfhost/, and the files `emailauthn setup` builds for representative drafts, offline, each by its own tool or schema: Compose, Helm, Kustomize, Cloud Run, Render, Fly.io, systemd, Caddy, nginx, Traefik, and the variable names.
 deploy-lint:

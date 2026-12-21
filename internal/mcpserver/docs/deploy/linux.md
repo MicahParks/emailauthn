@@ -2,14 +2,13 @@
 
 Run the EmailAuthn binary as a systemd service on a Linux host, beside a PostgreSQL 18 you run, with no containers. The binary is static and carries the dashboard and these docs, so it is the only file the service needs.
 
-> **Note:** The Linux binaries are not published yet; get them from EmailAuthn directly
-> until they are.
-
 ## Files
 
-There is a tarball for `linux_amd64` and one for `linux_arm64`, with `SHA256SUMS` beside them. A tarball holds the binary, the unit, the settings file, and a drop-in for more secrets.
+Each [release on GitHub](https://github.com/MicahParks/emailauthn/releases) has a tarball for `linux_amd64` and one for `linux_arm64`, with `SHA256SUMS` beside them. A tarball holds the binary, the unit, the settings file, a drop-in for more secrets, and the license texts.
 
 ```bash
+curl -fLO https://github.com/MicahParks/emailauthn/releases/download/v1.0.0/emailauthn_linux_amd64.tar.gz
+curl -fLO https://github.com/MicahParks/emailauthn/releases/download/v1.0.0/SHA256SUMS
 sha256sum --check --ignore-missing SHA256SUMS
 tar -xzf emailauthn_linux_amd64.tar.gz
 cd emailauthn_linux_amd64
@@ -185,6 +184,8 @@ A server without a valid configuration exits, and the journal names every proble
 The settings file binds the server to `127.0.0.1:8080` for a reverse proxy on the same host. [Reverse proxy](emailauthn://docs/self-hosting/reverse-proxy.md) has a Caddyfile and an nginx configuration; both write the client's address into `X-Forwarded-For`, which the settings file names in `EMAILAUTHN_CLIENT_IP_HEADER`.
 
 ## Upgrades
+
+Download and unpack the new version's tarball as in [Files](#files), then:
 
 ```bash
 sudo -u postgres pg_dump -Fc emailauthn > emailauthn-$(date +%F).dump

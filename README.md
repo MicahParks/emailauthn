@@ -10,8 +10,9 @@ password, a passkey, or a social provider, and your own PostgreSQL holds them.
 ## What it is
 
 - **Self-hosted**: one Docker image, [`micahparks/emailauthn:1.0.0`](https://hub.docker.com/r/micahparks/emailauthn),
-  beside your PostgreSQL 18. The [quickstart](https://emailauthn.com/docs/self-hosting/quickstart) runs it on your
-  machine, and [Deploy](https://emailauthn.com/docs/deploy) covers Docker Compose, Helm, Kustomize, and more.
+  or one [Linux binary](https://github.com/MicahParks/emailauthn/releases), beside your PostgreSQL 18. The
+  [quickstart](https://emailauthn.com/docs/self-hosting/quickstart) runs it on your machine, and
+  [Deploy](https://emailauthn.com/docs/deploy) covers Docker Compose, Linux with systemd, Helm, Kustomize, and more.
 - **Sign-in**: [email codes and magic links](https://emailauthn.com/docs/sign-in/email), and
   [passwords](https://emailauthn.com/docs/sign-in/passwords), [passkeys](https://emailauthn.com/docs/sign-in/passkeys),
   [social providers](https://emailauthn.com/docs/sign-in/social), and [MFA](https://emailauthn.com/docs/sign-in/mfa)
@@ -41,7 +42,7 @@ Any other use needs a [license key from emailauthn.com](https://emailauthn.com/p
 includes a year of updates, and grants the
 [Hypoxia Commercial License 1.0.0](LICENSES/LicenseRef-Hypoxia-Commercial-1.0.0.md).
 
-The builds Hypoxia distributes, the Docker image among them, are also covered by the
+The builds Hypoxia distributes, the Docker image and the Linux binaries, are also covered by the
 [Hypoxia Builds License 1.0.0](LICENSES/LicenseRef-Hypoxia-Builds-1.0.0.md). It lets you install, run, and copy them,
 but not modify them. To make changes, modify the source code and build EmailAuthn yourself. The SDKs and the API
 schemas are Apache-2.0. See [`LICENSE.md`](LICENSE.md) for details; the license texts themselves are what govern.

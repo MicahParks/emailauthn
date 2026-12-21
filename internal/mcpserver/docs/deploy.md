@@ -2,9 +2,6 @@
 
 EmailAuthn is one stateless server beside PostgreSQL 18. Every way to run it below reads the same environment variables, takes its secrets from files where the platform can mount them, and answers the same health checks. Pick the one that matches how you already run services, and let `emailauthn setup` build its files.
 
-> **Note:** The Linux binaries are not published yet; get them from EmailAuthn directly
-> until they are.
-
 ## Start with setup
 
 `emailauthn setup` builds the files for every way to run it below: each setting checked as the server reads it, the secrets generated, and the steps that start it. On a machine with Docker:

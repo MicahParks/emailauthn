@@ -618,7 +618,7 @@ The schemas of both APIs are licensed under the [Apache License 2.0](https://www
 
 #### Builds
 
-The Docker image and the binaries emailauthn.com provides come only under the [Hypoxia Builds License 1.0.0](https://github.com/MicahParks/emailauthn/blob/main/LICENSES/LicenseRef-Hypoxia-Builds-1.0.0.md), on top of the license you use. You may install, run, and copy them for anything your license permits, and give unchanged copies to anyone it lets you give copies to. You may not change a build or take any part out of one: to change EmailAuthn, change its source code and build it yourself, with your own Font Awesome Pro and Web Awesome Pro subscriptions.
+The Docker image and the Linux binaries of each [release](https://github.com/MicahParks/emailauthn/releases) come only under the [Hypoxia Builds License 1.0.0](https://github.com/MicahParks/emailauthn/blob/main/LICENSES/LicenseRef-Hypoxia-Builds-1.0.0.md), on top of the license you use. You may install, run, and copy them for anything your license permits, and give unchanged copies to anyone it lets you give copies to. You may not change a build or take any part out of one: to change EmailAuthn, change its source code and build it yourself, with your own Font Awesome Pro and Web Awesome Pro subscriptions.
 
 ### Choose a license
 
