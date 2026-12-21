@@ -92,6 +92,7 @@ const flowEndReasons = new Set<string>([
   "FLOW_CANCELLED",
   "SESSION_REVOKED",
   "SESSION_EXPIRED",
+  "USER_BLOCKED",
 ]);
 
 /** True for a reason that says the flow is over, or the session it was for: only a new flow can go on. */

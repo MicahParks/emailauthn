@@ -1,4 +1,4 @@
-import { signedInBrowserContext } from "./api";
+import { acceptInvitations, admin, dashboardContext, signedInBrowserContext, signIn } from "./api";
 import { sentCode, uniqueEmail } from "./mail";
 import {
   accessibilityFailures,
@@ -10,6 +10,7 @@ import {
   toast,
   trackErrors,
 } from "./pages";
+import { test as scratchTest } from "./scratch";
 import { totpCode } from "./totp";
 import { expect, test } from "./world";
 
@@ -144,6 +145,34 @@ test("a session ended in another tab leads once to the sign-in form, which retur
   expect(errors).toEqual([]);
   await context.close();
 });
+
+scratchTest(
+  "a project's only owner is shown the projects that need another owner before the account can go",
+  async ({ browser, scratch }) => {
+    const email = uniqueEmail("onlyowner");
+    await admin(scratch.admin, "MemberService/CreateInvitation", {
+      parent: scratch.name,
+      invitation: { email, role: "MEMBER_ROLE_OWNER" },
+    });
+    const account = await dashboardContext();
+    await signIn(account, email);
+    await acceptInvitations(account);
+    const context = await browser.newContext({ storageState: await account.storageState() });
+    const page = await context.newPage();
+    await openPage(page, "/dashboard/account");
+    await page.getByRole("button", { name: "Delete account" }).click();
+    const dialog = openDialog(page);
+    await dialog.getByLabel(`Type ${email} to confirm`).fill(email);
+    await dialog.getByRole("button", { name: "Delete account" }).click();
+    const alert = dialog.getByRole("alert");
+    await expect(alert).toContainText("You are the only owner of this project.");
+    expect(await accessibilityFailures(page)).toEqual([]);
+    await alert.getByRole("link", { name: /^E2E / }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Team" })).toBeVisible();
+    await context.close();
+    await account.dispose();
+  },
+);
 
 test.describe("as an instance admin", () => {
   test.use({ actor: "instance-admin" });

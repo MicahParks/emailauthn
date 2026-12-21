@@ -68,7 +68,7 @@ func (e *Engine) afterFirstFactor(ctx context.Context, q *sqlc.Queries, s *State
 	switch {
 	case s.Flow.Intent == IntentResetPassword:
 		reason = "reset"
-	case s.Flow.Intent == IntentSignIn && s.Flow.UserCreated && s.Policy.PasswordEnabled && s.Policy.PasswordAtSignUp != "off" &&
+	case s.Flow.Intent == IntentSignIn && (s.Flow.UserCreated || s.passwordRemoved) && s.Policy.PasswordEnabled && s.Policy.PasswordAtSignUp != "off" &&
 		(s.Flow.FirstFactor == nil || *s.Flow.FirstFactor != "password"):
 		reason = "sign_up"
 	case stored != "":

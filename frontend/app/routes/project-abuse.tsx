@@ -5,7 +5,7 @@ import "@awesome.me/webawesome-pro/dist/components/radio/radio.js";
 import "@awesome.me/webawesome-pro/dist/components/radio-group/radio-group.js";
 import "@awesome.me/webawesome-pro/dist/components/switch/switch.js";
 import { useMutation, useQuery } from "@connectrpc/connect-query";
-import type { FormEvent } from "react";
+import { type FormEvent, useState } from "react";
 import { useProject, useRefresh } from "~/dashboard/context";
 import type { AbuseRules } from "~/gen/emailauthn/admin/v1/abuse_rules_pb";
 import { AbuseRulesService } from "~/gen/emailauthn/admin/v1/abuse_rules_service_pb";
@@ -14,6 +14,7 @@ import { useDraft } from "~/settings/draft";
 import { AdminNote } from "~/settings/notes";
 import { ResetSection } from "~/settings/ResetSection";
 import { SaveBar } from "~/settings/SaveBar";
+import { Confirm } from "~/ui/Confirm";
 import { useChangedElsewhere } from "~/ui/Failure";
 import { FieldHint } from "~/ui/FieldHint";
 import { inputChecked, inputValue, keptSecretHint } from "~/ui/form";
@@ -30,6 +31,28 @@ const captchaProviders: [CaptchaProvider, string][] = [
   [CaptchaProvider.HCAPTCHA, "hCaptcha"],
 ];
 
+const hourlyLimits = [
+  {
+    field: "challengesPerEmailPerHour",
+    label: "Challenges per address, per hour",
+    off: "anyone can have any number of emails sent to one address.",
+  },
+  {
+    field: "challengesPerIpPerHour",
+    label: "Challenges per IP address, per hour",
+    off: "one client can have emails sent to any number of addresses.",
+  },
+  {
+    field: "failedSignInsPerIpPerHour",
+    label: "Failed sign-ins per IP address, per hour",
+    off: "one client can keep trying passwords and codes across your users.",
+  },
+] as const;
+
+function isOff(value: string): boolean {
+  return value.trim() !== "" && Number(value) === 0;
+}
+
 function HourlyLimit({
   label,
   hint,
@@ -43,7 +66,7 @@ function HourlyLimit({
   value: string;
   onInput: (value: string) => void;
 }) {
-  const off = value.trim() !== "" && Number(value) === 0;
+  const off = isOff(value);
   return (
     <wa-number-input
       hint={hint}
@@ -117,9 +140,23 @@ function AbuseRulesForm({ rules }: { rules: AbuseRules }) {
   const blockDisposable =
     apply.isPending && disposable !== undefined ? disposable : rules.blockDisposableEmails;
 
+  const [confirming, setConfirming] = useState(false);
+  const [turnedOff, setTurnedOff] = useState<(typeof hourlyLimits)[number][]>([]);
+  const emailsUnlimited = turnedOff.some(({ field }) => field !== "failedSignInsPerIpPerHour");
+
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (siteKeyError || update.isPending) return;
+    const off = hourlyLimits.filter(({ field }) => rules[field] !== 0 && isOff(form[field]));
+    if (off.length === 0) {
+      save();
+      return;
+    }
+    setTurnedOff(off);
+    setConfirming(true);
+  };
+  const save = () => {
+    setConfirming(false);
     update.mutate({
       abuseRules: {
         name: rules.name,
@@ -284,21 +321,21 @@ function AbuseRulesForm({ rules }: { rules: AbuseRules }) {
         >
           <div className="flex max-w-xl flex-col gap-5">
             <HourlyLimit
-              label="Challenges per address, per hour"
+              label={hourlyLimits[0].label}
               hint="Keeps one inbox from being flooded, and bounds how many codes an attacker can guess at. The default is 5."
               disabled={locked}
               value={form.challengesPerEmailPerHour}
               onInput={(challengesPerEmailPerHour) => draft.set({ challengesPerEmailPerHour })}
             />
             <HourlyLimit
-              label="Challenges per IP address, per hour"
+              label={hourlyLimits[1].label}
               hint="Keeps one client from requesting codes for many addresses. The default is 30. A secret-key call counts the end user IP address you forward, or nothing if you send none."
               disabled={locked}
               value={form.challengesPerIpPerHour}
               onInput={(challengesPerIpPerHour) => draft.set({ challengesPerIpPerHour })}
             />
             <HourlyLimit
-              label="Failed sign-ins per IP address, per hour"
+              label={hourlyLimits[2].label}
               hint="Wrong passwords, codes, and second factors from one IP address, across every user of the project. It slows an attacker who tries one password on many accounts. The default is 100. A secret-key call counts the end user IP address you forward; one that forwards none is not counted."
               disabled={locked}
               value={form.failedSignInsPerIpPerHour}
@@ -318,6 +355,26 @@ function AbuseRulesForm({ rules }: { rules: AbuseRules }) {
           }}
         />
       </form>
+
+      <Confirm
+        open={confirming}
+        title={turnedOff.length === 1 ? "Turn off this limit?" : "Turn off these limits?"}
+        confirmLabel={turnedOff.length === 1 ? "Turn off limit" : "Turn off limits"}
+        danger
+        onConfirm={save}
+        onClose={() => setConfirming(false)}
+      >
+        <p>
+          {emailsUnlimited ? "0 means no limit, not zero emails." : "0 means no limit."} With 0:
+        </p>
+        <ul className="mt-2 flex list-disc flex-col gap-1 pl-5">
+          {turnedOff.map(({ field, label, off }) => (
+            <li key={field}>
+              <strong className="font-medium">{label}</strong>: {off}
+            </li>
+          ))}
+        </ul>
+      </Confirm>
 
       {isAdmin && (
         <ResetSection

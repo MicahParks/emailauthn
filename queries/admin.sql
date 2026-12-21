@@ -50,6 +50,27 @@ SELECT COUNT(*) FROM account WHERE instance_admin;
 -- name: CountProjectOwners :one
 SELECT COUNT(*) FROM project_member WHERE project_id = $1 AND role = 'owner';
 
+-- name: LockOwnedProjects :exec
+SELECT project.id
+FROM project
+JOIN project_member ON project_member.project_id = project.id
+WHERE project_member.account_id = $1 AND project_member.role = 'owner'
+ORDER BY project.id
+FOR UPDATE OF project;
+
+-- name: ListSoleOwnedProjects :many
+SELECT project.id, project.display_name
+FROM project
+JOIN project_member ON project_member.project_id = project.id
+WHERE
+    project_member.account_id = $1
+    AND project_member.role = 'owner'
+    AND NOT EXISTS (
+        SELECT 1 FROM project_member AS other
+        WHERE other.project_id = project.id AND other.role = 'owner' AND other.account_id <> $1
+    )
+ORDER BY project.id;
+
 -- name: GetCreateRequest :one
 SELECT * FROM create_request WHERE caller = $1 AND method = $2 AND request_id = $3;
 

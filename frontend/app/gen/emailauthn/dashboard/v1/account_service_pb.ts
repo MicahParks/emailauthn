@@ -287,7 +287,8 @@ export const AccountService: GenService<{
   },
   /**
    * Deletes the account, its memberships, and its tokens, as the management API's DeleteAccount
-   * does: refused for the last instance admin and an address EMAILAUTHN_ADMINS names. AIP-135.
+   * does: refused for the last instance admin, an address EMAILAUTHN_ADMINS names, and a project's only
+   * owner. AIP-135.
    *
    * @generated from rpc emailauthn.dashboard.v1.AccountService.DeleteAccount
    */

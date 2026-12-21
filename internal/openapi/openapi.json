@@ -6675,7 +6675,7 @@
       },
       "PasswordChangeReason": {
         "type": "string",
-        "description": "Why the flow asks for a new password.\n- `PASSWORD_CHANGE_REASON_UNSPECIFIED`\n- `PASSWORD_CHANGE_REASON_RESET`\n- `PASSWORD_CHANGE_REASON_SIGN_UP`: The policy collects a password from a new user.\n- `PASSWORD_CHANGE_REASON_REQUIRED`: A secret-key caller or an admin required a change.\n- `PASSWORD_CHANGE_REASON_BREACHED`: The stored password appeared in a known breach.",
+        "description": "Why the flow asks for a new password.\n- `PASSWORD_CHANGE_REASON_UNSPECIFIED`\n- `PASSWORD_CHANGE_REASON_RESET`\n- `PASSWORD_CHANGE_REASON_SIGN_UP`: The policy collects a password at sign-up. Also asked of a user whose earlier password the first proof of their address removed.\n- `PASSWORD_CHANGE_REASON_REQUIRED`: A secret-key caller or an admin required a change.\n- `PASSWORD_CHANGE_REASON_BREACHED`: The stored password appeared in a known breach.",
         "enum": [
           "PASSWORD_CHANGE_REASON_UNSPECIFIED",
           "PASSWORD_CHANGE_REASON_RESET",

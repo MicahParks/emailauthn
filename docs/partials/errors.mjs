@@ -87,7 +87,7 @@ export const errorNotes = {
   },
   USER_BLOCKED: {
     codes: ["permission_denied"],
-    when: "The user is blocked. Returned by `CreateFlow` and `AdvanceFlow` to a secret key (any other caller gets an inert flow), and when a passkey is registered for a blocked user. Blocking revokes the user's sessions, so a call with their access or refresh token fails with `SESSION_REVOKED`.",
+    when: "The user is blocked. Returned by `CreateFlow` to a secret key (any other caller gets an inert flow), by `AdvanceFlow` to any caller once the flow has passed a first factor, and when a passkey is registered for a blocked user. Blocking revokes the user's sessions, so a call with their access or refresh token fails with `SESSION_REVOKED`.",
   },
   CHALLENGE_EXPIRED: {
     codes: ["failed_precondition"],
@@ -400,7 +400,7 @@ export const errorNotes = {
   LAST_OWNER: {
     codes: ["failed_precondition"],
     managementApi: true,
-    when: "Management API only: the change would leave a project with no owner, or deleting an account would leave the instance with no instance admin. Make another member an owner, or another account an instance admin, first.",
+    when: "Management API only: the change would leave a project with no owner, or deleting an account would leave the instance with no instance admin. Make another member an owner, or another account an instance admin, first. When deleting an account that is a project's only owner, the metadata's `projects` names those projects, comma-separated.",
   },
   ETAG_MISMATCH: {
     codes: ["aborted"],

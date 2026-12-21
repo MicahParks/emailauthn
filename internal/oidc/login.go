@@ -275,6 +275,9 @@ func (p *Provider) settle(ctx context.Context, id uuid.UUID, b Browser, confirme
 		if login.CompletedAt != nil {
 			return settled{}, taken()
 		}
+		if r.EndedByBlock {
+			return settled{}, identity.UserBlocked()
+		}
 		if r.Flow.State != flow.StateActive {
 			return settled{}, expired()
 		}

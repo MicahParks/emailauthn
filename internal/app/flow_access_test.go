@@ -192,7 +192,7 @@ func TestSignInEndsWithAccess(t *testing.T) {
 		want emailauthnv1.ErrorReason
 	}{
 		"every session is revoked": {end: (*flowWorld).revokeAll, code: connect.CodeFailedPrecondition, want: emailauthnv1.ErrorReason_ERROR_REASON_FLOW_EXPIRED},
-		"the user is blocked":      {end: (*flowWorld).block, code: connect.CodeFailedPrecondition, want: emailauthnv1.ErrorReason_ERROR_REASON_FLOW_EXPIRED},
+		"the user is blocked":      {end: (*flowWorld).block, code: connect.CodePermissionDenied, want: emailauthnv1.ErrorReason_ERROR_REASON_USER_BLOCKED},
 	}
 	approve := func(t *testing.T, f *flowWorld) *emailauthnv1.CreateFlowResponse {
 		t.Helper()

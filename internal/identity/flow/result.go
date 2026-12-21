@@ -19,6 +19,7 @@ type Result struct {
 	Factors         []emailauthnv1.AuthFactor
 	CaptchaRequired bool
 	Skippable       bool
+	EndedByBlock    bool
 	Token           string
 	Code            string
 	Link            string
@@ -60,6 +61,8 @@ func (e *Engine) result(s *State) Result {
 		Skippable: (s.Flow.Step == StepNewPassword && s.passwordSkippable()) || (s.Flow.Step == StepEnroll && s.Flow.Aal >= s.Flow.RequiredAal),
 		Code:      s.code,
 		Link:      s.link,
+
+		EndedByBlock: s.endedByBlock(),
 
 		TotpEnrollment: s.TotpEnrollment,
 		RecoveryCodes:  s.RecoveryCodes,

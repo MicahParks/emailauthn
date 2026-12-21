@@ -293,6 +293,60 @@ func TestFirstEmailedProofOfAnImportedUser(t *testing.T) {
 	}
 }
 
+func TestFirstEmailedProofAsksForAPasswordItRemoved(t *testing.T) {
+	const email = "imported@example.com"
+	tests := map[string]struct {
+		policy        string
+		noPassword    bool
+		asked         bool
+		skippable     bool
+		emailedAtOnce bool
+	}{
+		"sign-up asks for one":          {policy: "password_at_sign_up = 'required'", asked: true},
+		"sign-up offers one":            {policy: "password_at_sign_up = 'optional'", asked: true, skippable: true},
+		"sign-up leaves it out":         {policy: "password_at_sign_up = 'off'"},
+		"passwords are off":             {policy: "password_at_sign_up = 'required', password_enabled = FALSE", emailedAtOnce: true},
+		"the user never had a password": {policy: "password_at_sign_up = 'required'", noPassword: true},
+	}
+	for name, tc := range tests {
+		t.Run(name, func(t *testing.T) {
+			p := newPasswordWorld(t)
+			user := p.unverified(email)
+			if !tc.noPassword {
+				p.setPassword(user, otherPassword)
+			}
+			p.policy(tc.policy)
+			created := p.signIn(p.publishable, email)
+			emailed := p.lastProjectCode
+			if !tc.emailedAtOnce {
+				emailed = func(email string) string { return p.emailCode(p.publishable, created, email) }
+			}
+			advanced, err := p.advance(p.publishable, created, code(emailed(email)))
+			if !tc.asked {
+				if in := completed(t)(advanced, err); in.GetUserCreated() {
+					t.Fatalf("signed in as a new user: %v", in)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			flow := advanced.GetFlow()
+			if flow.GetStep() != emailauthnv1.FlowStep_FLOW_STEP_NEW_PASSWORD || flow.GetSkippable() != tc.skippable ||
+				flow.GetPasswordChangeReason() != emailauthnv1.PasswordChangeReason_PASSWORD_CHANGE_REASON_SIGN_UP {
+				t.Fatalf("after the code: %v", flow)
+			}
+			in := completed(t)(p.advance(p.publishable, created, newPasswordInput(goodPassword)))
+			if in.GetUser().GetName() != user.GetName() || in.GetUserCreated() {
+				t.Fatalf("signed in as %v", in.GetUser())
+			}
+			completed(t)(p.advance(p.publishable, p.signIn(p.publishable, email), pwInput(goodPassword)))
+			again := p.signIn(p.publishable, email)
+			completed(t)(p.advance(p.publishable, again, code(p.emailCode(p.publishable, again, email))))
+		})
+	}
+}
+
 func TestSignUpKeepsWhatItsOwnFlowSet(t *testing.T) {
 	t.Run("a password", func(t *testing.T) {
 		p := newPasswordWorld(t)

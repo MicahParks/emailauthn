@@ -59,12 +59,12 @@ const ends: Record<string, LoginEnd> = {
   FLOW_FAILED: "failed",
   FLOW_CANCELLED: "failed",
   FLOW_TOKEN_INVALID: "unbound",
+  USER_BLOCKED: "blocked",
 };
 
 const returnEnds: Record<string, LoginEnd> = {
   ...ends,
   FLOW_COMPLETED: "taken",
-  USER_BLOCKED: "blocked",
 };
 
 export function completed(login: Login | undefined): boolean {

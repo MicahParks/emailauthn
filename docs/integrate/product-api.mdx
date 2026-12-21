@@ -218,7 +218,8 @@ Every failure carries a reason. Branch on it, not on the message.
 | `PASSWORD_TOO_WEAK`, `PASSWORD_BREACHED` | The policy's rule, and ask for another password. |
 | `EMAIL_INVALID` | "Enter a valid email address." |
 | `EMAIL_NOT_ALLOWED` | "This email address cannot be used here." |
-| `SIGN_UPS_DISABLED`, `USER_BLOCKED`, `EMAIL_SUPPRESSED` | The same "check your email" screen as for any address. |
+| `SIGN_UPS_DISABLED`, `USER_BLOCKED`, `EMAIL_SUPPRESSED`, from `CreateFlow` | The same "check your email" screen as for any address. |
+| `USER_BLOCKED`, from `AdvanceFlow` | "This account cannot sign in. Contact support." The person had passed a first factor. |
 | `SOCIAL_PROVIDER_ERROR`, `SOCIAL_EMAIL_MISSING`, `SOCIAL_IDENTITY_IN_USE` | "Sign-in with that provider did not work." Offer another method. |
 | `EMAIL_SEND_FAILED` | "We could not send the email." Alert yourself: the provider needs attention. |
 | `REDIRECT_URI_NOT_ALLOWED`, `PASSKEY_ORIGIN_NOT_ALLOWED` | A setup error: register the URI or the origin on the project. |

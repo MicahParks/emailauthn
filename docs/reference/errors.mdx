@@ -100,7 +100,7 @@ Retry `unavailable` with backoff. A `resource_exhausted` error with the reason `
     Secret key only. No user has this address and the project has sign-ups disabled. Any other caller gets an inert flow instead.
   </Property>
   <Property name="USER_BLOCKED" type="permission_denied · 403">
-    The user is blocked. Returned by `CreateFlow` and `AdvanceFlow` to a secret key (any other caller gets an inert flow), and when a passkey is registered for a blocked user. Blocking revokes the user's sessions, so a call with their access or refresh token fails with `SESSION_REVOKED`.
+    The user is blocked. Returned by `CreateFlow` to a secret key (any other caller gets an inert flow), by `AdvanceFlow` to any caller once the flow has passed a first factor, and when a passkey is registered for a blocked user. Blocking revokes the user's sessions, so a call with their access or refresh token fails with `SESSION_REVOKED`.
   </Property>
   <Property name="CHALLENGE_EXPIRED" type="failed_precondition · 400">
     The flow's current email is past its `expireTime`, or a newer email replaced it. Send a new one with `sendEmail`.
@@ -316,7 +316,7 @@ Retry `unavailable` with backoff. A `resource_exhausted` error with the reason `
     At the introspection endpoint, the client is public or does not have introspection allowed. The status is 403.
   </Property>
   <Property name="LAST_OWNER" type="failed_precondition · 400 · management API">
-    Management API only: the change would leave a project with no owner, or deleting an account would leave the instance with no instance admin. Make another member an owner, or another account an instance admin, first.
+    Management API only: the change would leave a project with no owner, or deleting an account would leave the instance with no instance admin. Make another member an owner, or another account an instance admin, first. When deleting an account that is a project's only owner, the metadata's `projects` names those projects, comma-separated.
   </Property>
   <Property name="ETAG_MISMATCH" type="aborted · 409 · management API">
     Management API only: the resource changed since the `etag` the request carries was read. Get it again, reapply the change, and retry.

@@ -98,10 +98,31 @@ test("a limit of 0 turns it off, and the page marks it Disabled", async ({ page,
 
   await perAddress.fill("0");
   await expect(disabled).toBeVisible();
-  await page.getByRole("button", { name: "Save changes" }).click();
+  const save = page.getByRole("button", { name: "Save changes" });
+  const dialog = openDialog(page);
+  await save.click();
+  await expect(dialog).toContainText("0 means no limit, not zero emails.");
+  await expect(dialog.getByRole("listitem")).toHaveText([/^Challenges per address, per hour:/]);
+  expect(await accessibilityFailures(page)).toEqual([]);
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(toast(page, "Abuse rules saved.")).toHaveCount(0);
+  await expect(perAddress).toHaveValue("0");
+
+  const failed = page.getByRole("spinbutton", { name: /^Failed sign-ins per IP address/ });
+  await failed.fill("0");
+  await save.click();
+  await expect(dialog.getByRole("listitem")).toHaveCount(2);
+  await dialog.getByRole("button", { name: "Turn off limits" }).click();
   await expect(toast(page, "Abuse rules saved.")).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  await failed.fill("100");
+  await save.click();
+  await expect(save).toHaveCount(0);
 
   await page.reload();
+  await expect(failed).toHaveValue("100");
   await expect(perAddress).toHaveValue("0");
   await expect(disabled).toBeVisible();
   expect(await accessibilityFailures(page)).toEqual([]);

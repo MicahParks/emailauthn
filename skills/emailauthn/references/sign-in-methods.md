@@ -1318,7 +1318,7 @@ It is off by default because it is the one call to a third party that passwords 
 
 ### Sign-up with a password
 
-A new user always proves their address first, with an emailed code or link or a social account. `passwordAtSignUp` decides what follows:
+A new user always proves their address first, with an emailed code or link or a social account. `passwordAtSignUp` decides what follows, for them and for an existing user whose password [the first proof of their address removed](https://emailauthn.com/docs/concepts/users.md#until-the-address-is-proven):
 
 | Value                          | After the address is proven                                                                                                                                                       |
 | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

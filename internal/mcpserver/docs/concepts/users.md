@@ -1002,6 +1002,8 @@ A `VERIFY_EMAIL` or `CHANGE_EMAIL` flow started with a secret key counts as sign
 
 Each removal writes its usual event, with `address_proven` as `detail.cause`, and sends its usual [security notice](emailauthn://docs/security/notices.md).
 
+When a sign-in's proof removed a password, the same flow asks for a new one if the project [collects passwords at sign-up](emailauthn://docs/sign-in/passwords.md#sign-up-with-a-password). Otherwise the user signs in without one from then on, and can set one with a reset or `ChangePassword`.
+
 ### Invitations
 
 With `sendInvitation`, EmailAuthn emails the new user a link to `invitationUri`, with `login_hint` set to their address. The link does not sign them in: it opens your app, which starts its own sign-in for that address. `invitationUri` is required, and its origin must be the origin of one of the project's redirect URIs or allowed origins, or of an OpenID Connect client's redirect URI; otherwise the call fails with `INVITATION_URI_NOT_ALLOWED` and creates no user.
@@ -1566,7 +1568,7 @@ let user = updated.user;
 
 Set `blocked` to lock a user out. Blocking revokes every session the user has and every sign-in they hold on the hosted page, and cancels the flows they left open. While blocked:
 
-- No flow completes for them. A secret key's `CreateFlow` fails with `USER_BLOCKED`; any other caller gets an [inert flow](emailauthn://docs/concepts/flows.md#addresses-that-cannot-sign-in), so it cannot tell.
+- No flow completes for them. A secret key's `CreateFlow` fails with `USER_BLOCKED`; any other caller gets an [inert flow](emailauthn://docs/concepts/flows.md#addresses-that-cannot-sign-in), so it cannot tell. A sign-in that had passed its first factor when you blocked them fails with `USER_BLOCKED` for every caller, since the person had shown the account is theirs.
 - `RefreshSession`, `AuthenticateSession`, and every call made with one of their access tokens fail with `SESSION_REVOKED`.
 
 An access token issued before the block still verifies in your backend until it expires, 10 minutes by default. Call `AuthenticateSession` where that window matters; see [Verify tokens in your backend](emailauthn://docs/integrate/verify-tokens.md). Setting `blocked` back to false lets the user sign in again; their old sessions stay revoked.

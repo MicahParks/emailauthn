@@ -11,6 +11,7 @@ import (
 
 	adminv1 "github.com/MicahParks/emailauthn/gen/emailauthn/admin/v1"
 	"github.com/MicahParks/emailauthn/gen/emailauthn/admin/v1/adminv1connect"
+	dashboardv1 "github.com/MicahParks/emailauthn/gen/emailauthn/dashboard/v1"
 	emailauthnv1 "github.com/MicahParks/emailauthn/gen/emailauthn/v1"
 	"github.com/MicahParks/emailauthn/internal/config"
 	"github.com/MicahParks/emailauthn/internal/resource"
@@ -116,6 +117,45 @@ func TestAdminAccounts(t *testing.T) {
 		}
 		_, err = adminAccounts(callers.bootstrap).GetAccount(h.ctx, adminv1.GetAccountRequest_builder{Name: proto.String(name)}.Build())
 		wantReason(t, err, connect.CodeNotFound, emailauthnv1.ErrorReason_ERROR_REASON_NOT_FOUND)
+	})
+
+	t.Run("a project's only owner", func(t *testing.T) {
+		first, second, shared := w.owner.createProject("First"), w.owner.createProject("Second"), w.owner.createProject("Shared")
+		solo, partner := h.signedIn("only-owner@example.com"), h.signedIn("partner@example.com")
+		for _, project := range []string{first, second, shared} {
+			h.join(solo, project, ownerRole)
+		}
+		h.join(partner, shared, ownerRole)
+		h.join(partner, first, adminRole)
+		deletions := map[string]func() error{
+			"itself": func() error {
+				_, err := solo.accounts.DeleteAccount(h.ctx, &dashboardv1.DeleteAccountRequest{})
+				return err
+			},
+			"an instance admin": func() error {
+				_, err := adminAccounts(callers.bootstrap).DeleteAccount(h.ctx, adminv1.DeleteAccountRequest_builder{Name: proto.String(accountName(solo))}.Build())
+				return err
+			},
+		}
+		for by, remove := range deletions {
+			err := remove()
+			wantReason(t, err, connect.CodeFailedPrecondition, emailauthnv1.ErrorReason_ERROR_REASON_LAST_OWNER)
+			if got := metadataOf(t, err)["projects"]; got != first+","+second {
+				t.Errorf("deleted by %s, the refusal names %q", by, got)
+			}
+			if !strings.Contains(err.Error(), `"First", "Second"`) {
+				t.Errorf("deleted by %s, the refusal reads %q", by, err)
+			}
+		}
+		h.join(partner, second, ownerRole)
+		h.seat(partner, first, ownerRole)
+		if err := deletions["itself"](); err != nil {
+			t.Fatal(err)
+		}
+		members, err := adminMembers(callers.bootstrap).ListMembers(h.ctx, adminv1.ListMembersRequest_builder{Parent: proto.String(first)}.Build())
+		if err != nil || len(members.GetMembers()) != 1 || members.GetMembers()[0].GetEmail() != "partner@example.com" {
+			t.Fatalf("the project is left with %v (%v)", members.GetMembers(), err)
+		}
 	})
 
 	t.Run("the last instance admin", func(t *testing.T) {

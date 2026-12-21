@@ -1200,7 +1200,7 @@ Why the flow asks for a new password.
 
 - `PASSWORD_CHANGE_REASON_UNSPECIFIED`
 - `PASSWORD_CHANGE_REASON_RESET`
-- `PASSWORD_CHANGE_REASON_SIGN_UP`: The policy collects a password from a new user.
+- `PASSWORD_CHANGE_REASON_SIGN_UP`: The policy collects a password at sign-up. Also asked of a user whose earlier password the first proof of their address removed.
 - `PASSWORD_CHANGE_REASON_REQUIRED`: A secret-key caller or an admin required a change.
 - `PASSWORD_CHANGE_REASON_BREACHED`: The stored password appeared in a known breach.
 

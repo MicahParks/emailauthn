@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"slices"
+	"strings"
 	"uuid"
 
 	"connectrpc.com/connect/v2"
@@ -97,6 +98,27 @@ func (s *AccountServer) DeleteOwnAccount(ctx context.Context) error {
 	return s.delete(ctx, caller, caller.Account.ID)
 }
 
+func requireNotSoleOwner(ctx context.Context, q *sqlc.Queries, account uuid.UUID) error {
+	if err := q.LockOwnedProjects(ctx, account); err != nil {
+		return fmt.Errorf("lock owned projects: %w", err)
+	}
+	projects, err := q.ListSoleOwnedProjects(ctx, account)
+	if err != nil {
+		return fmt.Errorf("list sole-owned projects: %w", err)
+	}
+	if len(projects) == 0 {
+		return nil
+	}
+	names, labels := make([]string, len(projects)), make([]string, len(projects))
+	for i, p := range projects {
+		names[i] = resource.Format(resource.Project, p.ID)
+		labels[i] = fmt.Sprintf("%q", p.DisplayName)
+	}
+	return apierr.NewWithMetadata(connect.CodeFailedPrecondition, emailauthnv1.ErrorReason_ERROR_REASON_LAST_OWNER,
+		map[string]string{"projects": strings.Join(names, ",")},
+		"this account is the only owner of %s: make another member an owner, or delete the project, first", strings.Join(labels, ", "))
+}
+
 func (s *AccountServer) delete(ctx context.Context, caller Caller, id uuid.UUID) error {
 	system, err := s.Deps.System(ctx)
 	if err != nil {
@@ -122,6 +144,9 @@ func (s *AccountServer) delete(ctx context.Context, caller Caller, id uuid.UUID)
 		}
 		if slices.Contains(s.Deps.Config.Admins, row.Email) {
 			return apierr.PermissionDenied("EMAILAUTHN_ADMINS names %s: remove it there first", row.Email)
+		}
+		if err := requireNotSoleOwner(ctx, q, id); err != nil {
+			return err
 		}
 		if err := s.Deps.RecordInstance(ctx, q, caller, securitylog.Event{
 			Type:   emailauthnv1.EventType_EVENT_TYPE_ACCOUNT_DELETED,

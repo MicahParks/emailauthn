@@ -102,7 +102,7 @@ Every account has an account page of its own, under **Account** in the account m
 - **Projects**: the projects you belong to, with your role in each.
 - **Access tokens**: your [personal access tokens](emailauthn://docs/manage/management-api.md#personal-access-tokens) for the management API, with **New token**. This is the only place a token can be created.
 - **Connections**: the coding agents connected to your account through the [MCP server](emailauthn://docs/manage/mcp.md#disconnecting), and a way to disconnect each.
-- **Delete account**: deletes your account and removes you from every project. The projects stay, with their other members. An instance admin cannot delete their account: take the address out of `EMAILAUTHN_ADMINS` and restart the instance first.
+- **Delete account**: deletes your account and removes you from every project. The projects stay, with their other members. A project's only owner makes another member an owner, or deletes the project, first. An instance admin cannot delete their account: take the address out of `EMAILAUTHN_ADMINS` and restart the instance first.
 
 Creating an access token, changing two-step verification, and connecting an agent need a recent sign-in: within the last 10 minutes, and with your authenticator app's code or a recovery code once an app is set up. Otherwise the page asks you to **Sign in again**. Setting an app up counts as using it: until 10 minutes after you signed in, the same browser can replace or remove that app, or get new codes, without signing in again.
 

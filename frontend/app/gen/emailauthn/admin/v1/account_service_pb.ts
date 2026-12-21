@@ -155,8 +155,8 @@ export const AccountService: GenService<{
     output: typeof ListAccountsResponseSchema;
   },
   /**
-   * Deletes the account and its memberships. Refused for the last instance admin and for an
-   * account EMAILAUTHN_ADMINS names. AIP-135.
+   * Deletes the account and its memberships. Refused for the last instance admin, for an
+   * account EMAILAUTHN_ADMINS names, and for a project's only owner. AIP-135.
    *
    * @generated from rpc emailauthn.admin.v1.AccountService.DeleteAccount
    */

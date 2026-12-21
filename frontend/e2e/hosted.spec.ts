@@ -1,4 +1,4 @@
-import { admin } from "./api";
+import { admin, update } from "./api";
 import {
   clientLanding,
   enterAddress,
@@ -264,6 +264,40 @@ test("a sign-in refused for a blocked user says the account cannot sign in", asy
   await expect(page.getByText("start again")).toHaveCount(0);
   await expectAccessibleInBothSchemes(page);
   expect(landing.url()).toBe("");
+});
+
+test("a user blocked after their code was accepted is told so at the next step", async ({
+  page,
+  scratch,
+}) => {
+  await update(scratch, "signInPolicy", {
+    passwordEnabled: true,
+    passwordAtSignUp: "PASSWORD_AT_SIGN_UP_REQUIRED",
+  });
+  const web = await hostedClient(scratch);
+  const email = uniqueEmail("hosted");
+  await page.goto(web.path());
+  await enterAddress(page, email);
+  await page.getByRole("button", { name: "Email me a code instead" }).click();
+  await enterCode(page, (await web.email(email)).code);
+  await expect(page.getByRole("heading", { name: "Create a password" })).toBeVisible();
+  const { users } = await admin<{ users: { name: string }[] }>(
+    scratch.admin,
+    "ProjectUserService/ListProjectUsers",
+    { parent: scratch.name, emailContains: email },
+  );
+  await admin(scratch.admin, "ProjectUserService/UpdateProjectUser", {
+    user: { name: users[0]?.name, blocked: true },
+    updateMask: "blocked",
+  });
+  const password = page.getByLabel("New password");
+  await password.fill("correct horse battery staple");
+  await password.press("Enter");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Sign-in cannot continue" }),
+  ).toBeVisible();
+  await expect(page.getByText("This account cannot sign in. Contact support.")).toBeVisible();
+  await expect(page.getByText("start again")).toHaveCount(0);
 });
 
 test("a link denied in another browser ends the sign-in where it began", async ({

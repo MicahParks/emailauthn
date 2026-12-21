@@ -54,7 +54,13 @@ func (e *Engine) signedInAs(ctx context.Context, q *sqlc.Queries, s *State, user
 }
 
 func (e *Engine) removeAccess(ctx context.Context, q *sqlc.Queries, s *State, r identity.Removal) error {
-	removed, err := password.New(e.id).Delete(ctx, q, s.Caller, s.Policy, r)
+	passwords := password.New(e.id)
+	held, err := passwords.Credential(ctx, q, s.Project.ID, r.User.ID)
+	if err != nil {
+		return err
+	}
+	s.passwordRemoved = held != nil
+	removed, err := passwords.Delete(ctx, q, s.Caller, s.Policy, r)
 	if err != nil {
 		return err
 	}

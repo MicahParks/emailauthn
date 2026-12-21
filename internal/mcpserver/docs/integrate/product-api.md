@@ -1364,24 +1364,25 @@ match client.flows.advance_flow(request).await {
 }
 ```
 
-| Reason                                                                              | Show the person                                                                      |
-| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `CODE_INCORRECT`, `PASSWORD_INCORRECT`, `TOTP_INCORRECT`, `RECOVERY_CODE_INCORRECT` | "That is not right." They may try again while `flow.remainingAttempts` lasts.        |
-| `PASSKEY_INVALID`                                                                   | "That passkey did not work." Offer another method.                                   |
-| `CHALLENGE_EXPIRED`, `CHALLENGE_FAILED`                                             | "Ask for a new code." Send one with `sendEmail`.                                     |
-| `CHALLENGE_ALREADY_VERIFIED`, `LINK_TOKEN_INVALID`                                  | "This link is no longer valid." Offer to send another.                               |
-| `FLOW_EXPIRED`, `FLOW_FAILED`                                                       | "Start again." Start a new flow.                                                     |
-| `FLOW_STEP_INVALID`                                                                 | Nothing: your screens are behind the flow. Read it with `GetFlow` and draw its step. |
-| `CONFIRMATION_REQUIRED`                                                             | "Continue as …?" with the flow's `email`, then send `collect` with `confirmed`.      |
-| `FLOW_COMPLETED`                                                                    | Nothing: the result was already taken. Start a new flow if you did not keep it.      |
-| `TOO_MANY_ATTEMPTS`, `RATE_LIMITED`                                                 | "Too many attempts. Try again later." `retryDelay` says how long, when it is known.  |
-| `PASSWORD_TOO_WEAK`, `PASSWORD_BREACHED`                                            | The policy's rule, and ask for another password.                                     |
-| `EMAIL_INVALID`                                                                     | "Enter a valid email address."                                                       |
-| `EMAIL_NOT_ALLOWED`                                                                 | "This email address cannot be used here."                                            |
-| `SIGN_UPS_DISABLED`, `USER_BLOCKED`, `EMAIL_SUPPRESSED`                             | The same "check your email" screen as for any address.                               |
-| `SOCIAL_PROVIDER_ERROR`, `SOCIAL_EMAIL_MISSING`, `SOCIAL_IDENTITY_IN_USE`           | "Sign-in with that provider did not work." Offer another method.                     |
-| `EMAIL_SEND_FAILED`                                                                 | "We could not send the email." Alert yourself: the provider needs attention.         |
-| `REDIRECT_URI_NOT_ALLOWED`, `PASSKEY_ORIGIN_NOT_ALLOWED`                            | A setup error: register the URI or the origin on the project.                        |
+| Reason                                                                              | Show the person                                                                       |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `CODE_INCORRECT`, `PASSWORD_INCORRECT`, `TOTP_INCORRECT`, `RECOVERY_CODE_INCORRECT` | "That is not right." They may try again while `flow.remainingAttempts` lasts.         |
+| `PASSKEY_INVALID`                                                                   | "That passkey did not work." Offer another method.                                    |
+| `CHALLENGE_EXPIRED`, `CHALLENGE_FAILED`                                             | "Ask for a new code." Send one with `sendEmail`.                                      |
+| `CHALLENGE_ALREADY_VERIFIED`, `LINK_TOKEN_INVALID`                                  | "This link is no longer valid." Offer to send another.                                |
+| `FLOW_EXPIRED`, `FLOW_FAILED`                                                       | "Start again." Start a new flow.                                                      |
+| `FLOW_STEP_INVALID`                                                                 | Nothing: your screens are behind the flow. Read it with `GetFlow` and draw its step.  |
+| `CONFIRMATION_REQUIRED`                                                             | "Continue as …?" with the flow's `email`, then send `collect` with `confirmed`.       |
+| `FLOW_COMPLETED`                                                                    | Nothing: the result was already taken. Start a new flow if you did not keep it.       |
+| `TOO_MANY_ATTEMPTS`, `RATE_LIMITED`                                                 | "Too many attempts. Try again later." `retryDelay` says how long, when it is known.   |
+| `PASSWORD_TOO_WEAK`, `PASSWORD_BREACHED`                                            | The policy's rule, and ask for another password.                                      |
+| `EMAIL_INVALID`                                                                     | "Enter a valid email address."                                                        |
+| `EMAIL_NOT_ALLOWED`                                                                 | "This email address cannot be used here."                                             |
+| `SIGN_UPS_DISABLED`, `USER_BLOCKED`, `EMAIL_SUPPRESSED`, from `CreateFlow`          | The same "check your email" screen as for any address.                                |
+| `USER_BLOCKED`, from `AdvanceFlow`                                                  | "This account cannot sign in. Contact support." The person had passed a first factor. |
+| `SOCIAL_PROVIDER_ERROR`, `SOCIAL_EMAIL_MISSING`, `SOCIAL_IDENTITY_IN_USE`           | "Sign-in with that provider did not work." Offer another method.                      |
+| `EMAIL_SEND_FAILED`                                                                 | "We could not send the email." Alert yourself: the provider needs attention.          |
+| `REDIRECT_URI_NOT_ALLOWED`, `PASSKEY_ORIGIN_NOT_ALLOWED`                            | A setup error: register the URI or the origin on the project.                         |
 
 [Errors](emailauthn://docs/reference/errors.md) lists them all.
 

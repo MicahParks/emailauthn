@@ -415,7 +415,7 @@ describe("a magic link", () => {
   for (const [reason, message, step] of [
     ["FLOW_EXPIRED", "errorFlowEnded", "email"],
     ["SESSION_REVOKED", "errorFlowEnded", "email"],
-    ["USER_BLOCKED", "errorUserBlocked", "confirm-approval"],
+    ["USER_BLOCKED", "errorUserBlocked", "email"],
   ] as const) {
     test(`approved elsewhere and collected too late, with ${reason}, it says so at the ${step} step`, async () => {
       const held = memoryStorage();

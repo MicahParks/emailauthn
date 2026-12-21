@@ -332,3 +332,56 @@ func (q *Queries) ListProjectsPage(ctx context.Context, arg ListProjectsPagePara
 	}
 	return items, nil
 }
+
+const listSoleOwnedProjects = `-- name: ListSoleOwnedProjects :many
+SELECT project.id, project.display_name
+FROM project
+JOIN project_member ON project_member.project_id = project.id
+WHERE
+    project_member.account_id = $1
+    AND project_member.role = 'owner'
+    AND NOT EXISTS (
+        SELECT 1 FROM project_member AS other
+        WHERE other.project_id = project.id AND other.role = 'owner' AND other.account_id <> $1
+    )
+ORDER BY project.id
+`
+
+type ListSoleOwnedProjectsRow struct {
+	ID          uuid.UUID
+	DisplayName string
+}
+
+func (q *Queries) ListSoleOwnedProjects(ctx context.Context, accountID uuid.UUID) ([]ListSoleOwnedProjectsRow, error) {
+	rows, err := q.db.Query(ctx, listSoleOwnedProjects, accountID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListSoleOwnedProjectsRow
+	for rows.Next() {
+		var i ListSoleOwnedProjectsRow
+		if err := rows.Scan(&i.ID, &i.DisplayName); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const lockOwnedProjects = `-- name: LockOwnedProjects :exec
+SELECT project.id
+FROM project
+JOIN project_member ON project_member.project_id = project.id
+WHERE project_member.account_id = $1 AND project_member.role = 'owner'
+ORDER BY project.id
+FOR UPDATE OF project
+`
+
+func (q *Queries) LockOwnedProjects(ctx context.Context, accountID uuid.UUID) error {
+	_, err := q.db.Exec(ctx, lockOwnedProjects, accountID)
+	return err
+}

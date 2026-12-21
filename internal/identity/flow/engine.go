@@ -370,6 +370,9 @@ func (e *Engine) usable(s *State) error {
 	case StateFailed:
 		return apierr.New(connect.CodeFailedPrecondition, emailauthnv1.ErrorReason_ERROR_REASON_FLOW_FAILED, "this flow failed after too many attempts; start a new one")
 	case StateExpired, StateCancelled:
+		if s.endedByBlock() {
+			return identity.UserBlocked()
+		}
 		return apierr.New(connect.CodeFailedPrecondition, emailauthnv1.ErrorReason_ERROR_REASON_FLOW_EXPIRED, "this flow expired or was cancelled; start a new one")
 	}
 	if !s.Now.Before(s.Flow.ExpiresAt) {

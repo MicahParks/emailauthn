@@ -72,6 +72,7 @@ type State struct {
 	signIn   *pending
 	verified string
 
+	passwordRemoved  bool
 	authorizationURI string
 }
 
@@ -104,6 +105,11 @@ func (s *State) Publishable() bool {
 
 func (s *State) proven() bool {
 	return s.Flow.Aal > 0
+}
+
+// endedByBlock says the user was blocked after the flow passed a first factor, so its holder may be told.
+func (s *State) endedByBlock() bool {
+	return s.Flow.State == StateCancelled && s.proven() && s.User != nil && s.User.BlockedAt != nil
 }
 
 // accountOnly says the flow changes a user's account and signs no one in.

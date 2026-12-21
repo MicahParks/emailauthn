@@ -3,14 +3,44 @@ import "@awesome.me/webawesome-pro/dist/components/callout/callout.js";
 import { useMutation } from "@connectrpc/connect-query";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { errorMessage, errorReason, isDenied } from "~/api/transport";
+import { Link } from "react-router";
+import { lastSegment } from "~/api/names";
+import { errorMessage, errorMetadata, errorReason, isDenied } from "~/api/transport";
 import { AccountService } from "~/gen/emailauthn/dashboard/v1/account_service_pb";
 import { Confirm } from "~/ui/Confirm";
 import { Section } from "~/ui/Page";
+import { useProjects } from "./context";
 import { EnvVar } from "./EnvVar";
+import { projectPath } from "./nav";
+
+function OnlyOwner({ names }: { names: string[] }) {
+  const { projects } = useProjects();
+  return (
+    <>
+      <p>
+        You are the only owner of {names.length === 1 ? "this project" : "these projects"}. Make
+        another member an owner on the Team page, or delete the project, first.
+      </p>
+      <ul className="mt-2 list-disc pl-5">
+        {names.map((name) => (
+          <li key={name}>
+            <Link
+              to={`${projectPath(lastSegment(name))}/team`}
+              className="font-medium wrap-anywhere underline"
+            >
+              {projects?.find((project) => project.name === name)?.displayName ?? name}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
 
 function DeleteRefused({ error, email }: { error: unknown; email: string }) {
   if (errorReason(error) === "LAST_OWNER") {
+    const names = errorMetadata(error, "projects");
+    if (names !== "") return <OnlyOwner names={names.split(",")} />;
     return (
       <>
         This is the instance's only instance admin, and an instance keeps at least one. Add another

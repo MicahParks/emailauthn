@@ -390,11 +390,15 @@ func TestOIDCApprovalElsewhereAsksTheOriginalBrowser(t *testing.T) {
 // A login approved in another browser waits for its own to continue, and a code for its client to spend it.
 func TestOIDCLoginEndsWithAccess(t *testing.T) {
 	const email = "user@example.com"
-	ends := map[string]func(f *flowWorld, user string){
-		"every session is revoked": (*flowWorld).revokeAll,
-		"the user is blocked":      (*flowWorld).block,
+	ends := map[string]struct {
+		end  func(f *flowWorld, user string)
+		code connect.Code
+		want emailauthnv1.ErrorReason
+	}{
+		"every session is revoked": {end: (*flowWorld).revokeAll, code: connect.CodeFailedPrecondition, want: emailauthnv1.ErrorReason_ERROR_REASON_FLOW_EXPIRED},
+		"the user is blocked":      {end: (*flowWorld).block, code: connect.CodePermissionDenied, want: emailauthnv1.ErrorReason_ERROR_REASON_USER_BLOCKED},
 	}
-	for name, end := range ends {
+	for name, tc := range ends {
 		t.Run(name, func(t *testing.T) {
 			f := newFlowWorld(t)
 			h, w := f.h, f.w
@@ -415,9 +419,9 @@ func TestOIDCLoginEndsWithAccess(t *testing.T) {
 			if got := v.login(t, login); !got.GetConfirmApproval() {
 				t.Fatalf("the approved login does not wait for its browser: %v", got)
 			}
-			end(f, user)
+			tc.end(f, user)
 			_, err := v.proceed(login, true)
-			wantReason(t, err, connect.CodeFailedPrecondition, emailauthnv1.ErrorReason_ERROR_REASON_FLOW_EXPIRED)
+			wantReason(t, err, tc.code, tc.want)
 			if v.ssoCookie(t) != nil {
 				t.Fatal("the ended login signed the browser in")
 			}

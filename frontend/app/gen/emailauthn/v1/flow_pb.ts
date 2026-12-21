@@ -827,7 +827,8 @@ export enum PasswordChangeReason {
   RESET = 1,
 
   /**
-   * The policy collects a password from a new user.
+   * The policy collects a password at sign-up. Also asked of a user whose earlier password the
+   * first proof of their address removed.
    *
    * @generated from enum value: PASSWORD_CHANGE_REASON_SIGN_UP = 2;
    */

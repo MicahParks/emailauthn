@@ -70,7 +70,8 @@ export function flowError(error: unknown): FlowError {
     code: known.code,
     message:
       weak ??
-      (flowEnded(known.reason) ? "errorFlowEnded" : messages[known.reason]) ??
+      messages[known.reason] ??
+      (flowEnded(known.reason) ? "errorFlowEnded" : undefined) ??
       (offline ? "errorNetwork" : "errorUnavailable"),
     detail: known.message,
   };
@@ -78,7 +79,7 @@ export function flowError(error: unknown): FlowError {
 
 /** True for a failure that ends the flow: only a new flow can go on. */
 export function endsFlow(error: FlowError): boolean {
-  return error.message === "errorFlowEnded";
+  return flowEnded(error.reason);
 }
 
 export interface FlowOptions {

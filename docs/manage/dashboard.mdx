@@ -106,7 +106,7 @@ Every account has an account page of its own, under **Account** in the account m
 - **Projects**: the projects you belong to, with your role in each.
 - **Access tokens**: your [personal access tokens](/docs/manage/management-api#personal-access-tokens) for the management API, with **New token**. This is the only place a token can be created.
 - **Connections**: the coding agents connected to your account through the [MCP server](/docs/manage/mcp#disconnecting), and a way to disconnect each.
-- **Delete account**: deletes your account and removes you from every project. The projects stay, with their other members. An instance admin cannot delete their account: take the address out of `EMAILAUTHN_ADMINS` and restart the instance first.
+- **Delete account**: deletes your account and removes you from every project. The projects stay, with their other members. A project's only owner makes another member an owner, or deletes the project, first. An instance admin cannot delete their account: take the address out of `EMAILAUTHN_ADMINS` and restart the instance first.
 
 <Screenshot name="account" alt="The top of the account page for admin@example.com: Profile with the address and an empty display name, Two-step verification with no authenticator app set up, and Projects listing Acme with the role Owner." />
 

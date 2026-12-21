@@ -50,7 +50,7 @@ Only an instance admin may:
 - read the dashboard's own email log,
 - list and delete accounts, and list and revoke any account's personal access tokens, through the management API.
 
-Deleting an account through the management API is refused for the last instance admin, with `LAST_OWNER`, and for an address `EMAILAUTHN_ADMINS` names, with `PERMISSION_DENIED`. The [bootstrap token](/docs/self-hosting/bootstrap-token) acts as an instance admin too.
+Deleting an account through the management API is refused for the last instance admin and for a project's only owner, with `LAST_OWNER`, and for an address `EMAILAUTHN_ADMINS` names, with `PERMISSION_DENIED`. The [bootstrap token](/docs/self-hosting/bootstrap-token) acts as an instance admin too.
 
 ## Adding members and invitations
 
@@ -75,7 +75,7 @@ An admin changes a member's role and removes a member, as long as neither the me
 
 ### The last owner
 
-Demoting or removing a project's last owner, and the last owner leaving, fail with `LAST_OWNER`. Make another member an owner first.
+Demoting or removing a project's last owner, the last owner leaving, and deleting their account all fail with `LAST_OWNER`. Make another member an owner first. For a deleted account, the error's `projects` metadata names each project it is the only owner of; you can also delete the project.
 
 A project an instance admin creates starts with no members. The instance admin acts as its owner and can add or invite its first owner.
 

@@ -105,7 +105,8 @@ type AccountServiceClient interface {
 	// AIP-134.
 	UpdateAccount(context.Context, *v1.UpdateAccountRequest) (*v1.UpdateAccountResponse, error)
 	// Deletes the account, its memberships, and its tokens, as the management API's DeleteAccount
-	// does: refused for the last instance admin and an address EMAILAUTHN_ADMINS names. AIP-135.
+	// does: refused for the last instance admin, an address EMAILAUTHN_ADMINS names, and a project's only
+	// owner. AIP-135.
 	DeleteAccount(context.Context, *v1.DeleteAccountRequest) (*v1.DeleteAccountResponse, error)
 	// Removes the account's authenticator app, and its recovery codes, after a sign-in within the
 	// reauthentication window: how an account that signed in with a recovery code drops a lost app.
@@ -135,7 +136,8 @@ type AccountServiceHandler interface {
 	// AIP-134.
 	UpdateAccount(context.Context, *v1.UpdateAccountRequest) (*v1.UpdateAccountResponse, error)
 	// Deletes the account, its memberships, and its tokens, as the management API's DeleteAccount
-	// does: refused for the last instance admin and an address EMAILAUTHN_ADMINS names. AIP-135.
+	// does: refused for the last instance admin, an address EMAILAUTHN_ADMINS names, and a project's only
+	// owner. AIP-135.
 	DeleteAccount(context.Context, *v1.DeleteAccountRequest) (*v1.DeleteAccountResponse, error)
 	// Removes the account's authenticator app, and its recovery codes, after a sign-in within the
 	// reauthentication window: how an account that signed in with a recovery code drops a lost app.
