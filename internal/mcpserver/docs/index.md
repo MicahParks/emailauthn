@@ -1,6 +1,6 @@
 # EmailAuthn
 
-EmailAuthn is an identity provider for apps that require user emails. Users sign in with an email code, a magic link, a password, a passkey, or a social provider. Full 2FA support for passkeys, TOTP, and recovery codes. Add it to a web page with drop-in components, to a mobile app or backend with seven SDKs, or use it as an OpenID Connect provider.
+EmailAuthn is a self-hosted identity provider. No MAU pricing. Data in your PostgreSQL. Users sign in with an email code, a magic link, a password, a passkey, or a social provider. Full 2FA support for passkeys, TOTP, and recovery codes. Add it to a web page with drop-in components, to a mobile app or backend with seven SDKs, or use it as an OpenID Connect provider.
 
 [Quickstart](emailauthn://docs/quickstart.md)
 [Build with AI](emailauthn://docs/build-with-ai.md)

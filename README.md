@@ -1,7 +1,7 @@
 # EmailAuthn
 
-A self-hosted identity provider for apps that require user emails. Users sign in with an email code, a magic link, a
-password, a passkey, or a social provider, and your own PostgreSQL holds them.
+Self-hosted identity provider. No MAU pricing. Data in your PostgreSQL. Users sign in with an email code, a magic link,
+a password, a passkey, or a social provider.
 
 [Website](https://emailauthn.com) · [Quickstart](https://emailauthn.com/docs/self-hosting/quickstart) ·
 [Docs](https://emailauthn.com/docs) · [Pricing](https://emailauthn.com/pricing) ·

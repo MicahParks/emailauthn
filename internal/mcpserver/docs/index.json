@@ -2,7 +2,7 @@
   {
     "path": "index.md",
     "title": "EmailAuthn",
-    "description": "An identity provider and OpenID Connect provider for apps that require user emails: what it does, who it is for, how a sign-in works, and self-hosting."
+    "description": "A self-hosted identity provider and OpenID Connect provider with data in your PostgreSQL: what it does, who it is for, and how a sign-in works."
   },
   {
     "path": "quickstart.md",
