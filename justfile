@@ -1,4 +1,4 @@
-# EmailAuthn, the app: local dev tasks (tmux sessions, logs under .dev/).
+# Dev sessions run in tmux; logs are in .dev/.
 
 backend_session  := "emailauthn-backend"
 frontend_session := "emailauthn-frontend"
@@ -16,7 +16,7 @@ build_args := '--secret "id=npmrc,src=$HOME/.npmrc" --build-arg "VERSION=' + ver
 default:
     @just --list
 
-# Install every npm project: the frontend, the emails, and the UI SDK's two packages.
+# Run npm ci in every npm project.
 install:
     cd frontend && npm ci
     cd emails && npm ci
@@ -26,14 +26,14 @@ install:
 # Start Postgres, the backend, and the frontend.
 dev: db backend frontend status
 
-# Build the SPA into internal/web/dist, which the binary embeds, and restart the backend, which then serves it on :8083.
+# Build the SPA into internal/web/dist, then restart the backend, which serves it on :8083.
 build:
     cd frontend && npm run build
     find internal/web/dist -mindepth 1 ! -name .gitkeep -delete
     cp -r frontend/build/client/. internal/web/dist/
     @just restart-backend
 
-# Start Postgres in Docker on :5436; the backend loads the schema into an empty database itself.
+# Start Postgres in Docker on :5436; the backend loads the schema into an empty database.
 db:
     @docker compose up -d --wait postgres
 
@@ -46,16 +46,16 @@ reset-db:
     @docker compose down -v postgres
     @just db
 
-# Open psql on the dev database; arguments pass through, such as `just psql -c "SELECT 1"`.
+# Run psql on the dev database; arguments pass through.
 [positional-arguments]
 psql *ARGS:
     @docker compose exec {{ if ARGS == "" { "" } else { "-T" } }} postgres psql -U postgres emailauthn "$@"
 
-# Raise the dev database's system project's hourly limits to 10000, the most the API allows a project, so the suites that sign in to the dashboard never reach them; nothing in the product changes the system project's.
+# Raise the dev system project's hourly limits to 10000, the API's most, which no API can do, so the suites never reach them.
 lift-system-limits:
     @just psql -q -v ON_ERROR_STOP=1 -c "UPDATE abuse_rules SET challenges_per_email_per_hour = 10000, challenges_per_ip_per_hour = 10000, failed_sign_ins_per_ip_per_hour = 10000, updated_at = NOW() FROM project WHERE project.id = abuse_rules.project_id AND project.system AND (challenges_per_email_per_hour, challenges_per_ip_per_hour, failed_sign_ins_per_ip_per_hour) <> (10000, 10000, 10000)"
 
-# Start the Go backend in a tmux session on :8083 with the settings in dev.env, then .env's EMAILAUTHN_ lines if there is one (no-op if running).
+# Start the backend on :8083 in tmux, with dev.env, then the EMAILAUTHN_ lines of .env.
 backend:
     @mkdir -p "{{log_dir}}"
     @if tmux has-session -t {{backend_session}} 2>/dev/null; then \
@@ -66,7 +66,7 @@ backend:
         echo "started {{backend_session}} (backend on :8083)"; \
     fi
 
-# Start the Vite frontend in a tmux session on :5176 (no-op if running).
+# Start Vite on :5176 in tmux.
 frontend:
     @mkdir -p "{{log_dir}}"
     @if tmux has-session -t {{frontend_session}} 2>/dev/null; then \
@@ -88,16 +88,13 @@ stop-frontend:
 # Stop the backend and the frontend.
 stop: stop-backend stop-frontend
 
-# Restart the backend; Go does not hot-reload. Waits for :8083 to free.
+# Restart the backend; Go does not hot-reload.
 restart-backend: stop-backend
     @for i in $(seq 1 60); do ss -ltn 2>/dev/null | grep -q ':8083 ' || break; sleep 0.5; done
     @just backend
 
 # Restart the frontend.
 restart-frontend: stop-frontend frontend
-
-# Restart both.
-restart: restart-backend restart-frontend
 
 # Show the last 100 lines of the backend log.
 logs-backend:
@@ -115,11 +112,11 @@ status:
 check-proto:
     @proto/check.sh
 
-# Prove the released schema plus the migrations is schema.sql; silent before the first release and when the schema is unchanged.
+# Prove that the released schema plus the migrations is schema.sql; silent when it is.
 check-schema: db
     @bash check-schema.sh
 
-# Regenerate everything generated: Protobuf (Go, TypeScript), sqlc, email templates, the docs' reference, the skill's references, the docs the server embeds.
+# Regenerate everything generated: Protobuf, sqlc, the emails, the docs' reference, the skill's references.
 gen: check-proto
     rm -rf gen/emailauthn gen/sqlc && buf generate && sqlc generate
     go run ./cmd/catalog docs/variables.json
@@ -150,12 +147,12 @@ test-evals:
 test-frontend:
     @if [ -d frontend/node_modules ]; then cd frontend && npm run typecheck && npm run format:check && npm test; fi
 
-# Typecheck, format-check, and unit-test the UI SDK: clients/web, then clients/react against its build; skipped without their node_modules.
+# Typecheck, format-check, and unit-test the UI SDK; skipped without its node_modules.
 test-ui-sdk:
     @if [ -d clients/web/node_modules ]; then cd clients/web && npm run typecheck && npm run format:check && npm test && npm run build; fi
     @if [ -d clients/react/node_modules ]; then cd clients/react && npm run typecheck && npm run format:check && npm test; fi
 
-# Run the UI SDK's Playwright tests: each package's playground in turn on :5196, the API answered by a fake instance.
+# Run Playwright on the UI SDK's playgrounds, on :5196, against a fake instance.
 test-ui-sdk-e2e:
     cd clients/web && npm run build && npm run test:e2e
     cd clients/react && npm run test:e2e
@@ -168,7 +165,7 @@ ui-sdk-shots DIR:
 test-integration: check-schema
     go vet -tags integration ./... && go test -count=1 -tags integration ./...
 
-# Run the email tests against Mailpit, smtp4dev, Toxiproxy, moto, and LocalStack, the breached-password check against a range stub, and the social provider tests against mock-oauth2-server, in Docker, then stop them.
+# Run the email, breached-password, and social provider tests against servers in Docker.
 test-containers:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -186,39 +183,39 @@ test-containers:
     go vet -tags containers ./internal/mail/ ./internal/delivery/ ./internal/credential/password/ ./internal/upstream/
     go test -count=1 -tags containers ./internal/mail/ ./internal/delivery/ ./internal/credential/password/ ./internal/upstream/
 
-# Run the Playwright tests against the dev stack on :5176 and the build the backend serves on :8083.
+# Run Playwright against the dev stack on :5176 and the embedded build on :8083.
 test-e2e: dev build
     @for i in $(seq 1 120); do curl -sf -o /dev/null http://localhost:8083/api/healthz && break; sleep 0.5; done
     cd frontend && npm run test:e2e
 
-# Run the setup UI's Playwright tests on 127.0.0.1:3650: a build of the SPA served by a setup server that needs no database and trusts a test license key.
+# Run the setup UI's Playwright on 127.0.0.1:3650; needs no database.
 test-e2e-setup:
     cd frontend && npm run build && npm run test:e2e:setup
 
-# Capture the public docs' screenshots from the dev stack on :5176 into docs/, beside their pages, in both color schemes; ARGS filters the shot files.
+# Capture the public docs' screenshots from the dev stack into docs/; ARGS filters the shot files.
 docs-shots *ARGS: dev
     @for i in $(seq 1 120); do curl -sf -o /dev/null http://localhost:5176/api/healthz && break; sleep 0.5; done
     cd frontend && npx playwright test --config playwright.shots.config.ts {{ARGS}}
 
-# Screenshot every step of the setup UI at 1280, 768, and 375 px, in both color schemes, into DIR.
+# Screenshot every step of the setup UI, at three widths in both color schemes, into DIR.
 setup-shots DIR:
     cd frontend && npm run build && SHOTS_DIR="{{DIR}}" npm run test:e2e:setup
 
-# Every suite: Go unit, Go integration, the email containers, Vitest, Playwright, the setup UI's Playwright, the UI SDK's Playwright.
+# Run every suite but the linters.
 test-all: test test-integration test-containers test-e2e test-e2e-setup test-ui-sdk-e2e
 
-# Run the agent skill's evals: headless Claude Code adds sign-in to each sample app, then the grader checks the result. Spends tokens.
+# Run the agent skill's evals on each sample app; spends tokens.
 eval-skill *ARGS:
     cd skills/evals && go run . {{ARGS}}
 
-# Lint and find dead code: lint-public; lint-version; golangci-lint and deadcode on the backend; knip, jscpd, Redocly, and the docs check on the frontend; knip and jscpd on the UI SDK; the deployment files.
+# Run every linter, dead-code check, the docs check, and the deployment files' checks.
 lint: lint-public lint-version lint-backend lint-frontend lint-evals lint-ui-sdk deploy-lint
 
-# Fail on what a public repository must not hold: a path or file of the maintainer's private notes, a work item. The three files named install the agent skill under that path.
+# Fail on what a public repository must not hold; the three files named install the agent skill under that path.
 lint-public:
     @! git grep -nIE "[.]claude/|C[L]AUDE(\.local)?\.md|a[i]work|\bthe [o]perator(, [0-9]{4}|'s )|(^|[( ])(emailauthn(\.com)?:)?[WDUI][0-9]{1,3}([),.:;]| |$)" -- . ':!go.sum' ':!*package-lock.json' ':!gen/' ':!frontend/app/gen/' ':!docs/build-with-ai.mdx' ':!internal/mcpserver/docs/build-with-ai.md' ':!skills/evals/agent.go'
 
-# Fail when the Helm chart, its docs, the Linux binaries' docs, or the README name another version than VERSION.
+# Fail when the Helm chart, the docs, or the README name another version than VERSION.
 lint-version:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -226,37 +223,37 @@ lint-version:
     test "$(wc -l <<<"$named")" -ge 7
     ! grep -vxE '.* {{replace(version, ".", "[.]")}}' <<<"$named" || { echo "lint-version: VERSION is {{version}}" >&2; exit 1; }
 
-# golangci-lint, then deadcode, which exits 0 on findings, so any output fails.
+# Run golangci-lint, then deadcode, which exits 0 on findings, so any output fails.
 lint-backend:
     golangci-lint run --build-tags integration,containers ./...
     dead="$(deadcode -test -tags integration,containers ./...)" && test -z "$dead" || { echo "$dead"; exit 1; }
 
-# knip, jscpd, Redocly on the OpenAPI document, and the docs check; skipped without node_modules.
+# Run knip, jscpd, Redocly, and the docs check; skipped without node_modules.
 lint-frontend:
     @if [ -d frontend/node_modules ]; then cd frontend && npm run lint; fi
 
-# knip and jscpd on the UI SDK's two packages; clients/react is read against clients/web's build; skipped without their node_modules.
+# Run knip and jscpd on the UI SDK; clients/react reads clients/web's build.
 lint-ui-sdk:
     @if [ -d clients/web/node_modules ]; then cd clients/web && npm run lint && npm run build; fi
     @if [ -d clients/react/node_modules ]; then cd clients/react && npm run lint; fi
 
-# golangci-lint and deadcode on the agent skill's eval harness.
+# Run golangci-lint and deadcode on the agent skill's eval harness.
 lint-evals:
     cd skills/evals && golangci-lint run ./...
     cd skills/evals && dead="$(deadcode -test ./...)" && test -z "$dead" || { echo "$dead"; exit 1; }
 
-# Format Go and the frontend.
+# Format Go, the frontend, and the UI SDK.
 fmt:
     gofmt -w cmd internal embed.go
     @if [ -d frontend/node_modules ]; then cd frontend && npm run format; fi
     @if [ -d clients/web/node_modules ]; then cd clients/web && npm run format; fi
     @if [ -d clients/react/node_modules ]; then cd clients/react && npm run format; fi
 
-# Copy the store's revoked license IDs into internal/license/revoked.txt, refusing a list with a line that is not a UUIDv7 or without an ID the file already holds.
+# Copy the store's revoked license IDs into internal/license/revoked.txt; refuses a malformed list or one that drops an ID.
 sync-revoked:
     @internal/license/revoked.sh sync "{{site}}"
 
-# Refuse to publish a build whose revoked license IDs are not exactly the store's, or when the store does not answer; PUBLISH_WITHOUT_STORE=1 allows the latter, for a release before the store is deployed.
+# Refuse unless the revoked license IDs are exactly the store's; PUBLISH_WITHOUT_STORE=1 allows a store that does not answer.
 [private]
 check-revoked:
     @internal/license/revoked.sh check "{{site}}"
@@ -265,7 +262,7 @@ check-revoked:
 image:
     docker buildx build --pull --platform linux/amd64,linux/arm64 --load {{build_args}} --tag micahparks/emailauthn .
 
-# Refuse to publish from a dirty tree, from a commit that is not on origin/main, or over a version the registry holds.
+# Refuse a dirty tree, a commit that is not on origin/main, or a version the registry holds.
 [private]
 publishable ref:
     #!/usr/bin/env bash
@@ -277,7 +274,7 @@ publishable ref:
     if answer="$(docker buildx imagetools inspect "{{ref}}" 2>&1)"; then refuse "{{ref}} is already published"; fi
     grep -qE 'not found|repository does not exist|insufficient_scope' <<<"$answer" || refuse "the registry did not say whether {{ref}} exists: $answer"
 
-# Build the image for linux/amd64 and linux/arm64 and push it, tagged with the version and, until a stable release exists or when this is one, latest.
+# Build and push the image for both platforms, tagged VERSION, and latest for a stable release or until one exists.
 publish-image: (publishable image_repository + ":" + version) check-revoked
     #!/usr/bin/env bash
     set -euo pipefail
@@ -288,7 +285,7 @@ publish-image: (publishable image_repository + ":" + version) check-revoked
     fi
     docker buildx build --pull --platform linux/amd64,linux/arm64 --push {{build_args}} "${tags[@]}" .
 
-# Package the Helm chart and push it as an OCI artifact, after the image it runs.
+# Push the Helm chart as an OCI artifact, after the image it runs.
 publish-chart: (publishable chart_registry + "/emailauthn-chart:" + version)
     #!/usr/bin/env bash
     set -euo pipefail
@@ -297,11 +294,11 @@ publish-chart: (publishable chart_registry + "/emailauthn-chart:" + version)
     helm package selfhost/helm/emailauthn --destination "$work"
     helm push {{helm_push_flags}} "$work/emailauthn-chart-{{version}}.tgz" "oci://{{chart_registry}}"
 
-# Publish an SDK (go, typescript, python, kotlin, swift, dart, rust), web, or react at its manifest's version; --dry-run stops short of the registry.
+# Publish one SDK, web, or react at its manifest's version; --dry-run stops short of the registry.
 publish-sdk language *flags:
     clients/publish.sh {{language}} {{flags}}
 
-# Build the Linux binaries for amd64 and arm64, the SPA embedded, into dist/: a tarball each with the systemd files and the licenses, and SHA256SUMS.
+# Build the Linux binaries for amd64 and arm64 into dist/, a tarball each, and SHA256SUMS.
 binaries:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -317,7 +314,7 @@ binaries:
     done
     sha256sum emailauthn_*.tar.gz > SHA256SUMS
 
-# Refuse a dirty tree, a commit that is not the version's pushed tag, and a version whose GitHub release exists.
+# Refuse a dirty tree, a commit that is not the version's pushed tag, or a version already released.
 releasable:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -341,23 +338,23 @@ publish-binaries: releasable binaries
     These builds are licensed under the [Hypoxia Builds License 1.0.0](https://github.com/MicahParks/emailauthn/blob/v{{version}}/LICENSES/LicenseRef-Hypoxia-Builds-1.0.0.md), on top of [the license you use](https://emailauthn.com/docs/self-hosting/licenses).
     NOTES
 
-# Check every deployment file in selfhost/, and the files `emailauthn setup` builds for representative drafts, offline, each by its own tool or schema: Compose, Helm, Kustomize, Cloud Run, Render, Fly.io, systemd, Caddy, nginx, Traefik, and the variable names.
+# Check every deployment file, and the files `emailauthn setup` builds, each by its own tool or schema.
 deploy-lint:
     selfhost/test/lint.sh
 
-# Build the image for linux/amd64 alone as micahparks/emailauthn:deploy-e2e, the image the deploy e2e recipes run.
+# Build the linux/amd64 image the deploy e2e recipes run.
 deploy-e2e-image:
     docker buildx build --platform linux/amd64 --load {{build_args}} --tag micahparks/emailauthn:deploy-e2e .
 
-# Run selfhost/compose.yaml as the docs say, in local mode, on 127.0.0.1:18480, and check it from outside.
+# Run selfhost/compose.yaml in local mode on 127.0.0.1:18480 and check it from outside.
 deploy-e2e-compose: deploy-e2e-image
     selfhost/test/e2e-compose.sh
 
-# Install the Helm chart and the Kustomize local overlay into a kind cluster, then `helm test` and the same readiness check.
+# Install the Helm chart and the Kustomize local overlay into a kind cluster and check both.
 deploy-e2e-k8s: deploy-e2e-image
     selfhost/test/e2e-k8s.sh
 
-# Run the OpenID Foundation conformance suite's OP plans (basic, config, and RP-initiated logout; CONFORMANCE_PLANS and CONFORMANCE_MODULES narrow or widen them) against a fresh local-mode instance behind TLS on https://localhost:3631, then stop it and the containers; results in .dev/conformance/.
+# Run the OpenID Foundation's OP conformance plans on a fresh instance; CONFORMANCE_PLANS and CONFORMANCE_MODULES pick them; results in .dev/conformance/.
 conformance:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -392,7 +389,7 @@ conformance:
     curl -sf -o /dev/null http://127.0.0.1:3633/api/healthz || { tail -n 20 "$dir/instance.log"; exit 1; }
     go test -count=1 -tags conformance -timeout 90m -v ./internal/oidc/conformance/
 
-# Run real relying parties (Grafana, Gitea, oauth2-proxy, an openid-client app, an Auth.js app, a Spring Security app, an ASP.NET Core app) in Docker, one at a time, against a fresh local-mode instance on http://localhost:3660, each signed in and out over HTTP, then stop them; REALSOFTWARE_PRODUCTS narrows them; REALSOFTWARE_ALGORITHMS=RS256,ES256,EdDSA repeats the run on a project per signing algorithm (about seven minutes); results in .dev/realsoftware/.
+# Sign real relying parties in Docker in and out of a fresh instance; REALSOFTWARE_PRODUCTS and REALSOFTWARE_ALGORITHMS=RS256,ES256,EdDSA pick them; results in .dev/realsoftware/.
 oidc-rp:
     #!/usr/bin/env bash
     set -euo pipefail
