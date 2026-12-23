@@ -85,8 +85,8 @@ stop-backend:
 stop-frontend:
     @tmux kill-session -t {{frontend_session}} 2>/dev/null || true
 
-# Stop the backend and the frontend.
-stop: stop-backend stop-frontend
+# Stop the backend, the frontend, and Postgres, whose volume stays.
+stop: stop-backend stop-frontend stop-db
 
 # Restart the backend; Go does not hot-reload.
 restart-backend: stop-backend
