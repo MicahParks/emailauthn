@@ -50,6 +50,8 @@ services:
         value: auth@example.com
       - key: EMAILAUTHN_SYSTEM_EMAIL_SMTP_PASSWORD
         sync: false
+      - key: GOMEMLIMIT
+        value: 400MiB
 databases:
   - name: emailauthn-postgres
     databaseName: emailauthn
@@ -61,7 +63,7 @@ databases:
     ipAllowList: []
 ```
 
-Change the region, the plans, and the SMTP settings to yours. The service runs one instance; raise `numInstances` on a plan that allows more, since every instance shares the database.
+Change the region, the plans, and the SMTP settings to yours. The service runs one instance; raise `numInstances` on a plan that allows more, since every instance shares the database. `GOMEMLIMIT` keeps the server within the plan's 512 MB; on a larger plan, raise it to about 80% of the plan's memory, such as `1600MiB` for 2 GB.
 
 ## Database
 

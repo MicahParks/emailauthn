@@ -282,6 +282,32 @@ describe("enrolling a second factor", () => {
       expect(instance.user).toMatchObject({ promptDismissed: true, passkeys: [] });
     });
 
+    for (const [outcome, failures] of [
+      ["answers", []],
+      ["fails", [reasonError("RATE_LIMITED", "resource_exhausted")]],
+    ] as const) {
+      test(`can be skipped before that registration ${outcome}: the click waits for it and is not lost`, async () => {
+        const flow = browser(instance).open({ passkeys: passkeyStub() });
+        let clicked: Promise<void> | undefined;
+        flow.subscribe(() => {
+          if (clicked || flow.getState().busy !== "enter") return;
+          instance.fail("AdvanceFlow", ...failures);
+          clicked = Promise.resolve().then(() => {
+            const skipped = flow.send(enrollStep, "skip");
+            expect(flow.getState()).toMatchObject({ step: "enroll", busy: "skip" });
+            return skipped;
+          });
+        });
+        await pastEmail(flow);
+        await clicked;
+        expect(instance.requests("AdvanceFlow").slice(-2)).toMatchObject([
+          { input: { beginPasskeyRegistration: {} } },
+          { input: { skip: {} } },
+        ]);
+        expect(flow.getState()).toMatchObject({ step: "done", error: null });
+      });
+    }
+
     test("can be taken, which stores the passkey and finishes the sign-in", async () => {
       const passkeys = passkeyStub("new-credential");
       const { open, session } = browser(instance);

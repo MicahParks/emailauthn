@@ -110,6 +110,21 @@ func (d *doc) body(path ...string) ([]string, error) {
 	return append([]string(nil), d.lines[start+1:end]...), nil
 }
 
+func (d *doc) entry(start, end int, name string) ([]string, error) {
+	for i := start + 1; i < end; i++ {
+		if !strings.Contains(d.lines[i], name) {
+			continue
+		}
+		indent := indentOf(d.lines[i])
+		lines := []string{d.lines[i][indent:]}
+		for i++; i < end && indentOf(d.lines[i]) > indent; i++ {
+			lines = append(lines, d.lines[i][indent:])
+		}
+		return lines, nil
+	}
+	return nil, fmt.Errorf("%s: no %s", d.path, name)
+}
+
 func (d *doc) setScalar(value string, path ...string) error {
 	start, end, err := d.find(path...)
 	if err != nil {

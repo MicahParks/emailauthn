@@ -183,6 +183,7 @@ export class Flow {
   private timer: ReturnType<typeof setTimeout> | undefined;
   private aside: AbortController | undefined;
   private disposed = false;
+  private entered: Promise<void> | undefined;
 
   constructor(init: FlowInit) {
     this.init = init;
@@ -206,13 +207,22 @@ export class Flow {
     return this.state.step === step.id ? (this.state.data as StepData<S>) : undefined;
   }
 
-  /** Runs one of the current step's actions; ignored while another is in flight or the flow has moved on. */
+  /**
+   * Runs one of the current step's actions, once the step's own first call has answered; ignored while another
+   * action is in flight or the flow has moved on.
+   */
   async send<S extends Step<string, never>, A extends string & keyof S["actions"]>(
     step: S,
     action: A,
     ...payload: Payload<S, A>
   ): Promise<void> {
-    if (this.state.step !== step.id || this.state.busy) return;
+    if (this.state.step !== step.id) return;
+    if (this.state.busy === "enter") {
+      this.set({ ...this.state, busy: action });
+      await this.entered;
+      if (this.disposed || this.state.step !== step.id) return;
+    }
+    if (this.state.busy) return;
     const { actions, alone } = this.steps.get(step.id) ?? {};
     const handler = actions?.[action];
     if (!handler) return;
@@ -230,7 +240,7 @@ export class Flow {
     this.set({ step: next.step, data: next.data, busy: null, error: next.error ?? null });
     this.accompany();
     const enter = entering ? this.steps.get(next.step)?.enter : undefined;
-    if (enter) void this.work("enter", () => enter(this.context()));
+    if (enter) this.entered = this.work("enter", () => enter(this.context()));
     else this.watch();
   }
 

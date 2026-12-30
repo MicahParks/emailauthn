@@ -47,6 +47,8 @@ spec:
               value: /secrets/encryption-keys/value
             - name: EMAILAUTHN_SYSTEM_EMAIL_SMTP_PASSWORD_FILE
               value: /secrets/smtp-password/value
+            - name: GOMEMLIMIT
+              value: 400MiB
           resources:
             limits:
               cpu: "1"

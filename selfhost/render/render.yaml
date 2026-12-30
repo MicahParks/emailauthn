@@ -35,6 +35,8 @@ services:
         value: auth@example.com
       - key: EMAILAUTHN_SYSTEM_EMAIL_SMTP_PASSWORD
         sync: false
+      - key: GOMEMLIMIT
+        value: 400MiB
 databases:
   - name: emailauthn-postgres
     databaseName: emailauthn

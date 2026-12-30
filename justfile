@@ -325,15 +325,19 @@ releasable:
     if answer="$(gh release view 'v{{version}}' 2>&1)"; then refuse "v{{version}} is already released"; fi
     grep -q 'release not found' <<<"$answer" || refuse "GitHub did not say whether v{{version}} is released: $answer"
 
-# Build the Linux binaries and publish them as the version's GitHub release, on its tag.
+# Build the Linux binaries and publish them as the version's GitHub release, on its tag, whose message says what changed.
 publish-binaries: releasable binaries
     #!/usr/bin/env bash
     set -euo pipefail
     prerelease=()
     if [[ "{{version}}" == *-* ]]; then prerelease=(--prerelease); fi
+    changes="$(git tag -l --format='%(contents:body)' 'v{{version}}')"
+    test -n "$changes" || { echo "publish: the message of the tag v{{version}} says nothing of what changed" >&2; exit 1; }
     gh release create 'v{{version}}' --verify-tag "${prerelease[@]}" --title 'EmailAuthn {{version}}' --notes-file - \
-        dist/emailauthn_linux_amd64.tar.gz dist/emailauthn_linux_arm64.tar.gz dist/SHA256SUMS <<'NOTES'
-    The Linux binaries for amd64 and arm64, each with a systemd unit and its settings. [Linux with systemd](https://emailauthn.com/docs/deploy/linux) covers installing one, and [Deploy](https://emailauthn.com/docs/deploy) every other way to run EmailAuthn. The Docker image is [`micahparks/emailauthn:{{version}}`](https://hub.docker.com/r/micahparks/emailauthn).
+        dist/emailauthn_linux_amd64.tar.gz dist/emailauthn_linux_arm64.tar.gz dist/SHA256SUMS <<NOTES
+    $changes
+
+    The Linux binaries for amd64 and arm64, each with a systemd unit and its settings. [Linux with systemd](https://emailauthn.com/docs/deploy/linux) covers installing one, and [Deploy](https://emailauthn.com/docs/deploy) every other way to run EmailAuthn. The Docker image is [\`micahparks/emailauthn:{{version}}\`](https://hub.docker.com/r/micahparks/emailauthn).
 
     These builds are licensed under the [Hypoxia Builds License 1.0.0](https://github.com/MicahParks/emailauthn/blob/v{{version}}/LICENSES/LicenseRef-Hypoxia-Builds-1.0.0.md), on top of [the license you use](https://emailauthn.com/docs/self-hosting/licenses).
     NOTES

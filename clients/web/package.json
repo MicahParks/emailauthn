@@ -1,6 +1,6 @@
 {
   "name": "@micahparks/emailauthn-web",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Drop-in sign-in UI as custom elements, with a headless session core, for EmailAuthn.",
   "keywords": [
     "emailauthn",

@@ -10,7 +10,7 @@ Write your values in one file. The example serves `auth.example.com` through an 
 
 ```bash
 curl -fsSLO https://emailauthn.com/selfhost/helm/production-values.yaml
-helm show values oci://registry-1.docker.io/micahparks/emailauthn-chart --version 1.0.0
+helm show values oci://registry-1.docker.io/micahparks/emailauthn-chart --version 1.0.1
 ```
 
 `helm show values` prints every setting with its comment. The chart validates your values against its schema, so a misspelled key, a public URL with a path, or a secret given as a plain variable fails `helm install` before any pod starts.
@@ -49,7 +49,7 @@ Leave `secret.existingSecret` empty and the chart creates the Secret from `secre
 
 ```bash
 helm install emailauthn oci://registry-1.docker.io/micahparks/emailauthn-chart \
-  --version 1.0.0 -n emailauthn -f production-values.yaml --wait
+  --version 1.0.1 -n emailauthn -f production-values.yaml --wait
 ```
 
 Two replicas start, spread across nodes when the cluster has more than one, with a PodDisruptionBudget and a rolling update that never drops below two. Pods run as a non-root user on a read-only root filesystem with no capabilities, and `GOMEMLIMIT` follows the memory limit.
@@ -75,7 +75,7 @@ For Prometheus, add the metrics token to the Secret and `secret.files`, and set 
 
 ```bash
 helm upgrade emailauthn oci://registry-1.docker.io/micahparks/emailauthn-chart \
-  --version 1.0.0 -n emailauthn -f production-values.yaml --wait
+  --version 1.0.1 -n emailauthn -f production-values.yaml --wait
 ```
 
 Back up the database first. The first new pod migrates the schema at start while the old ones keep serving, and a server refuses a database a newer one has migrated, so rolling back means restoring the backup. A change to the Secret needs `kubectl -n emailauthn rollout restart deployment/emailauthn`, since the server reads its configuration once.

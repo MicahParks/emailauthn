@@ -156,6 +156,23 @@ func TestSecretsAreFiles(t *testing.T) {
 	}
 }
 
+func TestMemoryLimitsReachGo(t *testing.T) {
+	for path, limit := range map[string]string{
+		"fly/fly.toml":                    `memory = "512mb"`,
+		"render/render.yaml":              "plan: 0.5c-512mb",
+		"cloudrun/service.yaml":           "memory: 512Mi",
+		"kubernetes/base/deployment.yaml": "memory: 512Mi",
+	} {
+		text := read(t, path)[path]
+		if !strings.Contains(text, limit) {
+			t.Errorf("%s no longer sets %q: does GOMEMLIMIT still fit?", path, limit)
+		}
+		if !strings.Contains(text, "GOMEMLIMIT") {
+			t.Errorf("%s limits the memory and sets no GOMEMLIMIT", path)
+		}
+	}
+}
+
 func TestHelmAndKustomizeAgree(t *testing.T) {
 	files := read(t, "helm/emailauthn/templates", "kubernetes/base/deployment.yaml", "helm/emailauthn/values.yaml")
 	helm := files["helm/emailauthn/templates/deployment.yaml"]

@@ -7,8 +7,8 @@ Run the EmailAuthn binary as a systemd service on a Linux host, beside a Postgre
 Each [release on GitHub](https://github.com/MicahParks/emailauthn/releases) has a tarball for `linux_amd64` and one for `linux_arm64`, with `SHA256SUMS` beside them. A tarball holds the binary, the unit, the settings file, a drop-in for more secrets, and the license texts.
 
 ```bash
-curl -fLO https://github.com/MicahParks/emailauthn/releases/download/v1.0.0/emailauthn_linux_amd64.tar.gz
-curl -fLO https://github.com/MicahParks/emailauthn/releases/download/v1.0.0/SHA256SUMS
+curl -fLO https://github.com/MicahParks/emailauthn/releases/download/v1.0.1/emailauthn_linux_amd64.tar.gz
+curl -fLO https://github.com/MicahParks/emailauthn/releases/download/v1.0.1/SHA256SUMS
 sha256sum --check --ignore-missing SHA256SUMS
 tar -xzf emailauthn_linux_amd64.tar.gz
 cd emailauthn_linux_amd64

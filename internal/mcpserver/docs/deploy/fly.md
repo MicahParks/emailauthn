@@ -30,6 +30,7 @@ primary_region = "iad"
   EMAILAUTHN_SYSTEM_EMAIL_SMTP_HOST = "smtp.example.com"
   EMAILAUTHN_SYSTEM_EMAIL_SMTP_PORT = "587"
   EMAILAUTHN_SYSTEM_EMAIL_SMTP_USERNAME = "auth@example.com"
+  GOMEMLIMIT = "400MiB"
 
 [http_service]
   internal_port = 8080
@@ -55,7 +56,7 @@ primary_region = "iad"
   memory = "512mb"
 ```
 
-Change `app` to a name of your own, `primary_region` to the region nearest your users, and the settings under `[env]` to yours; `EMAILAUTHN_PUBLIC_URL` is your app's `fly.dev` address or your own domain. `fly deploy` creates two Machines for availability, and both run at all times: `auto_stop_machines` is off, since a stopped Machine would stall a sign-in until it starts. For one Machine, deploy with `fly deploy --ha=false`.
+Change `app` to a name of your own, `primary_region` to the region nearest your users, and the settings under `[env]` to yours; `EMAILAUTHN_PUBLIC_URL` is your app's `fly.dev` address or your own domain. `fly deploy` creates two Machines for availability, and both run at all times: `auto_stop_machines` is off, since a stopped Machine would stall a sign-in until it starts. For one Machine, deploy with `fly deploy --ha=false`. `GOMEMLIMIT` keeps the server within the Machine's 512 MB; when you raise `memory`, raise it too, to about 80% of the new size, such as `800MiB` for 1 GB.
 
 ## Database
 

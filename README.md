@@ -9,7 +9,7 @@ a password, a passkey, or a social provider.
 
 ## What it is
 
-- **Self-hosted**: one Docker image, [`micahparks/emailauthn:1.0.0`](https://hub.docker.com/r/micahparks/emailauthn),
+- **Self-hosted**: one Docker image, [`micahparks/emailauthn:1.0.1`](https://hub.docker.com/r/micahparks/emailauthn),
   or one [Linux binary](https://github.com/MicahParks/emailauthn/releases), beside your PostgreSQL 18. The
   [quickstart](https://emailauthn.com/docs/self-hosting/quickstart) runs it on your machine, and
   [Deploy](https://emailauthn.com/docs/deploy) covers Docker Compose, Linux with systemd, Helm, Kustomize, and more.

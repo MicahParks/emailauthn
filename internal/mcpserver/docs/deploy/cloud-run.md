@@ -62,6 +62,8 @@ spec:
               value: /secrets/encryption-keys/value
             - name: EMAILAUTHN_SYSTEM_EMAIL_SMTP_PASSWORD_FILE
               value: /secrets/smtp-password/value
+            - name: GOMEMLIMIT
+              value: 400MiB
           resources:
             limits:
               cpu: "1"
@@ -105,7 +107,7 @@ spec:
                 path: value
 ```
 
-Replace `PROJECT` and `REGION` with yours, and the public URL, the admins, the license, and the SMTP settings. The service keeps one instance warm (`minScale`) with CPU always allocated, so the webhook queue and the cleanup jobs keep running between requests, and scales out to ten.
+Replace `PROJECT` and `REGION` with yours, and the public URL, the admins, the license, and the SMTP settings. The service keeps one instance warm (`minScale`) with CPU always allocated, so the webhook queue and the cleanup jobs keep running between requests, and scales out to ten. `GOMEMLIMIT` keeps the server within the memory limit of 512 MiB; when you raise the limit, raise it too, to about 80% of the new one, such as `800MiB` for `1Gi`.
 
 ## Database
 

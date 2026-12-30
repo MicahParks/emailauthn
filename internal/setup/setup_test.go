@@ -543,6 +543,13 @@ func (b *built) accept(what string, environ []string, readFile func(string) ([]b
 	}
 }
 
+func (b *built) memoryLimit(what string, environ []string) {
+	b.t.Helper()
+	if limit, _ := named(environ, goMemoryLimit); limit != "400MiB" {
+		b.t.Errorf("%s: %s is %q", what, goMemoryLimit, limit)
+	}
+}
+
 func (b *built) reader(prefix, suffix string, byFile map[string]string) func(string) ([]byte, error) {
 	return func(path string) ([]byte, error) {
 		key := strings.TrimSuffix(strings.TrimPrefix(path, prefix), suffix)
@@ -806,6 +813,7 @@ func (b *built) iac(draft Draft, byName, byFile map[string]string) {
 				environ = append(environ, name+"="+value)
 			}
 			b.accept("render/render.yaml", environ, nil, "CF-Connecting-IP")
+			b.memoryLimit("render/render.yaml", environ)
 			if _, given := named(variables, databaseURL); strings.Contains(render, "databases:") != strings.Contains(render, "fromDatabase:") || given {
 				t.Errorf("render.yaml's database:\n%s", render)
 			}
@@ -815,9 +823,12 @@ func (b *built) iac(draft Draft, byName, byFile map[string]string) {
 				environ = append(environ, name+"="+value)
 			}
 			b.accept("fly/fly.toml", environ, nil, "Fly-Client-IP")
+			b.memoryLimit("fly/fly.toml", environ)
 		case TargetCloudRun:
 			service := b.content("cloudrun/service.yaml")
-			b.accept("cloudrun/service.yaml", pairs(yamlPair, service), b.reader(cloudRunMount+"/", "/value", byFile), forwardedFor)
+			environ := pairs(yamlPair, service)
+			b.accept("cloudrun/service.yaml", environ, b.reader(cloudRunMount+"/", "/value", byFile), forwardedFor)
+			b.memoryLimit("cloudrun/service.yaml", environ)
 			for key := range byFile {
 				if strings.Count(service, "name: "+key+"\n") != 2 || !strings.Contains(service, "secretName: emailauthn-"+key+"\n") {
 					t.Errorf("cloudrun/service.yaml does not mount %s", key)
@@ -943,6 +954,12 @@ func TestDoc(t *testing.T) {
 	}
 	if err := d.setScalar("5", "a", "e"); err != nil || !strings.Contains(d.String(), "  e: 5\n") {
 		t.Errorf("%v:\n%s", err, d)
+	}
+	if lines, err := d.entry(4, 6, "g"); err != nil || !slices.Equal(lines, []string{"- g: 4"}) {
+		t.Errorf("%v: %q", err, lines)
+	}
+	if _, err := d.entry(0, 4, "g"); err == nil {
+		t.Error("found g outside its block")
 	}
 	if err := d.replace("nothing", "x"); err == nil {
 		t.Error("replaced what is not there")

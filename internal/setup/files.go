@@ -26,6 +26,7 @@ const (
 	cloudRunMount    = "/secrets"
 	listenName       = "EMAILAUTHN_LISTEN"
 	loopbackListen   = "127.0.0.1:8080"
+	goMemoryLimit    = "GOMEMLIMIT"
 	overlayDir       = "kubernetes/overlays/production"
 
 	composePath   = "compose.yaml"
@@ -402,7 +403,9 @@ func (b *builder) render() {
 	start, end, err := d.unique("envVars")
 	b.fail(err)
 	if err == nil {
-		d.setBody(start, end, env, "[]")
+		limit, err := d.entry(start, end, goMemoryLimit)
+		b.fail(err)
+		d.setBody(start, end, append(env, limit...), "[]")
 	}
 	description := "A Blueprint: the image as a web service. Render asks for each secret when you create it."
 	if database {
@@ -427,9 +430,11 @@ func (b *builder) fly() {
 	}
 	var env []string
 	for _, e := range b.nonSecret(TargetFly) {
-		env = append(env, "  "+e.name+" = "+strconv.Quote(e.value))
+		env = append(env, e.name+" = "+strconv.Quote(e.value))
 	}
-	d.splice(start+1, end, env)
+	limit, err := d.entry(start, end, goMemoryLimit)
+	b.fail(err)
+	d.splice(start+1, end, indented(2, append(env, limit...)))
 	b.add(d.path, d.String(), false, "The app's configuration for Fly Machines. Secrets are set with `fly secrets set`, and are not in it.")
 }
 
@@ -444,6 +449,13 @@ func (b *builder) cloudRun() {
 		env = append(env, "- name: "+value.Name+"_FILE", "  value: "+path.Join(cloudRunMount, value.File, "value"))
 		mounts = append(mounts, "- name: "+value.File, "  mountPath: "+path.Join(cloudRunMount, value.File))
 		volumes = append(volumes, "- name: "+value.File, "  secret:", "    secretName: emailauthn-"+value.File, "    items:", "      - key: latest", "        path: value")
+	}
+	start, end, err := d.unique("env")
+	b.fail(err)
+	if err == nil {
+		limit, err := d.entry(start, end, goMemoryLimit)
+		b.fail(err)
+		env = append(env, limit...)
 	}
 	for _, block := range []struct {
 		key  string
