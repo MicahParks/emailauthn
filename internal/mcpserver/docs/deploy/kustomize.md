@@ -436,7 +436,7 @@ spec:
               value: /run/secrets/postgresql/password
           readinessProbe:
             exec:
-              command: ["pg_isready", "-U", "emailauthn", "-d", "emailauthn"]
+              command: ["pg_isready", "-h", "127.0.0.1", "-U", "emailauthn", "-d", "emailauthn"]
             periodSeconds: 5
           securityContext:
             allowPrivilegeEscalation: false

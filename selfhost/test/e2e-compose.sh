@@ -56,15 +56,15 @@ check() {
 		fail "/api/readyz is not ready"
 		return
 	}
-	curl -fsS "$base/api/healthz" | grep -q '^ok ' || {
+	grep -q '^ok ' <<<"$(curl -fsS "$base/api/healthz")" || {
 		fail "/api/healthz is not ok"
 		return
 	}
-	curl -fsS "$base/" | grep -qi '<!doctype html>' || {
+	grep -qi '<!doctype html>' <<<"$(curl -fsS "$base/")" || {
 		fail "/ does not serve the dashboard"
 		return
 	}
-	compose logs --no-color emailauthn | grep -q '"msg":"server listening".*"url":"'"$url"'"' || {
+	grep -q '"msg":"server listening".*"url":"'"$url"'"' <<<"$(compose logs --no-color emailauthn)" || {
 		fail "the log has no server listening line with the public URL $url"
 		return
 	}
